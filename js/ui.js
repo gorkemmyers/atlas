@@ -197,7 +197,7 @@
       h('header', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' },
           h('h3', {}, p.vi),
-          h('div', { 'class': 'pc-sub' }, B.typeTR(p.type) + (p.en ? ' · ' + p.en : ''))),
+          h('div', { 'class': 'pc-sub' }, B.typeTR(p.type) + (p.en ? ', ' + p.en : ''))),
         UI.regionChip(p.region)),
       h('dl', { 'class': 'facts' },
         fact('Alan kodu', UI.area(p.area)),
@@ -223,7 +223,7 @@
     var B = Bank(), r = D.regionById[rid], ps = D.provinces.filter(function (p) { return p.region === rid; });
     return h('article', { 'class': 'pcard' },
       h('header', { 'class': 'pc-head' },
-        h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr), h('div', { 'class': 'pc-sub' }, r.vi + ' · ' + D.macroById[r.macro].tr + ' (' + D.macroById[r.macro].vi + ')')),
+        h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr), h('div', { 'class': 'pc-sub' }, r.vi + ', ' + D.macroById[r.macro].tr + ' (' + D.macroById[r.macro].vi + ')')),
         h('span', { 'class': 'rchip' }, h('i', { 'class': 'sw q' + B.regIdx[rid] }), ps.length + ' il')),
       h('p', { 'class': 'cue' }, r.cue),
       h('div', { 'class': 'chips-sec' }, h('h4', {}, 'İller'),
@@ -344,6 +344,29 @@
       s('circle', { 'class': 'ring-bg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8 }),
       s('circle', { 'class': 'ring-fg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': (c * U.clamp(frac, 0, 1)).toFixed(1) + ' ' + c.toFixed(1), 'stroke-opacity': frac > 0.004 ? 1 : 0, transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')' }),
       s('text', { 'class': 'ring-t', x: size / 2, y: size / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, Math.round(frac * 100) + '%'));
+  };
+
+  /* sayı sayacı (simülasyon puanı: 600–700 ms ease-out; hareketi azalt açıksa anında son değer) */
+  UI.countUp = function (el, from, to, ms, fmt) {
+    if (!el) return;
+    from = Number(from) || 0;
+    to = Number(to) || 0;
+    ms = ms || 640;
+    fmt = fmt || U.fmtInt;
+    if (U.reducedMotion() || from === to || !g.requestAnimationFrame) {
+      el.textContent = fmt(to);
+      return;
+    }
+    var t0 = 0;
+    function step(now) {
+      if (!t0) t0 = now;
+      var p = U.clamp((now - t0) / ms, 0, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (p < 1) g.requestAnimationFrame(step);
+    }
+    el.textContent = fmt(from);
+    g.requestAnimationFrame(step);
   };
 
   /* ortak alt bilgi (tüm sayfalarda tek çatı: yasal bağlantılar, marka feragatnamesi, çerez tercihleri) */

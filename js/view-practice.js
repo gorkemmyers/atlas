@@ -19,7 +19,7 @@
       tip: function (id) {
         if (phase !== 'setup') return null;
         var p = D.pById[id];
-        return B.shortName(p) + ' · ' + D.regionById[p.region].short;
+        return B.shortName(p) + ', ' + D.regionById[p.region].short;
       },
       onClick: onMapClick
     });
@@ -65,15 +65,16 @@
       map.fitAll(false);
 
       var today = SRS.today(), st = SRS.streak();
+      var metaTxt = today || st ? ('Bugün ' + today + ' soru' + (st ? ', ' + st + ' gündür üst üste' : '')) : '';
       panelTop.appendChild(h('div', { 'class': 'p-title' },
         h('h2', {}, 'Pratik'),
-        h('div', { 'class': 'p-meta' }, UI.icon('flame', 16), h('span', {}, 'Bugün ' + today + ' soru · seri ' + st + ' gün'))));
+        metaTxt ? h('div', { 'class': 'p-meta' }, h('span', {}, metaTxt)) : null));
 
       var presets = h('div', { 'class': 'presets' }, B.PRESETS.map(function (p) {
         var disabled = p.id === 'zayif' && B.ALL_KINDS.every(function (k) { return !B.itemKeys(k, Object.assign({}, cfg, { scope: cfg.scope })).length; });
-        return h('button', { type: 'button', 'class': 'preset' + (p.feat ? ' preset-feat' : p.wide ? ' preset-wide' : ''), 'data-preset': p.id, disabled: disabled, onclick: function () {
+        return h('button', { type: 'button', 'class': 'preset', 'data-preset': p.id, disabled: disabled, onclick: function () {
           start(Object.assign({}, DEFAULT, p.cfg, { scope: cfg.scope.slice() }));
-        } }, h('span', { 'class': 'pi' }, UI.icon(p.icon, 20)), h('span', { 'class': 'pt' }, h('b', {}, p.title, p.feat ? h('span', { 'class': 'pill pill-new' }, 'Yeni') : null), h('small', {}, p.sub)));
+        } }, h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
       }));
 
       var kindsChips = UI.multi(B.CATS.map(function (c) { return { v: c.id, label: c.label }; }),
@@ -86,13 +87,13 @@
       var countSeg = UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sonsuz' }], String(cfg.count), function (v) { cfg.count = +v; persist(); }, { cls: 'seg-full', label: 'Soru sayısı' });
       var weakChk = h('label', { 'class': 'check' }, h('input', { type: 'checkbox', id: 'pr-weak', checked: cfg.weakOnly ? true : null, onchange: function (e) { cfg.weakOnly = e.target.checked; persist(); } }), h('span', {}, 'Sadece zayıf ve yeni öğeler (kutu 0–2)'));
 
-      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pr-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('arrow', 16), 'Başlat');
+      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pr-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('target', 16), 'Başlat');
       function field(label, note, ctl) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl); }
       var fold = h('details', { 'class': 'fold' },
         h('summary', {}, UI.icon('list', 16), 'Özel ayarlar'),
         h('div', { 'class': 'fold-body' },
           field('Soru türleri', null, kindsChips),
-          field('Bölge kapsamı', '(boşsa tüm Vietnam · haritaya dokunarak da seçebilirsin)', scopeChips),
+          field('Bölge kapsamı', '(boşsa tüm Vietnam, haritaya dokunarak da seçebilirsin)', scopeChips),
           field('Cevap şekli', null, modeSeg),
           field('Soru sayısı', null, countSeg),
           weakChk));
@@ -151,8 +152,8 @@
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': 'Oturumdan çık', title: 'Çık', onclick: exitSession }, UI.icon('back', 18)),
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total || 100, 'aria-valuenow': sess.idx }, h('i', { style: { width: (total ? pct : 8) + '%' } })),
-          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (isMap && q.retry ? ' · tekrar' : ''))),
-        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, UI.icon('flame', 15), h('b', {}, sess.run))));
+          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (isMap && q.retry ? ' (tekrar)' : ''))),
+        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, 'Seri ', h('b', {}, sess.run))));
 
       /* istem: harita sorusunda başlıkta küçük (panel kapalıyken de görünür), diğerlerinde gövdede büyük */
       var steps = g.Hints ? g.Hints.forQuestion(q) : [];
@@ -325,7 +326,7 @@
       feedbackEl.className = 'feedback fb-' + res;
       feedbackEl.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(res === 'ok' ? 'check' : 'x', 18), h('b', {}, titleTxt)),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' · ' + given) : null),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' (' + given + ')') : null),
         q.note ? h('p', { 'class': 'micro' }, q.note) : null,
         hinted ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), 'İpucu kullandın: bu soru ustalığa sayılmadı, birkaç soru sonra ipucusuz yeniden gelecek.') : null));
       if (chosenInfo) feedbackEl.appendChild(chosenInfo);
@@ -386,7 +387,7 @@
       }))));
       if (missed.length) {
         panelBody.appendChild(h('section', { 'class': 'sec' },
-          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + missed.length + (hinted ? ' · ipucuyla bildiklerin dahil' : '') + ')')),
+          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + missed.length + (hinted ? ', ipucuyla bildiklerin dahil' : '') + ')')),
           h('ul', { 'class': 'missed' }, missed.map(function (l) {
             var same = l.prompt && l.prompt.t !== 'hl' && String(l.prompt.main) === String(l.label);
             return h('li', {}, h('span', { 'class': 'm-q' }, same ? 'Haritada bul' : l.prompt ? (l.prompt.t === 'hl' ? 'Vurgulanan il' : l.prompt.main) : l.key), UI.icon('arrow', 14), h('b', {}, l.label), l.res === 'ok' ? h('span', { 'class': 'pill pill-hint' }, 'ipucuyla') : null);

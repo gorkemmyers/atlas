@@ -58,7 +58,7 @@
     R.list.forEach(function (r0) {
       var at = PIN[r0.id]; if (!at) return;
       wrap.appendChild(h('a', {
-        'class': 'pm-pin tone-' + r0.tone, href: '#' + r0.id, title: r0.name + ' · ' + r0.line,
+        'class': 'pm-pin tone-' + r0.tone, href: '#' + r0.id, title: r0.name + ': ' + r0.line,
         style: { left: (X(at[0]) / W * 100).toFixed(2) + '%', top: (Y(at[1]) / H * 100).toFixed(2) + '%' }
       }, h('b', {}, r0.code), h('span', { 'class': 'pm-tip' }, h('strong', {}, r0.name), h('small', {}, r0.line))));
     });
@@ -93,9 +93,11 @@
               h('i', { 'class': 'rbadge tone-' + r.tone }, r.code),
               pr.seen ? h('span', { 'class': 'rg-pct' }, '%' + pct) : null),
             h('span', { 'class': 'rg-line' }, r.line),
-            h('span', { 'class': 'rg-prog' },
-              h('span', { 'class': 'bar' }, h('i', { style: { width: pct + '%' } })),
-              h('small', {}, pr.seen ? U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe' : U.fmtInt(pr.total) + ' öğe')))),
+            pr.seen
+              ? h('span', { 'class': 'rg-prog' },
+                  h('span', { 'class': 'bar' }, h('i', { style: { width: pct + '%' } })),
+                  h('small', {}, U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe'))
+              : h('span', { 'class': 'rg-prog' }, h('small', {}, U.fmtInt(pr.total) + ' öğe')))),
         quickLinks(r));
     }
 
@@ -151,7 +153,7 @@
 
       inn.appendChild(h('section', { 'class': 'pm-sec', 'aria-label': 'Dünya haritası' },
         h('div', { 'class': 'pm-scroll' }, plateMap()),
-        h('p', { 'class': 'pm-note' }, R.list.length + ' bölge · plakaya dokun, ülkeye geç')));
+        h('p', { 'class': 'pm-note' }, R.list.length + ' bölge, plakaya dokunup ülkeye geç')));
 
       setTimeout(function () { var sc = inn.querySelector('.pm-scroll'); if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.85; }, 0);
 
@@ -161,7 +163,7 @@
         inn.appendChild(h('a', { 'class': 'cont tone-' + last.region.tone, id: 'hub-cont', href: '#' + last.canon },
           h('span', { 'class': 'cont-t' },
             h('small', {}, 'Kaldığın yerden devam et'),
-            h('b', {}, last.region.short + ' · ' + last.section.label)),
+            h('b', {}, last.region.short + ' — ' + last.section.label)),
           h('span', { 'class': 'cont-r' },
             lpr.seen ? h('small', { 'class': 'cont-pct' }, '%' + Math.round(lpr.mean * 100)) : null,
             UI.icon('arrow', 22))));
@@ -213,7 +215,7 @@
 
       /* veri ve yedek: ana alanı kaplamasın diye kapalı açılır bölüm */
       inn.appendChild(h('details', { 'class': 'fold hub-backup', id: 'hub-backup' },
-        h('summary', {}, UI.icon('copy', 17), h('span', {}, 'Veri ve yedek'), h('small', { 'class': 'hub-bk-sub' }, 'Dışa / içe aktar · sıfırla')),
+        h('summary', {}, UI.icon('copy', 17), h('span', {}, 'Veri ve yedek'), h('small', { 'class': 'hub-bk-sub' }, 'Dışa veya içe aktar, sıfırla')),
         h('div', { 'class': 'fold-body' },
           h('div', { 'class': 'row row-wrap' },
             h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-export', onclick: function () {

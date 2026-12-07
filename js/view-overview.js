@@ -3,8 +3,6 @@
   'use strict';
   var U = g.U, UI = g.UI, R = g.Regions, h = U.h;
 
-  var GROUP_TAG = { discover: 'Harita', learn: 'Konu', train: 'Uygulama' };
-
   function mount(root, app) {
     var r = app.region, pr = R.progress(r);
     var inn = h('div', { 'class': 'page-in' });
@@ -15,9 +13,9 @@
         h('div', { 'class': 'ov-eyebrow' }, h('i', { 'class': 'rbadge tone-' + r.tone }, r.code), h('span', {}, r.area)),
         h('h1', {}, r.name),
         h('p', { 'class': 'lead' }, r.blurb),
-        h('span', { 'class': 'rg-prog' },
+        pr.seen ? h('span', { 'class': 'rg-prog' },
           h('span', { 'class': 'bar' }, h('i', { style: { width: Math.round(pr.mean * 100) + '%' } })),
-          h('small', {}, pr.seen ? U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe görüldü · ' + U.fmtInt(pr.mastered) + ' tanesi ustalık' : 'Henüz başlamadın'))),
+          h('small', {}, U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe görüldü, ' + U.fmtInt(pr.mastered) + ' ustalık')) : null),
       h('div', { 'class': 'ov-sil' }, R.silhouette(r))));
 
     /* bölge notu: bölgenin verisini etkileyen güncel bir durum (örn. idari birleşme) */
@@ -31,13 +29,12 @@
     var trainSecs = secs.filter(function (x) { return x.group === 'train'; });
 
     function rowEl(x) {
-      var tag = GROUP_TAG[x.group] || '';
       return h('a', { 'class': 'ov-row', href: '#' + R.hash(r.id, x.id), 'data-id': x.id, 'data-group': x.group || '' },
-        h('span', { 'class': 'ov-ic' }, UI.icon(x.icon, 22)),
+        h('span', { 'class': 'ov-ic' }, UI.icon(x.icon, 20)),
         h('span', { 'class': 'ov-tx' },
-          h('b', {}, x.label, tag ? h('span', { 'class': 'ov-tag ov-tag-' + x.group }, tag) : null),
+          h('b', {}, x.label),
           h('small', {}, x.desc)),
-        UI.icon('chev', 20));
+        UI.icon('chev', 18));
     }
 
     /* çalışma alanları: her iki bölgede de aynı iki aşamalı yapı (Harita & Konular + Pratik & Simülasyon) */

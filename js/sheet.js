@@ -6,7 +6,7 @@
 (function (g) {
   'use strict';
   var U = g.U, h = U.h;
-  var GAP = 36;                                   // tam açıkken üstte görünen harita şeridi (px)
+  var GAP = 0;                                    // tam açıkken panel üst kenara oturur (harita soruları zaten yarım/peek açar)
 
   function Sheet(lay, panel) {
     var self = this;

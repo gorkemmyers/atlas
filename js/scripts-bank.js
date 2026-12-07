@@ -31,7 +31,7 @@
     { id: 'harita', label: 'Eyalet haritası', kinds: ['loc'] }
   ];
   var PRESETS = [
-    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Tabeladaki yazıyı gör, haritada yerini seç', icon: 'pin', feat: true, cfg: { kinds: ['reg'], count: 15, mapmode: 'mix' } },
+    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Tabeladaki yazıyı gör, haritada yerini seç', icon: 'pin', cfg: { kinds: ['reg'], count: 15, mapmode: 'mix' } },
     { id: 'cift', title: 'Benzer yazıları ayır', sub: 'İki tabeladan hangisi o bölgenin?', icon: 'layers', cfg: { kinds: ['pair'], count: 20 } },
     { id: 'esy', title: 'Bölgenin tabelası', sub: 'Verilen eyalette hangi tabelayı görürsün', icon: 'langs', cfg: { kinds: ['st2s'], count: 20 } },
     { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil ayrımları', icon: 'compass', cfg: { kinds: ['reg', 'pair', 'st2s'], fams: ['south'], count: 20 } },
@@ -52,7 +52,7 @@
     if (n && arr.length > n) return arr.slice(0, n).join(', ') + ' +' + (arr.length - n);
     return arr.join(', ');
   }
-  function scriptNames(ids) { return ids.map(function (i) { return S[i].tr; }).join(' · '); }
+  function scriptNames(ids) { return ids.map(function (i) { return S[i].tr; }).join(', '); }
   function inFams(fams, ids) {
     if (!fams || !fams.length) return true;
     return ids.some(function (i) { return fams.indexOf(S[i].fam) >= 0; });

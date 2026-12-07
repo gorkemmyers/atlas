@@ -6,12 +6,14 @@
 <title>Atlas — GeoGuessr bölge tahmin rehberi</title>
 <meta name="description" content="GeoGuessr Atlas: her ülke için bölge tahminine en çok yarayan bir iki konu. Vietnam ve Güney Asya (alfabeler), Rusya, Türkiye, Japonya, Endonezya, Brezilya, Meksika ve Güney Kore için etkileşimli harita, konu rehberi, aralıklı tekrar ve simülasyon.">
 <style>
-/* Việt Atlas — düzen + görünüm.
-   Dar dikey ekran (telefon): harita tam ekran, üstünde sürüklenen alt panel (peek / yarım / tam) + alt sekme çubuğu.
-   Alçak yatay ekran (telefon yan): sol sekme rayı + harita + yan panel.  Geniş ekran: üst çubuk + harita + yan panel.
-   Görünüm: Swiss (Uluslararası Tipografik Stil) kabuğu + gerçek yol tabelası renkleri.
-   Kabuk: tek yazı tipi, beyaz kâğıt + siyah mürekkep + tek vurgu (kırmızı), kutu yerine çizgi, köşesiz, gölgesiz.
-   Renk bilgi taşır: tabela mavisi, doğru yeşil, yanlış/hedef kırmızı, ipucu sarısı. */
+/* Atlas — düzen + görünüm.
+   Dar dikey ekran (telefon): harita tam ekran, üstünde sürüklenen alt panel (peek / yarım / tam) + 5 ana sekme.
+   Alçak yatay ekran (telefon yan): sol sekme rayı + harita + yan panel. Geniş ekran: üst çubuk + harita + yan panel.
+   Ölçek: yazı 11 · 12 · 13 · 14 · 15 · 18 · 22 · 28 px (+ clamp başlık); boşluk 4px ızgarası; köşe --r-sm..--r-sheet.
+   Ölçekten muaf gerçek tabela/yazı/harita sınıfları:
+     .signboard, .sb-num, .roadsign, .shop-sign, .shop-phone, .road-sign (gerçek yol/dükkân levhası taklitleri)
+     .asign, .asign-t, .sp, .opt-spec-t, .dig-row, .ac-nat, .ros-sp (Güney Asya yerel yazı örnekleri)
+     .world-lbl, .lbl (harita ölçeğine bağlı calc(... * var(--u)) etiketleri) */
 
 :root {
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -215,7 +217,7 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .rswitch .rbadge { min-width: 32px; height: 22px; font-size: 12px; }
 .rswitch-txt { overflow: hidden; text-overflow: ellipsis; max-width: 16ch; }
 .rswitch svg { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
-.rquick { flex: 1 1 auto; display: flex; align-items: stretch; gap: 2px; min-width: 0; padding-left: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.rquick { flex: 1 1 auto; display: flex; align-items: stretch; gap: 4px; min-width: 0; padding-left: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .rquick::-webkit-scrollbar { display: none; }
 .rquick[data-fade="r"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
 .rquick[data-fade="l"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
@@ -226,7 +228,7 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .rtab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rg-c, var(--ink)); }
 .rtab-more { border: 0; background: transparent; cursor: pointer; font-weight: 500; color: var(--ink-3); font-size: 13px; padding: 0 12px; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
 .rtab-more:hover { color: var(--ink); background: var(--surface-2); }
-.rdot { width: 8px; height: 8px; border-radius: 2px; flex: none; background: var(--rg-c, var(--ink-3)); }
+.rdot { width: 8px; height: 8px; border-radius: var(--r-sm); flex: none; background: var(--rg-c, var(--ink-3)); }
 .rbadge { display: inline-grid; place-items: center; flex: none; min-width: 36px; height: 24px; padding: 0 8px; border-radius: var(--r-sm); background: var(--rg-c, var(--ink)); color: var(--tone-on); font: 600 13px/1 var(--font-plate); font-style: normal; letter-spacing: .06em; box-shadow: inset 0 0 0 1.5px var(--rg-c, var(--ink)), inset 0 0 0 2.5px var(--tone-on-soft); }
 .rbadge-home { background: var(--surface-3); color: var(--ink); box-shadow: none; }
 .tone-blue, body[data-tone="blue"] { --rg-c: var(--tone-blue); }
@@ -237,8 +239,8 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .tone-teal, body[data-tone="teal"] { --rg-c: var(--tone-teal); }
 .tone-indigo, body[data-tone="indigo"] { --rg-c: var(--tone-indigo); }
 
-/* ikinci düzey: bölgenin çalışma alanları */
-.tabs { grid-area: tabs; display: flex; justify-content: flex-start; align-items: stretch; gap: 2px; padding-left: calc(var(--gutter-l) - 8px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* ikinci düzey: bölgenin 5 ana çalışma alanı */
+.tabs { grid-area: tabs; display: flex; justify-content: flex-start; align-items: stretch; gap: 4px; padding-left: calc(var(--gutter-l) - 8px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs[data-fade="r"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
 .tabs[data-fade="l"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
@@ -247,10 +249,21 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .tab:hover { color: var(--ink); background: var(--surface-2); }
 .tab.on { color: var(--ink); font-weight: 600; }
 .tab.on .ic { color: var(--rg-c, var(--accent)); }
-.tab.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--rg-c, var(--accent)); }
+.tab.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--rg-c, var(--accent)); }
 .tab.tab-sep { margin-left: 8px; padding-left: 16px; }
 .tab.tab-sep::before { content: ""; position: absolute; left: -4px; top: 12px; bottom: 12px; width: 1px; background: var(--line); pointer-events: none; }
 .tabs.is-empty, [data-mode="sheet"] .tabs.is-empty { display: none; }
+
+/* Öğren konu şeridi (Keşfet + ülke konuları): panel üstünde tek satır, taşarsa kenar maskeli */
+.topic-bar { display: flex; align-items: stretch; gap: 4px; margin-inline: calc(var(--pl) * -1) calc(var(--pr) * -1); padding: 0 var(--pr) 0 var(--pl); box-shadow: inset 0 -1px 0 var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.topic-bar::-webkit-scrollbar { display: none; }
+.topic-bar[data-fade="r"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.topic-bar[data-fade="l"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
+.topic-bar[data-fade="lr"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.tb-btn { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--ink-2); font-weight: 500; font-size: 13px; text-decoration: none; white-space: nowrap; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+.tb-btn:hover { color: var(--ink); background: var(--surface-2); }
+.tb-btn.on { color: var(--ink); font-weight: 600; }
+.tb-btn.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: var(--rg-c, var(--accent)); }
 .tools { grid-area: tools; display: flex; align-items: center; gap: 4px; padding: 0 var(--gutter-r) 0 12px; }
 .view { grid-area: view; position: relative; min-height: 0; min-width: 0; outline: none; overflow: hidden; }
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); border: 0; background: transparent; color: var(--ink-2); flex: none; padding: 0; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
@@ -339,8 +352,8 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .hl { fill: none; pointer-events: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .hl-sel { stroke: var(--accent); stroke-width: 2.6px; fill: var(--accent); fill-opacity: .5; }
 .hl-ctx { stroke: var(--sign); stroke-width: 2.2px; fill: var(--sign); fill-opacity: .22; }
-.hl-ok { stroke: var(--ok); stroke-width: 3px; fill: var(--ok); fill-opacity: .42; }
-.hl-bad { stroke: var(--bad); stroke-width: 3px; fill: var(--bad); fill-opacity: .42; }
+.hl-ok { stroke: var(--ok); stroke-width: 3px; fill: var(--ok); fill-opacity: .42; animation: map-flash 700ms var(--ease); }
+.hl-bad { stroke: var(--bad); stroke-width: 3px; fill: var(--bad); fill-opacity: .42; animation: map-flash 700ms var(--ease); }
 .hl-q { stroke: var(--accent); stroke-width: 2.5px; fill: var(--accent); fill-opacity: .38; }
 .lbl { font-family: var(--font-ui); font-weight: 600; font-size: calc(var(--fs) * var(--u) * 1px); fill: var(--lbl); paint-order: stroke; stroke: var(--halo); stroke-width: calc(3px * var(--u)); stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 /* yol çizgileri (map.addRoute): seçili yol kalın ve renkli, tüm yollar ince ve sönük; kalınlık yakınlaşmadan etkilenmez */
@@ -373,7 +386,7 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .map-tip { position: absolute; left: 0; top: 0; z-index: 3; padding: 4px 8px; border-radius: var(--r-sm); background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 500; pointer-events: none; white-space: nowrap; }
 .map-scale { position: absolute; left: var(--gutter-l); bottom: calc(16px + var(--sheet-h, 0px)); z-index: 2; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); pointer-events: none; text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo); transition: bottom var(--t-slow) var(--ease); }
 .map.has-tiles .map-scale { bottom: calc(24px + var(--sheet-h, 0px)); }
-.map-attrib { position: absolute; left: var(--gutter-l); bottom: calc(4px + var(--sheet-h, 0px)); z-index: 2; padding: 2px 6px; border-radius: var(--r-sm); background: var(--loc-bg); color: var(--ink-3); font-size: 11px; line-height: 1.3; font-weight: 400; pointer-events: none; transition: bottom var(--t-slow) var(--ease), opacity var(--t-mid) var(--ease); }
+.map-attrib { position: absolute; left: var(--gutter-l); bottom: calc(4px + var(--sheet-h, 0px)); z-index: 2; padding: 4px 8px; border-radius: var(--r-sm); background: var(--loc-bg); color: var(--ink-3); font-size: 11px; line-height: 1.3; font-weight: 400; pointer-events: none; transition: bottom var(--t-slow) var(--ease), opacity var(--t-mid) var(--ease); }
 .map-scale i { display: block; height: 6px; border: 1.5px solid var(--ink-2); border-top: 0; }
 .map-loc { position: absolute; right: var(--gutter-r); bottom: calc(16px + var(--sheet-h, 0px)); z-index: 2; width: 56px; padding: 4px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--loc-bg); pointer-events: none; transition: bottom var(--t-slow) var(--ease); }
 .layout.is-dragging .map-scale, .layout.is-dragging .map-loc, .layout.is-dragging .map-attrib, .layout.no-anim .map-scale, .layout.no-anim .map-loc, .layout.no-anim .map-attrib { transition: none; }
@@ -403,14 +416,14 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .input { width: 100%; height: var(--hit); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 400; font-size: 14px; text-overflow: ellipsis; transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
 .input:focus { outline: 0; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .input::placeholder { color: var(--ink-3); }
-.input-lg { height: 48px; font-size: 16px; }
+.input-lg { height: 48px; font-size: 15px; }
 .input-lg::placeholder { font-size: 14px; }
 textarea.input { height: auto; padding: 12px; resize: vertical; line-height: 1.5; }
 .check { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--ink); flex: none; }
-/* eşmerkezli segmentli kontrol: dış 8px − iç 3px = seçili buton 5px */
-.seg { display: flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-seg); }
-.seg-b { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: var(--ink-2); font-weight: 500; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+/* eşmerkezli segmentli kontrol: dış 8px − iç 3px (optik) = seçili buton 5px */
+.seg { display: flex; gap: 4px; padding: 3px; /* eşmerkezli: --r-seg(8) - 3 = 5px */ background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-seg); }
+.seg-b { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 0; border-radius: calc(var(--r-seg) - 3px); background: transparent; color: var(--ink-2); font-weight: 500; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
 .seg-b:hover { color: var(--ink); background: var(--surface-3); }
 .seg-b.on { background: var(--ink); color: var(--surface); box-shadow: var(--elev-sm); }
 .seg-scroll { overflow-x: auto; scrollbar-width: none; }
@@ -426,23 +439,26 @@ textarea.input { height: auto; padding: 12px; resize: vertical; line-height: 1.5
 .seg-scroll[data-fade="l"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px); }
 .seg-scroll[data-fade="lr"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 8px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 13px; line-height: 1.3; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.chip { display: inline-flex; align-items: baseline; gap: 8px; min-height: 36px; padding: 8px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 13px; line-height: 1.3; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .chip small { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 button.chip:hover { background: var(--surface-2); border-color: var(--ink); }
 button.chip:active { transform: scale(0.98); }
 button.chip.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 button.chip.on small { color: inherit; opacity: .78; }
 .chip-static { cursor: default; background: var(--surface-2); border-color: var(--line); }
-.tchip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 500; font-size: 13px; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
-.tchip:hover { border-color: var(--ink); }
+/* çoklu seçim çipleri: siyah dolgu yalnız ana butona aittir; seçili hâl açık zemin + koyu çerçeve + solda ✓ */
+.tchip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); font-weight: 500; font-size: 13px; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
+.tchip::before { content: "✓"; display: inline-block; width: 0; margin-right: -8px; overflow: hidden; opacity: 0; font-size: 12px; font-weight: 600; color: var(--ink); transition: width var(--t-fast) var(--ease), margin-right var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
+.tchip:hover { border-color: var(--ink); color: var(--ink); }
 .tchip:active { transform: scale(0.98); }
-.tchip.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.tchip.on { background: var(--surface-2); border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.tchip.on::before { width: 12px; margin-right: 0; opacity: 1; }
+.pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-2); font-size: 12px; font-weight: 500; line-height: 1.1; }
 .pill-retry { background: var(--accent-soft); color: var(--accent); }
-.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--c, var(--line-2)); flex: none; }
-.sw-lg { width: 20px; height: 20px; border-radius: 4px; margin-top: 2px; }
-.rchip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: var(--r-sm); background: var(--surface-3); font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
-.rchip-sm { font-size: 12px; padding: 2px 8px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-sm); background: var(--c, var(--line-2)); flex: none; }
+.sw-lg { width: 20px; height: 20px; border-radius: var(--r-sm); margin-top: 2px; }
+.rchip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: var(--r-sm); background: var(--surface-3); font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.rchip-sm { font-size: 12px; padding: 4px 8px; }
 .linkish { background: none; border: 0; padding: 4px 0; min-height: 32px; color: var(--sign); font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 3px; transition: color var(--t-fast) var(--ease); }
 .linkish:hover { color: var(--accent); }
 
@@ -484,18 +500,18 @@ button.chip.on small { color: inherit; opacity: .78; }
 .lg-row:hover { background: var(--surface-2); }
 .lg-row b { color: var(--ink); font-weight: 600; min-width: 32px; }
 .lg-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lg-static { display: inline-flex; width: auto; gap: 8px; min-height: 0; padding: 2px 0; cursor: default; font-size: 13px; }
+.lg-static { display: inline-flex; width: auto; gap: 8px; min-height: 0; padding: 4px 0; cursor: default; font-size: 13px; }
 .lg-static:hover { background: transparent; }
 .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .strip-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.strip-main > b { font: 600 16px var(--font-display); }
+.strip-main > b { font: 600 15px var(--font-display); }
 .strip-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; font-size: 14px; white-space: nowrap; }
 
 /* il kartı */
 .pcard { display: flex; flex-direction: column; gap: 16px; }
 .pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pc-title { min-width: 0; }
-.pc-title h3 { font: 600 26px/1.15 var(--font-display); }
+.pc-title h3 { font: 600 22px/1.15 var(--font-display); }
 .pc-sub { color: var(--ink-3); font-size: 13px; margin-top: 4px; }
 .facts { display: flex; flex-direction: column; }
 .fact { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -508,14 +524,14 @@ button.chip.on small { color: inherit; opacity: .78; }
 .compact .chips-sec:last-child { display: none; }
 
 /* ---------- il adı mantığı ---------- */
-.rel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.rel { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .rel-dots { display: inline-flex; gap: 4px; }
-.rel-dots i { width: 8px; height: 8px; border-radius: 2px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+.rel-dots i { width: 8px; height: 8px; border-radius: var(--r-sm); background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line-2); }
 .rel[data-s="3"] .rel-dots i.on { background: var(--ok); box-shadow: none; }
 .rel[data-s="2"] .rel-dots i.on { background: var(--sign); box-shadow: none; }
 .rel[data-s="1"] .rel-dots i.on { background: var(--gold); box-shadow: none; }
 .rel[data-s="0"] b { color: var(--ink-3); }
-.famchip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: var(--r); background: var(--surface-3); font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.famchip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: var(--r); background: var(--surface-3); font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .nameblk { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; border-top: 3px solid var(--c, var(--rule)); }
 .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
 .nb-head h4 { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
@@ -536,15 +552,15 @@ button.chip.on small { color: inherit; opacity: .78; }
 .rcard > header { display: flex; align-items: flex-start; gap: 12px; }
 .rcard h4 { margin: 0; font: 600 18px/1.3 var(--font-display); color: var(--ink); }
 .rcard header small { color: var(--ink-3); font-size: 13px; }
-.famkey { display: inline-grid; place-items: center; min-width: 48px; height: 28px; padding: 0 8px; border-radius: var(--r-sm); background: var(--c, var(--line-2)); color: #0f2129; font: 600 16px/1 var(--font-plate); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.famkey { display: inline-grid; place-items: center; min-width: 48px; height: 28px; padding: 0 8px; border-radius: var(--r-sm); background: var(--c, var(--line-2)); color: #0f2129; font: 600 15px/1 var(--font-plate); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
 .decoder { display: flex; flex-direction: column; gap: 12px; }
 .decode-out { min-height: 32px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .decode-ok { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--ok); font-weight: 500; }
-.decode-ok b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.decode-ok b { color: var(--ink); font-size: 15px; font-weight: 600; }
 .decode-no { color: var(--bad); font-weight: 500; }
 .tablewrap { overflow-x: auto; margin-inline: calc(var(--pl) * -1) calc(var(--pr) * -1); padding-inline: var(--pl) var(--pr); }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tbl th, .tbl td { padding: 10px 12px 10px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th, .tbl td { padding: 12px 12px 12px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .tbl th { background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; border-bottom: 2px solid var(--rule); }
 .tbl th button { background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .th-sort:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -560,13 +576,13 @@ button.chip.on small { color: inherit; opacity: .78; }
 .hero-a { color: var(--ink); line-height: 1.55; }
 .hero-a b { font-weight: 600; }
 .relbar-w { display: flex; flex-direction: column; gap: 12px; }
-.relbar { display: flex; height: 8px; gap: 2px; border-radius: var(--r-sm); overflow: hidden; }
+.relbar { display: flex; height: 8px; gap: 4px; border-radius: var(--r-sm); overflow: hidden; }
 .relbar i { display: block; min-width: 6px; }
 .rb3 { background: var(--ok); } .rb2 { background: var(--sign); } .rb1 { background: var(--gold); } .rb0 { background: var(--line-2); }
 .relleg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
 .rl-i { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 12px; border-radius: var(--r); border: 0; background: transparent; text-align: left; transition: background-color var(--t-fast) var(--ease); }
 .rl-i:hover { background: var(--surface-2); }
-.rl-d { width: 8px; height: 8px; border-radius: 2px; align-self: center; flex: none; }
+.rl-d { width: 8px; height: 8px; border-radius: var(--r-sm); align-self: center; flex: none; }
 .rl-i b { font: 600 18px/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
 .rl-i span { font-weight: 500; font-size: 13px; }
 .rl-i small { flex-basis: 100%; color: var(--ink-2); font-size: 12px; line-height: 1.35; }
@@ -625,42 +641,36 @@ button.chip.on small { color: inherit; opacity: .78; }
 
 /* ---------- pratik ---------- */
 .presets { display: flex; flex-direction: column; }
-.preset { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: calc(100% + 16px); min-height: 64px; padding: 12px 8px; margin-inline: -8px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; transition: background-color var(--t-fast) var(--ease); }
-.preset::after { content: ""; width: 8px; height: 8px; margin-right: 8px; border-right: 1.5px solid var(--ink-3); border-top: 1.5px solid var(--ink-3); transform: rotate(45deg); }
+.preset { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: calc(100% + 24px); min-height: 64px; padding: 12px; margin-inline: -12px; border: 0; border-top: 1px solid var(--line); border-radius: var(--r); background: transparent; color: var(--ink); text-align: left; transition: background-color var(--t-fast) var(--ease); }
+.preset::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border-right: 1.5px solid var(--ink-3); border-top: 1.5px solid var(--ink-3); transform: rotate(45deg); flex: none; }
 .preset:first-child { border-top: 0; }
 .preset:hover:not(:disabled) { background: var(--surface-2); }
 .preset:active:not(:disabled) { background: var(--surface-3); }
 .preset:disabled { opacity: .45; cursor: not-allowed; }
-.preset-feat { width: 100%; border: 0; border-left: 3px solid var(--accent); border-radius: 0; padding: 12px; margin: 0 0 8px; background: none; }
-.preset-feat:hover:not(:disabled) { background: var(--surface-2); }
-.preset-feat + .preset { border-top: 0; }
-.pi { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 0; background: none; color: var(--ink); flex: none; }
-.preset-feat .pi { background: none; color: var(--accent); }
-.pt { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.pt { display: flex; flex-direction: column; gap: 4px; min-width: 0; line-height: 1.35; }
 .pt b { display: flex; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
-.pt small { color: var(--ink-3); font-size: 13px; }
-.preset-feat small { color: var(--ink-2); }
+.pt small { color: var(--ink-2); font-size: 13px; }
 .qhead { display: flex; align-items: center; gap: 8px; margin-left: -8px; }
 .qprog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .qprog > span { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 500; font-size: 13px; white-space: nowrap; }
-.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; min-width: 40px; }
-.bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
-.qscore { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.qscore .ic { color: var(--accent); }
+.bar { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 40px; }
+.bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+.qscore { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qscore b { font-weight: 600; color: var(--ink); }
 .qprompt { display: flex; flex-direction: column; gap: 12px; }
 .qtitle { display: flex; align-items: center; gap: 8px; font: 500 13px/1.3 var(--font-ui); color: var(--ink-3); }
 .qmode { margin-left: auto; font-weight: 500; }
 .pr { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.pr-main { font: 600 36px/1.12 var(--font-display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.pr-main-sm { font-size: 24px; }
+.pr-main { font: 600 28px/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.pr-main-sm { font-size: 22px; }
 .pr-sub { color: var(--ink-3); font-size: 14px; }
-.signboard { display: inline-flex; align-items: center; gap: 14px; padding: 12px 20px; border-radius: 6px; background: var(--sign-real); color: #fff; box-shadow: inset 0 0 0 3px var(--sign-real), inset 0 0 0 5px rgba(255, 255, 255, .75); font-family: var(--font-plate); }
+.signboard { display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: var(--r); background: var(--sign-real); color: #fff; box-shadow: inset 0 0 0 3px var(--sign-real), inset 0 0 0 5px rgba(255, 255, 255, .75); font-family: var(--font-plate); }
 .sb-tag { font-weight: 600; font-size: 18px; letter-spacing: .1em; opacity: .85; }
 .sb-num { font-weight: 600; font-size: 46px; letter-spacing: .06em; line-height: 1; font-variant-numeric: tabular-nums; }
 .roadsign { display: inline-block; padding: 12px 20px; border-radius: var(--r); background: var(--road); color: #fff; font: 600 26px/1.15 var(--font-ui); box-shadow: inset 0 0 0 3px var(--road), inset 0 0 0 5px rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
 /* harita sorularında istem küçük kalır: panel kapalıyken de görünsün */
 .pr-sm { gap: 4px; }
-.pr-sm .pr-main { font-size: 26px; }
+.pr-sm .pr-main { font-size: 22px; }
 .pr-sm .pr-sub { font-size: 13px; }
 .pr-sm .signboard { padding: 8px 16px; gap: 12px; box-shadow: inset 0 0 0 2px var(--sign-real), inset 0 0 0 3.5px rgba(255, 255, 255, .75); }
 .pr-sm .sb-tag { font-size: 14px; }
@@ -673,9 +683,9 @@ button.chip.on small { color: inherit; opacity: .78; }
 .opt:active:not(:disabled) { transform: scale(0.985); }
 .opt:disabled { cursor: default; }
 .opt kbd { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-3); font-family: var(--font-mono); font-weight: 500; font-size: 12px; }
-.opt.ok { border-color: var(--ok); background: var(--ok); color: var(--ok-ink); }
+.opt.ok { border-color: var(--ok); background: var(--ok); color: var(--ok-ink); animation: opt-ok 300ms var(--ease); }
 .opt.ok kbd { background: rgba(255, 255, 255, .22); border-color: transparent; color: var(--ok-ink); }
-.opt.bad { border-color: var(--bad); background: var(--bad); color: var(--bad-ink); }
+.opt.bad { border-color: var(--bad); background: var(--bad); color: var(--bad-ink); animation: opt-bad 360ms var(--ease); }
 .opt.bad kbd { background: rgba(255, 255, 255, .22); border-color: transparent; color: var(--bad-ink); }
 .opt-l { min-width: 0; overflow-wrap: anywhere; }
 .opt-l small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12px; }
@@ -696,12 +706,12 @@ button.chip.on small { color: inherit; opacity: .78; }
 .ring { flex: none; }
 .ring-bg { stroke: var(--surface-3); }
 .ring-fg { stroke: var(--accent); transition: stroke-dasharray var(--t-slow) var(--ease); }
-.ring-t { fill: var(--ink); font: 600 20px var(--font-display); font-variant-numeric: tabular-nums; }
+.ring-t { fill: var(--ink); font: 600 22px var(--font-display); font-variant-numeric: tabular-nums; }
 .sum-stats { display: flex; flex-wrap: wrap; gap: 16px 24px; }
 .sum-stats > div { display: flex; flex-direction: column; line-height: 1.2; }
 .sum-stats b { font: 600 28px var(--font-display); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
 .sum-stats small { color: var(--ink-3); }
-.bars { display: flex; flex-direction: column; gap: 10px; }
+.bars { display: flex; flex-direction: column; gap: 12px; }
 .barrow { display: grid; grid-template-columns: minmax(80px, 116px) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
 .barrow > b { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 600; min-width: 38px; text-align: right; }
 .missed { list-style: none; padding: 0; display: flex; flex-direction: column; }
@@ -711,8 +721,8 @@ button.chip.on small { color: inherit; opacity: .78; }
 .missed small { color: var(--ink-3); margin-left: auto; }
 
 /* ---------- simülasyon ---------- */
-.clue { display: flex; justify-content: center; align-items: center; padding: 2px 0; }
-.shop-sign { width: min(100%, 340px); padding: 12px 16px; border-radius: 4px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.clue { display: flex; justify-content: center; align-items: center; padding: 4px 0; }
+.shop-sign { width: min(100%, 340px); padding: 12px 16px; border-radius: var(--r-sm); text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .shop-red { background: var(--shop-red); color: var(--shop-red-ink); }
 .shop-blue { background: var(--shop-blue); color: #fff; }
 .shop-name { font: 600 18px/1.2 var(--font-display); letter-spacing: .02em; overflow-wrap: anywhere; }
@@ -723,9 +733,9 @@ button.chip.on small { color: inherit; opacity: .78; }
 .rs-name { overflow-wrap: anywhere; }
 .rs-km { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rs-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-.note-card { max-width: 40ch; padding-left: 16px; border-left: 3px solid var(--line-2); font: 400 16px/1.55 var(--font-ui); color: var(--ink); }
+.note-card { max-width: 40ch; padding-left: 16px; border-left: 3px solid var(--line-2); font: 400 15px/1.55 var(--font-ui); color: var(--ink); }
 .sim-res { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.sim-pts { font: 600 52px/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sim-pts { font: 600 clamp(32px, 6vw, 48px)/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .fb-ok .sim-pts { color: var(--ok); }
 .sim-km { color: var(--ink-2); font-weight: 500; }
 .rounds { list-style: none; padding: 0; display: flex; flex-direction: column; }
@@ -743,7 +753,7 @@ button.chip.on small { color: inherit; opacity: .78; }
 .tiles small { color: var(--ink-3); }
 .sel-box { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; border-top: 2px solid var(--rule); border-radius: 0; background: none; }
 .sel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sel-head > b { font: 600 17px var(--font-display); }
+.sel-head > b { font: 600 18px var(--font-display); }
 
 /* ---------- İpucu ---------- */
 .hintbox { display: flex; flex-direction: column; gap: 12px; }
@@ -764,10 +774,9 @@ button.chip.on small { color: inherit; opacity: .78; }
 .hint-step { padding: 4px 0 4px 12px; border-left: 3px solid var(--hint-edge); border-radius: 0; background: none; line-height: 1.5; animation: hintin var(--t-mid) var(--ease); outline-offset: 2px; }
 .hint-step.has-map { cursor: pointer; }
 .hint-step.has-map:hover { background: var(--surface-2); }
-.hk { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--hint-edge); color: var(--ink); font: 600 12px/1.4 var(--font-ui); vertical-align: 1px; }
+.hk { display: inline-block; margin-right: 8px; padding: 4px 8px; border-radius: var(--r-sm); background: var(--hint-edge); color: var(--ink); font: 600 12px/1.2 var(--font-ui); vertical-align: 1px; }
 .ht { color: var(--ink); overflow-wrap: anywhere; }
 @keyframes hintin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.pill-new { margin-left: 8px; background: var(--accent); color: var(--accent-ink); }
 .pill-hint { margin-left: auto; background: var(--hint-soft); color: var(--hint); }
 .micro-hint { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-2); }
 .micro-hint .ic { color: var(--hint); margin-top: 2px; }
@@ -797,6 +806,9 @@ button.chip.on small { color: inherit; opacity: .78; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes tip-in { from { opacity: 0; transform: translate(-50%, 4px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes lb-img-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes opt-ok { 0% { transform: scale(1); } 45% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes opt-bad { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 88% { transform: translateX(2px); } }
+@keyframes map-flash { 0% { fill-opacity: .85; } 100% { fill-opacity: .42; } }
 
 /* ---------- telefon dikey: tam ekran harita + alttan açılan panel ---------- */
 [data-mode="sheet"] .app { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 48px minmax(0, 1fr) calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); grid-template-areas: "brand regions tools" "view view view" "tabs tabs tabs"; }
@@ -809,16 +821,17 @@ button.chip.on small { color: inherit; opacity: .78; }
 [data-mode="sheet"] .rswitch-txt { max-width: none; }
 [data-mode="sheet"] .rswitch svg { margin-left: auto; }
 [data-mode="sheet"] .tools { gap: 4px; padding: 0 max(8px, var(--gutter-r)) 0 4px; }
-[data-mode="sheet"] .tools .icon-btn { width: 40px; height: 40px; }
-[data-mode="sheet"] .tabs { display: flex; align-items: stretch; gap: 0; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-shadow: 0 -1px 0 var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-[data-mode="sheet"] .tab { flex: 1 0 auto; min-width: clamp(60px, 12.5vw, 84px); flex-direction: column; justify-content: center; gap: 4px; padding: 0 8px; font-size: 11px; }
-[data-mode="sheet"] .tab.tab-sep { margin-left: 0; padding-left: 8px; border-left: 1px solid var(--line); }
+[data-mode="sheet"] .tools .icon-btn { width: 44px; height: 44px; }
+[data-mode="sheet"] .tabs { display: flex; align-items: stretch; gap: 0; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-shadow: 0 -1px 0 var(--line); overflow: hidden; }
+[data-mode="sheet"] .tab { flex: 1 1 0; min-width: 0; min-height: 44px; flex-direction: column; justify-content: center; gap: 4px; padding: 0 4px; font-size: 11px; }
+[data-mode="sheet"] .tab.tab-sep { margin-left: 0; padding-left: 4px; border-left: 1px solid var(--line); }
 [data-mode="sheet"] .tab.tab-sep::before { display: none; }
-[data-mode="sheet"] .tab.on::after { left: 8px; right: 8px; top: 0; bottom: auto; height: 3px; border-radius: 0 0 3px 3px; }
-@media (max-width: 339px) { [data-mode="sheet"] .tab { min-width: 56px; font-size: 11px; } }
+[data-mode="sheet"] .tab.on::after { left: 8px; right: 8px; top: 0; bottom: auto; height: 3px; border-radius: 0 0 var(--r-sm) var(--r-sm); }
+[data-mode="sheet"] .btn-sm, [data-mode="sheet"] .seg-b, [data-mode="sheet"] .tchip, [data-mode="sheet"] .chip, [data-mode="sheet"] .tb-btn { min-height: 44px; }
+[data-mode="sheet"] .map-btn { width: 44px; height: 44px; }
 [data-mode="sheet"] .layout, [data-mode="sheet"] .layout-wide { display: block; position: relative; }
 [data-mode="sheet"] .stage { position: absolute; inset: 0; }
-[data-mode="sheet"] .panel { --pl: var(--gutter-l); position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 6; overflow: hidden; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -1px 0 var(--line-2), 0 -8px 24px rgba(20, 20, 19, .08); transition: height var(--t-slow) var(--ease); will-change: height; }
+[data-mode="sheet"] .panel { --pl: var(--gutter-l); position: absolute; left: 0; right: 0; bottom: 0; height: 46%; z-index: 6; overflow: hidden; border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -1px 0 var(--line-2), 0 -8px 24px rgba(20, 20, 19, .08); transition: height 340ms cubic-bezier(.25, 1.12, .4, 1); will-change: height; }
 [data-mode="sheet"] .layout.is-dragging .panel, [data-mode="sheet"] .layout.no-anim .panel { transition: none; }
 [data-mode="sheet"] .grip { display: block; position: relative; flex: none; width: 100%; height: 28px; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: pan-x; }
 [data-mode="sheet"] .grip i { position: absolute; left: 50%; top: 12px; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--line-2); transition: background-color var(--t-fast) var(--ease); }
@@ -833,32 +846,37 @@ button.chip.on small { color: inherit; opacity: .78; }
 /* ---------- telefon yan (alçak ekran): sol sekme rayı + harita + yan panel ---------- */
 [data-mode="rail"] .app { grid-template-columns: calc(76px + env(safe-area-inset-left, 0px)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "brand view" "regions view" "tabs view" "tools view"; }
 [data-mode="rail"] .brand, [data-mode="rail"] .regions, [data-mode="rail"] .tabs, [data-mode="rail"] .tools { box-shadow: 1px 0 0 var(--line); padding-left: env(safe-area-inset-left, 0px); padding-right: 0; }
-[data-mode="rail"] .brand { justify-content: center; padding-block: 6px 3px; }
+[data-mode="rail"] .brand { justify-content: center; padding-block: 4px; }
 [data-mode="rail"] .brand-t { display: none; }
 [data-mode="rail"] .mark { height: 26px; }
 [data-mode="rail"] .regions { flex-direction: column; align-items: stretch; overflow: visible; gap: 0; }
 [data-mode="rail"] .rquick { display: none; }
-[data-mode="rail"] .rswitch { flex-direction: column; justify-content: center; gap: 2px; width: 100%; height: 42px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--line); }
+[data-mode="rail"] .rswitch { flex-direction: column; justify-content: center; gap: 4px; width: 100%; height: 44px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--line); }
 [data-mode="rail"] .rswitch .rbadge { min-width: 40px; height: 22px; font-size: 12px; }
 [data-mode="rail"] .rswitch-txt { display: none; }
 [data-mode="rail"] .rswitch svg { width: 11px; height: 11px; }
 [data-mode="rail"] .tabs { flex-direction: column; justify-content: flex-start; gap: 0; overflow-x: hidden; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
 [data-mode="rail"] .tabs.is-empty { display: block; }
-[data-mode="rail"] .tab { flex-direction: column; justify-content: center; gap: 2px; height: auto; min-height: 36px; padding: 4px 4px; font-size: 9.5px; line-height: 1.08; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+[data-mode="rail"] .tab { flex-direction: column; justify-content: center; gap: 4px; height: auto; min-height: 44px; padding: 4px; font-size: 11px; line-height: 1.1; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 [data-mode="rail"] .tab.tab-sep { margin-left: 0; padding-left: 4px; border-top: 1px solid var(--line); }
 [data-mode="rail"] .tab.tab-sep::before { display: none; }
 [data-mode="rail"] .tab.on::after { left: 0; right: auto; top: 6px; bottom: 6px; width: 3px; height: auto; border-radius: 0; }
-[data-mode="rail"] .tools { justify-content: center; gap: 2px; padding: 3px 2px 5px; }
-[data-mode="rail"] .tools .icon-btn { width: 30px; height: 30px; }
+[data-mode="rail"] .tools { justify-content: center; gap: 4px; padding: 4px; }
+[data-mode="rail"] .tools .icon-btn { width: 32px; height: 32px; }
 [data-mode="rail"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 42vw, 440px); }
 [data-mode="rail"] .layout-wide { grid-template-columns: minmax(0, 1fr) clamp(340px, 52vw, 500px); }
 [data-mode="rail"] .p-top { padding-top: 12px; padding-bottom: 8px; }
-[data-mode="rail"] .p-body { gap: 18px; }
+[data-mode="rail"] .p-body { gap: 16px; }
 [data-mode="rail"] .panel { --bp-b: 24px; }
-[data-mode="rail"] .panel.has-foot { --bp-b: 14px; }
-[data-mode="rail"] .map-ctrl { gap: 6px; }
-[data-mode="rail"] .map-btn { width: 38px; height: 38px; }
+[data-mode="rail"] .panel.has-foot { --bp-b: 16px; }
+[data-mode="rail"] .map-ctrl { gap: 8px; }
+[data-mode="rail"] .map-btn { width: 40px; height: 40px; }
 @media (max-height: 420px) { [data-mode="rail"] .brand { display: none; } }
+
+@media (pointer: coarse) {
+  .btn-sm, .seg-b, .tchip, .chip, .tb-btn { min-height: 44px; }
+  .map-btn, .tools .icon-btn { width: 44px; height: 44px; }
+}
 
 @media (max-width: 380px) {
   .fact { grid-template-columns: 88px minmax(0, 1fr); }
@@ -866,7 +884,7 @@ button.chip.on small { color: inherit; opacity: .78; }
   .sweep-row { grid-template-columns: minmax(46px, max-content) minmax(0, 1fr); } .sweep-row .sw-n { display: none; }
   .sum-head { gap: 16px; }
   .ring { width: 88px; height: 88px; }
-  .tiles b { font-size: 21px; }
+  .tiles b { font-size: 22px; }
 }
 @media (hover: none) { .opt kbd, .hint-key { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -911,23 +929,23 @@ button.chip.on small { color: inherit; opacity: .78; }
 
 /* Hindistan karayolu tabelası: yeşil zemin, beyaz yazı, çift çerçeve (vietnam .roadsign ile aynı yapı) */
 .asigns { display: flex; flex-wrap: wrap; gap: 8px; }
-.asign { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 100%; padding: 8px 18px 7px; border-radius: 6px; background: var(--sign-in); color: #fff; box-shadow: inset 0 0 0 3px var(--sign-in), inset 0 0 0 5px rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
+.asign { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; padding: 8px 16px; border-radius: var(--r); background: var(--sign-in); color: #fff; box-shadow: inset 0 0 0 3px var(--sign-in), inset 0 0 0 5px rgba(255, 255, 255, .88); overflow-wrap: anywhere; }
 .asign-t { font-size: 26px; line-height: 1.5; color: #fff; }
 .asign-s { font: 500 12px/1.3 var(--font-ui); color: rgba(255, 255, 255, .84); }
-.pr .asign { padding: 12px 24px 10px; }
+.pr .asign { padding: 12px 24px; }
 .pr .asign-t { font-size: 40px; }
-.pr-sm .asign { padding: 6px 14px 5px; box-shadow: inset 0 0 0 2px var(--sign-in), inset 0 0 0 3.5px rgba(255, 255, 255, .88); }
+.pr-sm .asign { padding: 8px 16px; box-shadow: inset 0 0 0 2px var(--sign-in), inset 0 0 0 3.5px rgba(255, 255, 255, .88); }
 .pr-sm .asign-t { font-size: 26px; }
 
 /* kartlar */
 .acard { gap: 16px; }
-.acard .pc-title h3 { font-size: 26px; }
+.acard .pc-title h3 { font-size: 22px; }
 .acard .chips-sec > h4 { font-size: 13px; font-weight: 600; color: var(--ink); }
 .acard .chips-sec > h4 small { font-weight: 400; color: var(--ink-3); }
 .cue-strong { color: var(--ink); font-weight: 500; padding-left: 12px; border-left: 3px solid var(--sign); margin: 0; }
 .tells { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .tells li { position: relative; padding-left: 16px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
-.tells li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: 2px; background: var(--sign); }
+.tells li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 6px; height: 6px; border-radius: var(--r-sm); background: var(--sign); }
 .confs { display: flex; flex-direction: column; }
 .conf { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .conf:first-child { padding-top: 0; border-top: 0; }
@@ -975,7 +993,7 @@ button.chip.on small { color: inherit; opacity: .78; }
 .ros-wrap { overflow-x: auto; margin: 8px 0 0; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .ros-wrap:focus-visible { outline: 2px solid var(--sign); outline-offset: 2px; }
 .ros { border-collapse: separate; border-spacing: 0; font-size: 14px; min-width: 100%; }
-.ros th, .ros td { padding: 8px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.ros th, .ros td { padding: 8px 12px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--line); }
 .ros tbody tr:last-child th, .ros tbody tr:last-child td { border-bottom: 0; }
 .ros thead th { font: 600 12px/1.3 var(--font-ui); }
 .ros thead th:not(.ros-corner) { background: var(--c); color: var(--lbl); }
@@ -1001,12 +1019,12 @@ button.chip.on small { color: inherit; opacity: .78; }
 .opt .opt-l small .sp { font-size: 15px; color: inherit; }
 .opt.ok .sp, .opt.bad .sp { color: inherit; }
 .m-q .sp { font-size: 20px; color: var(--ink); }
-.m-q .asign { padding: 3px 10px 2px; box-shadow: none; }
+.m-q .asign { padding: 4px 12px; box-shadow: none; }
 .m-q .asign-t { font-size: 18px; }
 
 /* telefon: dar ekranda alt sekmeler ve tabela şıkları sığsın */
 @media (max-width: 420px) {
-  .opt.opt-spec-b { min-height: 76px; padding: 8px 6px; }
+  .opt.opt-spec-b { min-height: 76px; padding: 8px; }
   .opt-spec-t { font-size: 24px; }
   .opt-spec-t.spec-l, .opts-pair .opt-spec-t.spec-l { font-size: 21px; }
   .opt-spec-t.spec-xl, .opts-pair .opt-spec-t.spec-xl { font-size: 17px; }
@@ -1038,12 +1056,12 @@ button.chip.on small { color: inherit; opacity: .78; }
 .hub-title .lead { max-width: 50ch; }
 .ov-t h1 { font: 600 clamp(36px, 7.5vw, 56px)/1.06 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
 .hub-kpis { display: flex; flex-wrap: wrap; gap: 8px; }
-.hub-kpi { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hub-kpi { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .hub-kpi b { font: 600 15px/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
 .cont { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: inset 3px 0 0 var(--rg-c, var(--accent)), var(--elev-sm); background: var(--surface); color: var(--ink); text-decoration: none; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .cont:hover { background: var(--surface-2); border-color: var(--line-2); }
 .cont:active { transform: scale(0.995); }
-.cont-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; gap: 2px; }
+.cont-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; gap: 4px; }
 .cont-t small { color: var(--ink-3); font-size: 12px; }
 .cont-t b { font: 600 18px/1.25 var(--font-display); }
 .cont-r { display: flex; align-items: center; gap: 8px; flex: none; color: var(--ink-3); }
@@ -1065,14 +1083,14 @@ button.chip.on small { color: inherit; opacity: .78; }
 .rg-sil { display: block; width: 60px; height: 60px; flex: none; }
 .sil { display: block; width: 100%; height: 100%; }
 .sil-code { display: grid; place-items: center; border-radius: var(--r); background: var(--rg-c, var(--ink)); color: var(--tone-on); box-shadow: inset 0 0 0 3px var(--rg-c, var(--ink)), inset 0 0 0 5px var(--tone-on-soft); font: 600 22px/1 var(--font-plate); letter-spacing: .06em; }
-.rg-sil .sil-code { font-size: 20px; border-radius: var(--r); }
+.rg-sil .sil-code { font-size: 18px; border-radius: var(--r); }
 .ov-sil .sil-code { font-size: clamp(34px, 9vw, 64px); border-radius: var(--r-card); }
 .sil-f { fill: var(--rg-c, var(--ink-3)); fill-rule: evenodd; stroke: none; }
 .sil-l { fill: none; stroke: var(--surface); stroke-width: .9px; vector-effect: non-scaling-stroke; opacity: .72; }
 .rg-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .rg-name { font: 600 18px/1.2 var(--font-display); text-wrap: balance; }
-.rg-head .rbadge { min-width: 28px; height: 20px; padding: 0 6px; font-size: 11px; }
+.rg-head .rbadge { min-width: 28px; height: 20px; padding: 0 8px; font-size: 11px; }
 .rg-pct { margin-left: auto; font: 500 12px/1 var(--font-mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .rg-line { color: var(--ink-2); font-size: 13px; line-height: 1.4; }
 .rg-prog { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
@@ -1080,7 +1098,7 @@ button.chip.on small { color: inherit; opacity: .78; }
 .rg-prog .bar i { background: var(--rg-c, var(--ink)); }
 .rg-prog small { color: var(--ink-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rg-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line); background: var(--surface-2); }
-.rg-q { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 8px; border-right: 1px solid var(--line); color: var(--ink-2); font: 500 12px/1 var(--font-ui); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+.rg-q { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 8px; border-right: 1px solid var(--line); color: var(--ink-2); font: 500 12px/1 var(--font-ui); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
 .rg-q:last-child { border-right: 0; }
 .rg-q:hover { color: var(--ink); background: var(--surface-3); }
 .rg-q .ic { color: var(--rg-c, var(--ink-3)); flex: none; }
@@ -1095,16 +1113,14 @@ button.chip.on small { color: inherit; opacity: .78; }
 .ov-note b { display: block; font: 600 14px/1.3 var(--font-ui); margin-bottom: 4px; }
 .ov-note p { margin: 0; font: 400 14px/1.55 var(--font-ui); color: var(--ink-2, var(--ink)); }
 .ov-list { display: flex; flex-direction: column; }
-.ov-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 76px; padding: 12px; margin-inline: -12px; border-top: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
+.ov-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 12px; min-height: 64px; padding: 12px; margin-inline: -12px; border-top: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
 .ov-row:last-child { border-bottom: 1px solid var(--line); }
 .ov-row:hover { background: var(--surface-2); }
-.ov-row > .ic { color: var(--ink-3); }
-.ov-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r); background: var(--surface-2); color: var(--rg-c, var(--ink)); }
-.ov-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.35; }
-.ov-tx b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 17px/1.25 var(--font-display); }
-.ov-tx small { color: var(--ink-2); font-size: 14px; }
-.ov-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-2); font: 500 12px/1 var(--font-ui); }
-.ov-tag-train { background: var(--rg-c, var(--ink)); color: var(--tone-on); }
+.ov-row > .ic { color: var(--ink-3); align-self: center; flex: none; }
+.ov-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); background: var(--surface-2); color: var(--rg-c, var(--ink)); flex: none; }
+.ov-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; line-height: 1.35; }
+.ov-tx b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 15px/1.3 var(--font-display); }
+.ov-tx small { color: var(--ink-2); font-size: 13px; }
 .rcard.interactive, .rule.interactive { cursor: pointer; padding-inline: 12px; margin-inline: -12px; border-radius: var(--r); transition: background-color var(--t-fast) var(--ease); }
 .rcard.interactive:hover, .rule.interactive:hover { background: var(--surface-2); }
 .ov-plan .flow-n { background: var(--rg-c, var(--ink)); color: var(--tone-on); }
@@ -1129,11 +1145,11 @@ button.chip.on small { color: inherit; opacity: .78; }
 .pk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .picker h3 { font: 600 18px var(--font-display); }
 .picker h3 small { font-weight: 400; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.pk-areas { display: flex; gap: 8px; overflow-x: auto; flex: none; padding-bottom: 2px; scrollbar-width: none; }
+.pk-areas { display: flex; gap: 8px; overflow-x: auto; flex: none; padding-bottom: 4px; scrollbar-width: none; }
 .pk-areas::-webkit-scrollbar { display: none; }
-.pk-areas .chip { min-height: 32px; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.pk-areas .chip { min-height: 36px; padding: 4px 12px; font-size: 13px; white-space: nowrap; }
 .pk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; }
-.pk-sec { padding: 16px 8px 6px; border-top: 1px solid var(--line); color: var(--ink-3); font: 500 12px/1 var(--font-ui); }
+.pk-sec { padding: 16px 8px 8px; border-top: 1px solid var(--line); color: var(--ink-3); font: 500 12px/1 var(--font-ui); }
 .pk-sec:first-child { border-top: 0; padding-top: 4px; }
 .pk-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 8px; border-top: 1px solid var(--line); border-radius: var(--r); color: var(--ink); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
 .pk-sec + .pk-row, .pk-row:first-child { border-top: 0; }
@@ -1169,7 +1185,7 @@ button.chip.on small { color: inherit; opacity: .78; }
   :root:not([data-theme="light"]) .sc-div { stroke: rgba(255, 255, 255, .22); }
   :root:not([data-theme="light"]) .sc-cap { fill: #c4ced6; }
 }
-.vc-body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.vc-body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
 .vc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vc-head h4 { margin: 0; font-size: 15px; line-height: 1.25; }
 .vc-body .cue { margin: 0; font-size: 13px; line-height: 1.45; }
@@ -1177,13 +1193,13 @@ button.chip.on small { color: inherit; opacity: .78; }
 .sc-inline-txt { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; }
 .dec-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); cursor: pointer; outline: none; transition: background-color var(--t-fast) var(--ease); }
 .dec-row:hover, .dec-row:focus-visible { background: var(--surface-2); }
-.dec-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.dec-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; }
 .dec-txt small { color: var(--ink-3); }
-.pc-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pc-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pc-subname { font-weight: 400; font-size: 14px; color: var(--ink-3); }
-.pc-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 4px; }
+.pc-subrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; }
 .pc-cap { font-size: 13px; color: var(--ink-2); }
-.pc-nbs { display: flex; flex-direction: column; gap: 6px; }
+.pc-nbs { display: flex; flex-direction: column; gap: 8px; }
 .prompt-vis { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .prompt-vis .clue-svg { max-width: 340px; width: 100%; border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--elev-sm); }
 .clue .clue-svg { max-width: 340px; width: 100%; margin: 0 auto 8px; border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--elev-sm); }
@@ -1196,9 +1212,9 @@ button.chip.on small { color: inherit; opacity: .78; }
 .pill-bad { background: var(--bad-soft); color: var(--bad); }
 .bar-row { display: flex; flex-direction: column; gap: 4px; cursor: pointer; padding: 4px 0; }
 .br-top { display: flex; justify-content: space-between; font-size: 13px; }
-.bar-row .bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.bar-row .bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .bar-row .bar i { display: block; height: 100%; background: var(--sign); }
-.clue-card-sv { padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 6px; box-shadow: var(--elev-sm); }
+.clue-card-sv { padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--r-card); background: var(--surface); display: flex; flex-direction: column; gap: 8px; box-shadow: var(--elev-sm); }
 .clue-card-sv .sv-kicker { font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .clue-card-sv .sv-plate { font: 600 18px/1.25 var(--font-plate); letter-spacing: .04em; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (max-width: 480px) {
@@ -1223,7 +1239,7 @@ button.chip.on small { color: inherit; opacity: .78; }
 .mc-head b { font: 600 14px var(--font-ui); }
 .mc-body { display: flex; flex-direction: column; gap: 16px; padding-top: 0; }
 .map-cfg .field h4 { margin: 0 0 4px; font: 500 12px var(--font-ui); color: var(--ink-3); }
-.map-cfg .seg-b { height: 32px; padding: 0 10px; font-size: 13px; }
+.map-cfg .seg-b { height: 32px; padding: 0 12px; font-size: 13px; }
 .mc-static { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .mc-static .ic { flex: none; margin-top: 2px; color: var(--ink-3); }
 .mc-legend .legend { max-height: 240px; overflow-y: auto; margin: 0 -8px; }
@@ -1241,12 +1257,12 @@ button.chip.on small { color: inherit; opacity: .78; }
 .pc-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .pc-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; }
 .pc-img-f { inset: auto; max-width: none; object-fit: fill; }
-.pc-mark { position: absolute; border: 2px solid #ffd60a; border-radius: 3px; box-shadow: 0 0 0 1.5px rgba(0,0,0,.7), inset 0 0 0 1.5px rgba(0,0,0,.35); pointer-events: none; }
+.pc-mark { position: absolute; border: 2px solid #ffd60a; border-radius: var(--r-sm); box-shadow: 0 0 0 1.5px rgba(0,0,0,.7), inset 0 0 0 1.5px rgba(0,0,0,.35); pointer-events: none; }
 /* numara rozeti kutunun SOLUNDA, dışında durur: kutunun içindeki yazıyı örtmez (işaretler kırpmanın sol kenarından ≥ %6 içeride olmalı) */
-.pc-mark b { position: absolute; right: calc(100% + 3px); top: 50%; transform: translateY(-50%); min-width: 16px; padding: 0 4px; border-radius: 3px; background: #ffd60a; color: #111; font: 600 11px/16px var(--font-mono); text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.55); }
-.pc-mark-in b { right: auto; left: -2px; top: -2px; transform: none; border-radius: 3px 0 3px 0; }
+.pc-mark b { position: absolute; right: calc(100% + 3px); top: 50%; transform: translateY(-50%); min-width: 16px; padding: 0 4px; border-radius: var(--r-sm); background: #ffd60a; color: #111; font: 600 11px/16px var(--font-mono); text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.55); }
+.pc-mark-in b { right: auto; left: -2px; top: -2px; transform: none; border-radius: var(--r-sm) 0 var(--r-sm) 0; }
 .pc-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-.pc-legend b, .lb-legend b { display: inline-block; min-width: 18px; margin-right: 4px; padding: 0 4px; border-radius: 3px; background: #ffd60a; color: #111; font: 600 11px/18px var(--font-mono); text-align: center; }
+.pc-legend b, .lb-legend b { display: inline-block; min-width: 18px; margin-right: 4px; padding: 0 4px; border-radius: var(--r-sm); background: #ffd60a; color: #111; font: 600 11px/18px var(--font-mono); text-align: center; }
 .pc-legend-wrap:empty, .lb-legend-wrap:empty { display: none; }
 .dec-fig { margin: 4px 0 16px; max-width: 460px; }
 .dec-fig .pc-slide-fig { background: #eef1f5; }
@@ -1291,7 +1307,7 @@ html.lb-open { overflow: hidden; }
 .pm { position: relative; width: 100%; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); padding: 8px; box-shadow: var(--elev-sm); }
 .pm-svg { display: block; width: 100%; height: auto; }
 .pm-dots { fill: var(--line-2); }
-.pm-pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 34px; height: 22px; padding: 0 6px; border-radius: var(--r-sm); background: var(--rg-c, var(--ink)); color: var(--tone-on); font: 600 12px/1 var(--font-plate); letter-spacing: .06em; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--rg-c, var(--ink)), inset 0 0 0 2.5px var(--tone-on-soft), 0 0 0 3px var(--surface); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.pm-pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 34px; height: 22px; padding: 0 8px; border-radius: var(--r-sm); background: var(--rg-c, var(--ink)); color: var(--tone-on); font: 600 12px/1 var(--font-plate); letter-spacing: .06em; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--rg-c, var(--ink)), inset 0 0 0 2.5px var(--tone-on-soft), 0 0 0 3px var(--surface); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
 .pm-pin:hover, .pm-pin:focus-visible { z-index: 3; outline: none; transform: translate(-50%, -50%) scale(1.06); box-shadow: inset 0 0 0 1.5px var(--rg-c, var(--ink)), inset 0 0 0 2.5px var(--tone-on-soft), 0 0 0 3px var(--surface), 0 0 0 5px var(--rg-c, var(--ink)); }
 .pm-pin b { font: inherit; }
 .pm-tip { display: none; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 230px; padding: 8px 12px; border-radius: var(--r); background: var(--ink); color: var(--surface); font: 400 12px/1.4 var(--font-ui); letter-spacing: 0; text-align: left; pointer-events: none; box-shadow: var(--elev-float); animation: tip-in var(--t-fast) var(--ease); }
@@ -1309,8 +1325,8 @@ html.lb-open { overflow: hidden; }
 .uf { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .uf-h { font: 600 15px/1.25 var(--font-display); }
 .uf-sec { gap: 8px; }
-.uf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.uf-list li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 3px solid var(--rg-c, var(--line-2)); font-size: 14px; line-height: 1.4; }
+.uf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.uf-list li { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 3px solid var(--rg-c, var(--line-2)); font-size: 14px; line-height: 1.4; }
 .uf-list li small { color: var(--ink-3); font-size: 12px; }
 .uf-vis { display: flex; flex-direction: column; gap: 4px; }
 
@@ -1358,8 +1374,8 @@ html.lb-open { overflow: hidden; }
 
 /* JS öncesi tarayıcı/arama botu statik içeriği (app.js boot() ile anında temizlenir) */
 .ssr-shell{max-width:960px;margin:0 auto;padding:32px 24px 64px;color:var(--ink);font-family:var(--font-ui);line-height:1.6}
-.ssr-shell h1{font:600 32px/1.15 var(--font-display);margin:0 0 12px;letter-spacing:-.02em}
-.ssr-shell h2{font:600 20px/1.3 var(--font-display);margin:28px 0 12px;padding-top:12px;border-top:2px solid var(--rule)}
+.ssr-shell h1{font:600 clamp(28px,4.4vw,38px)/1.15 var(--font-display);margin:0 0 12px;letter-spacing:-.02em}
+.ssr-shell h2{font:600 22px/1.3 var(--font-display);margin:28px 0 12px;padding-top:12px;border-top:2px solid var(--rule)}
 .ssr-shell a{color:var(--sign);text-decoration:underline}
 .ssr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;list-style:none;padding:0;margin:16px 0}
 .ssr-grid li{border:1px solid var(--line);border-radius:var(--r-card);padding:16px;background:var(--surface)}
@@ -2134,7 +2150,7 @@ window.VN_GEO={"v":1,"K":100,"lon0":102,"yTop":24.18802134409771,"bbox":[14.2,11
       return function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; fn(); }); };
     },
     fmtInt: function (n) { return Math.round(n).toLocaleString('tr-TR'); },
-    fmtKm: function (km) { return km < 10 ? km.toFixed(1).replace('.', ',') + ' km' : Math.round(km).toLocaleString('tr-TR') + ' km'; },
+    fmtKm: function (km) { return (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km).toLocaleString('tr-TR')) + '\u00a0km'; },
     fmtPct: function (x) { return Math.round(x * 100) + '%'; },
     fmtTime: function (sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' : '') + r; },
     today: function () {
@@ -2551,13 +2567,13 @@ window.VN_GEO={"v":1,"K":100,"lon0":102,"yTop":24.18802134409771,"bbox":[14.2,11
   ];
   const ALL_KINDS = CATS.reduce((a, c) => a.concat(c.kinds), []);
   const PRESETS = [
-    { id: 'ad',       title: 'Adından tahmin et',  sub: 'İl adı → kesim ve bölge · hece kuralları · İpucu = kural', icon: 'bulb', cfg: { kinds: ['nm2m', 'syl', 'reg'], mode: 'mc', count: 20 }, wide: true, feat: true },
+    { id: 'ad',       title: 'Adından tahmin et',  sub: 'İl adından kesim, bölge ve hece kuralları', icon: 'bulb', cfg: { kinds: ['nm2m', 'syl', 'reg'], mode: 'mc', count: 20 } },
     { id: 'tur',      title: 'Harita turu',        sub: 'İlleri haritada bul',          icon: 'pin',    cfg: { kinds: ['loc'], mode: 'map', count: 20 } },
-    { id: 'alan',     title: 'Alan kodları',       sub: '0236 → Đà Nẵng ve tersi',      icon: 'phone',  cfg: { kinds: ['a2p', 'p2a'], mode: 'mix', count: 20 } },
+    { id: 'alan',     title: 'Alan kodları',       sub: '0236 kodundan Đà Nẵng iline ve tersi', icon: 'phone', cfg: { kinds: ['a2p', 'p2a'], mode: 'mix', count: 20 } },
     { id: 'bolge',    title: 'Bölgeler',           sub: '8 bölge, hangi il nerede',     icon: 'layers', cfg: { kinds: ['reg', 'regloc'], mode: 'mix', count: 16 } },
     { id: 'yer',      title: 'Yerler & merkezler', sub: 'Hội An hangi ilde?',           icon: 'compass',cfg: { kinds: ['plc', 'cap', 'p2cap'], mode: 'mix', count: 20 } },
-    { id: 'karma',    title: 'Karma tekrar',       sub: 'Tüm türler, aralıklı tekrar',  icon: 'target', cfg: { kinds: ALL_KINDS, mode: 'mix', count: 25 }, wide: true },
-    { id: 'zayif',    title: 'Zayıf noktalarım',   sub: 'Yanlışların ve yeni öğeler',   icon: 'flame',  cfg: { kinds: ALL_KINDS, mode: 'mix', count: 20, weakOnly: true }, wide: true }
+    { id: 'karma',    title: 'Karma tekrar',       sub: 'Tüm türler, aralıklı tekrar',  icon: 'target', cfg: { kinds: ALL_KINDS, mode: 'mix', count: 25 } },
+    { id: 'zayif',    title: 'Zayıf noktalarım',   sub: 'Yanlışların ve yeni öğeler',   icon: 'flame',  cfg: { kinds: ALL_KINDS, mode: 'mix', count: 20, weakOnly: true } }
   ];
   const baseKind = k => (KINDS[k] && KINDS[k].base) || k;
   function catOfKind(k) {
@@ -3605,7 +3621,7 @@ window.AS_GEO={"v":1,"K":100,"lon0":60,"yTop":40.37935519282783,"bbox":[84.4,43.
     { id: 'harita', label: 'Eyalet haritası', kinds: ['loc'] }
   ];
   var PRESETS = [
-    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Tabeladaki yazıyı gör, haritada yerini seç', icon: 'pin', feat: true, cfg: { kinds: ['reg'], count: 15, mapmode: 'mix' } },
+    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Tabeladaki yazıyı gör, haritada yerini seç', icon: 'pin', cfg: { kinds: ['reg'], count: 15, mapmode: 'mix' } },
     { id: 'cift', title: 'Benzer yazıları ayır', sub: 'İki tabeladan hangisi o bölgenin?', icon: 'layers', cfg: { kinds: ['pair'], count: 20 } },
     { id: 'esy', title: 'Bölgenin tabelası', sub: 'Verilen eyalette hangi tabelayı görürsün', icon: 'langs', cfg: { kinds: ['st2s'], count: 20 } },
     { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil ayrımları', icon: 'compass', cfg: { kinds: ['reg', 'pair', 'st2s'], fams: ['south'], count: 20 } },
@@ -3626,7 +3642,7 @@ window.AS_GEO={"v":1,"K":100,"lon0":60,"yTop":40.37935519282783,"bbox":[84.4,43.
     if (n && arr.length > n) return arr.slice(0, n).join(', ') + ' +' + (arr.length - n);
     return arr.join(', ');
   }
-  function scriptNames(ids) { return ids.map(function (i) { return S[i].tr; }).join(' · '); }
+  function scriptNames(ids) { return ids.map(function (i) { return S[i].tr; }).join(', '); }
   function inFams(fams, ids) {
     if (!fams || !fams.length) return true;
     return ids.some(function (i) { return fams.indexOf(S[i].fam) >= 0; });
@@ -4294,7 +4310,7 @@ window.AS_GEO={"v":1,"K":100,"lon0":60,"yTop":40.37935519282783,"bbox":[84.4,43.
       h('header', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' },
           h('h3', {}, p.vi),
-          h('div', { 'class': 'pc-sub' }, B.typeTR(p.type) + (p.en ? ' · ' + p.en : ''))),
+          h('div', { 'class': 'pc-sub' }, B.typeTR(p.type) + (p.en ? ', ' + p.en : ''))),
         UI.regionChip(p.region)),
       h('dl', { 'class': 'facts' },
         fact('Alan kodu', UI.area(p.area)),
@@ -4320,7 +4336,7 @@ window.AS_GEO={"v":1,"K":100,"lon0":60,"yTop":40.37935519282783,"bbox":[84.4,43.
     var B = Bank(), r = D.regionById[rid], ps = D.provinces.filter(function (p) { return p.region === rid; });
     return h('article', { 'class': 'pcard' },
       h('header', { 'class': 'pc-head' },
-        h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr), h('div', { 'class': 'pc-sub' }, r.vi + ' · ' + D.macroById[r.macro].tr + ' (' + D.macroById[r.macro].vi + ')')),
+        h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr), h('div', { 'class': 'pc-sub' }, r.vi + ', ' + D.macroById[r.macro].tr + ' (' + D.macroById[r.macro].vi + ')')),
         h('span', { 'class': 'rchip' }, h('i', { 'class': 'sw q' + B.regIdx[rid] }), ps.length + ' il')),
       h('p', { 'class': 'cue' }, r.cue),
       h('div', { 'class': 'chips-sec' }, h('h4', {}, 'İller'),
@@ -4441,6 +4457,29 @@ window.AS_GEO={"v":1,"K":100,"lon0":60,"yTop":40.37935519282783,"bbox":[84.4,43.
       s('circle', { 'class': 'ring-bg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8 }),
       s('circle', { 'class': 'ring-fg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': (c * U.clamp(frac, 0, 1)).toFixed(1) + ' ' + c.toFixed(1), 'stroke-opacity': frac > 0.004 ? 1 : 0, transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')' }),
       s('text', { 'class': 'ring-t', x: size / 2, y: size / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, Math.round(frac * 100) + '%'));
+  };
+
+  /* sayı sayacı (simülasyon puanı: 600–700 ms ease-out; hareketi azalt açıksa anında son değer) */
+  UI.countUp = function (el, from, to, ms, fmt) {
+    if (!el) return;
+    from = Number(from) || 0;
+    to = Number(to) || 0;
+    ms = ms || 640;
+    fmt = fmt || U.fmtInt;
+    if (U.reducedMotion() || from === to || !g.requestAnimationFrame) {
+      el.textContent = fmt(to);
+      return;
+    }
+    var t0 = 0;
+    function step(now) {
+      if (!t0) t0 = now;
+      var p = U.clamp((now - t0) / ms, 0, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (p < 1) g.requestAnimationFrame(step);
+    }
+    el.textContent = fmt(from);
+    g.requestAnimationFrame(step);
   };
 
   /* ortak alt bilgi (tüm sayfalarda tek çatı: yasal bağlantılar, marka feragatnamesi, çerez tercihleri) */
@@ -7872,7 +7911,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 (function (g) {
   'use strict';
   var U = g.U, h = U.h;
-  var GAP = 36;                                   // tam açıkken üstte görünen harita şeridi (px)
+  var GAP = 0;                                    // tam açıkken panel üst kenara oturur (harita soruları zaten yarım/peek açar)
 
   function Sheet(lay, panel) {
     var self = this;
@@ -8113,7 +8152,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     }
     var map = new g.MapView(L.stage, {
       mesh: meshFor(),
-      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ' · ' + B.A0(p.area); },
+      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ', ' + B.A0(p.area); },
       onClick: function (hit) { if (hit.id) select(hit.id, { fit: true }); else clearSel(); }
     });
     L.bind(map);
@@ -8135,7 +8174,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     map.cfg.colors({ options: colorOpts, value: color, def: 'region', onChange: setColor });
     map.cfg.legend(renderLegend);
 
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, h('div', { 'class': 'row' }, searchBox)));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), h('div', { 'class': 'row' }, searchBox)));
     L.panel.appendChild(h('div', { 'class': 'p-body' }, detail, featLink));
 
     /* ---- davranış ---- */
@@ -8265,20 +8304,22 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
     var map = new g.MapView(L.stage, {
       mesh: { 'in': true, rg: true, mc: false, co: true },
-      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ' · ' + B.A0(p.area); },
+      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ', ' + B.A0(p.area); },
       onClick: function (hit) { if (hit.id) pickProv(hit.id, false); else { selId = null; sticky = []; paintCtx(); renderStrip(); } }
     });
     L.bind(map);
 
-    /* konu başlığı: ad + her zaman erişilen “Alıştır” (alt panel kapalıyken de görünür) */
+    /* konu başlığı; ana eylem ("Bu konuyu alıştır") alt sabit şeritte */
     var head = h('div', { 'class': 'topic-h' },
-      h('h2', {}, topic.label || 'Rehber'),
-      topic.drill ? h('a', { 'class': 'btn btn-primary btn-sm', id: 'topic-drill', href: app.href('pratik'),
-        onclick: function () { app.launch = { preset: topic.drill, from: topic.id }; } }, UI.icon('target', 16), 'Alıştır') : null);
+      h('h2', {}, topic.label || 'Rehber'));
     var strip = h('div', { 'class': 'strip', hidden: true });
     var body = h('div', { 'class': 'p-body guide' });
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, head, strip));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), head, strip));
     L.panel.appendChild(body);
+    if (topic.drill) {
+      L.foot([h('a', { 'class': 'btn btn-primary btn-block', id: 'topic-drill', href: app.href('pratik'),
+        onclick: function () { app.launch = { preset: topic.drill, from: topic.id }; } }, UI.icon('target', 16), 'Bu konuyu alıştır')]);
+    }
 
     /* ---- harita bağlama ---- */
     function ctx(ids) { map.clearHighlight('hl-ctx'); if (ids && ids.length) map.highlight(ids, 'hl-ctx'); }
@@ -8422,14 +8463,14 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       Nm.MACRO_GLOSS.forEach(function (m) {
         var ids = D.provinces.filter(function (p) { return p.macro === m.id; }).map(function (p) { return p.id; });
         var card = h('section', { 'class': 'rcard', tabindex: 0 },
-          h('header', {}, h('div', {}, h('h4', {}, m.vi + ' — ' + m.tr), h('small', {}, m.old + ' · ' + ids.length + ' il'))));
+          h('header', {}, h('div', {}, h('h4', {}, m.vi + ' — ' + m.tr), h('small', {}, m.old + ', ' + ids.length + ' il'))));
         bindRow(card, ids);
         out.appendChild(card);
       });
       Nm.GLOSS.forEach(function (gl) {
         var ids = D.provinces.filter(function (p) { return p.region === gl.id; }).map(function (p) { return p.id; });
         var card = h('section', { 'class': 'rcard', tabindex: 0 },
-          h('header', {}, h('div', {}, h('h4', {}, gl.vi), h('small', {}, gl.tr + ' · ' + D.regionById[gl.id].short + ' · ' + ids.length + ' il'))),
+          h('header', {}, h('div', {}, h('h4', {}, gl.vi), h('small', {}, gl.tr + ', ' + D.regionById[gl.id].short + ', ' + ids.length + ' il'))),
           h('div', { 'class': 'syls' }, gl.parts.map(function (x) { return h('span', { 'class': 'syl' }, h('b', {}, x[0]), h('i', {}, x[1])); })));
         bindRow(card, ids);
         out.appendChild(card);
@@ -8546,7 +8587,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       w.appendChild(sweep);
       w.appendChild(h('p', { 'class': 'micro' }, A.two));
 
-      w.appendChild(h('h3', { 'class': 'sec-h' }, 'Merdivenler ', h('small', {}, 'son hane büyür → güneye inersin')));
+      w.appendChild(h('h3', { 'class': 'sec-h' }, 'Merdivenler ', h('small', {}, 'son hane büyüdükçe güneye inersin')));
       A.ladders.forEach(function (l) { w.appendChild(ladderCard(l)); });
       w.appendChild(ladderCard({ label: 'Dikkat: ters çift', codes: A.swap.codes, ids: A.swap.ids, note: A.swap.note }, true));
 
@@ -8569,15 +8610,14 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     /* ---- sekmeler ---- */
     function regionsTab() {
       var w = h('div', { 'class': 'stack' });
-      w.appendChild(h('div', { 'class': 'tipcard tipcard-plain' },
-        h('div', {}, h('b', {}, 'Bölge ipuçları. '), 'Her kart bölgeyi tanıtan görünümü anlatır: arazi, bitki örtüsü, yapılar. Bir karta ya da ile dokununca iller haritada parlar.')));
+      w.appendChild(h('p', { 'class': 'micro' }, 'Bir karta ya da ile dokununca haritada görünür.'));
       D.macros.forEach(function (m) {
         w.appendChild(h('h3', { 'class': 'sec-h' }, m.tr + ' ', h('small', {}, m.vi)));
         D.regions.filter(function (r) { return r.macro === m.id; }).forEach(function (r) {
           var ps = D.provinces.filter(function (p) { return p.region === r.id; });
           var card = h('section', { 'class': 'rcard', tabindex: 0 },
             h('header', {}, h('i', { 'class': 'sw sw-lg q' + B.regIdx[r.id] }),
-              h('div', {}, h('h4', {}, r.tr), h('small', {}, r.vi + ' · ' + ps.length + ' il'))),
+              h('div', {}, h('h4', {}, r.tr), h('small', {}, r.vi + ', ' + ps.length + ' il'))),
             h('p', { 'class': 'cue' }, r.cue),
             h('div', { 'class': 'chips' }, ps.map(function (p) { return chipFor(p); })));
           bindRow(card, ps.map(function (p) { return p.id; }));
@@ -8621,7 +8661,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     }
     function decodeResult(out, pid, head) {
       var p = D.pById[pid];
-      out.appendChild(h('div', { 'class': 'decode-ok' }, UI.icon('check', 16), h('span', {}, head + ' '), h('b', {}, p.vi), h('span', { 'class': 'micro' }, ' · ' + D.regionById[p.region].short)));
+      out.appendChild(h('div', { 'class': 'decode-ok' }, UI.icon('check', 16), h('span', {}, head + ' '), h('b', {}, p.vi), h('span', { 'class': 'micro' }, ', ' + D.regionById[p.region].short)));
       pickProv(pid, true);
     }
 
@@ -8778,7 +8818,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       tip: function (id) {
         if (phase !== 'setup') return null;
         var p = D.pById[id];
-        return B.shortName(p) + ' · ' + D.regionById[p.region].short;
+        return B.shortName(p) + ', ' + D.regionById[p.region].short;
       },
       onClick: onMapClick
     });
@@ -8824,15 +8864,16 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       map.fitAll(false);
 
       var today = SRS.today(), st = SRS.streak();
+      var metaTxt = today || st ? ('Bugün ' + today + ' soru' + (st ? ', ' + st + ' gündür üst üste' : '')) : '';
       panelTop.appendChild(h('div', { 'class': 'p-title' },
         h('h2', {}, 'Pratik'),
-        h('div', { 'class': 'p-meta' }, UI.icon('flame', 16), h('span', {}, 'Bugün ' + today + ' soru · seri ' + st + ' gün'))));
+        metaTxt ? h('div', { 'class': 'p-meta' }, h('span', {}, metaTxt)) : null));
 
       var presets = h('div', { 'class': 'presets' }, B.PRESETS.map(function (p) {
         var disabled = p.id === 'zayif' && B.ALL_KINDS.every(function (k) { return !B.itemKeys(k, Object.assign({}, cfg, { scope: cfg.scope })).length; });
-        return h('button', { type: 'button', 'class': 'preset' + (p.feat ? ' preset-feat' : p.wide ? ' preset-wide' : ''), 'data-preset': p.id, disabled: disabled, onclick: function () {
+        return h('button', { type: 'button', 'class': 'preset', 'data-preset': p.id, disabled: disabled, onclick: function () {
           start(Object.assign({}, DEFAULT, p.cfg, { scope: cfg.scope.slice() }));
-        } }, h('span', { 'class': 'pi' }, UI.icon(p.icon, 20)), h('span', { 'class': 'pt' }, h('b', {}, p.title, p.feat ? h('span', { 'class': 'pill pill-new' }, 'Yeni') : null), h('small', {}, p.sub)));
+        } }, h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
       }));
 
       var kindsChips = UI.multi(B.CATS.map(function (c) { return { v: c.id, label: c.label }; }),
@@ -8845,13 +8886,13 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var countSeg = UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sonsuz' }], String(cfg.count), function (v) { cfg.count = +v; persist(); }, { cls: 'seg-full', label: 'Soru sayısı' });
       var weakChk = h('label', { 'class': 'check' }, h('input', { type: 'checkbox', id: 'pr-weak', checked: cfg.weakOnly ? true : null, onchange: function (e) { cfg.weakOnly = e.target.checked; persist(); } }), h('span', {}, 'Sadece zayıf ve yeni öğeler (kutu 0–2)'));
 
-      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pr-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('arrow', 16), 'Başlat');
+      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pr-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('target', 16), 'Başlat');
       function field(label, note, ctl) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl); }
       var fold = h('details', { 'class': 'fold' },
         h('summary', {}, UI.icon('list', 16), 'Özel ayarlar'),
         h('div', { 'class': 'fold-body' },
           field('Soru türleri', null, kindsChips),
-          field('Bölge kapsamı', '(boşsa tüm Vietnam · haritaya dokunarak da seçebilirsin)', scopeChips),
+          field('Bölge kapsamı', '(boşsa tüm Vietnam, haritaya dokunarak da seçebilirsin)', scopeChips),
           field('Cevap şekli', null, modeSeg),
           field('Soru sayısı', null, countSeg),
           weakChk));
@@ -8910,8 +8951,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': 'Oturumdan çık', title: 'Çık', onclick: exitSession }, UI.icon('back', 18)),
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total || 100, 'aria-valuenow': sess.idx }, h('i', { style: { width: (total ? pct : 8) + '%' } })),
-          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (isMap && q.retry ? ' · tekrar' : ''))),
-        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, UI.icon('flame', 15), h('b', {}, sess.run))));
+          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (isMap && q.retry ? ' (tekrar)' : ''))),
+        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, 'Seri ', h('b', {}, sess.run))));
 
       /* istem: harita sorusunda başlıkta küçük (panel kapalıyken de görünür), diğerlerinde gövdede büyük */
       var steps = g.Hints ? g.Hints.forQuestion(q) : [];
@@ -9084,7 +9125,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       feedbackEl.className = 'feedback fb-' + res;
       feedbackEl.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(res === 'ok' ? 'check' : 'x', 18), h('b', {}, titleTxt)),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' · ' + given) : null),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' (' + given + ')') : null),
         q.note ? h('p', { 'class': 'micro' }, q.note) : null,
         hinted ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), 'İpucu kullandın: bu soru ustalığa sayılmadı, birkaç soru sonra ipucusuz yeniden gelecek.') : null));
       if (chosenInfo) feedbackEl.appendChild(chosenInfo);
@@ -9145,7 +9186,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       }))));
       if (missed.length) {
         panelBody.appendChild(h('section', { 'class': 'sec' },
-          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + missed.length + (hinted ? ' · ipucuyla bildiklerin dahil' : '') + ')')),
+          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + missed.length + (hinted ? ', ipucuyla bildiklerin dahil' : '') + ')')),
           h('ul', { 'class': 'missed' }, missed.map(function (l) {
             var same = l.prompt && l.prompt.t !== 'hl' && String(l.prompt.main) === String(l.label);
             return h('li', {}, h('span', { 'class': 'm-q' }, same ? 'Haritada bul' : l.prompt ? (l.prompt.t === 'hl' ? 'Vurgulanan il' : l.prompt.main) : l.key), UI.icon('arrow', 14), h('b', {}, l.label), l.res === 'ok' ? h('span', { 'class': 'pill pill-hint' }, 'ipucuyla') : null);
@@ -9244,9 +9285,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
       var best = Store.data.sim.best;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 16), h('span', {}, best ? 'En iyi: ' + U.fmtInt(best) + ' puan' : 'Henüz oyun yok'))));
+        best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(best) + '\u00a0puan')) : null));
       function field(label, note, ctl, extra) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl, extra || null); }
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak. Tam konum 5 000 puan.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak (tam konum 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(field('Tur sayısı', null, UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(field('İpucu türleri', null, UI.multi(TYPES, cfg.types, function (v) { cfg.types = v; persist(); }, { min: 1, label: 'İpucu türleri' })));
       var dseg = UI.seg(DIFFS, cfg.diff, function (v) { cfg.diff = v; persist(); applyDiff(); }, { cls: 'seg-full', label: 'Zorluk' });
@@ -9256,11 +9297,11 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' doğru il · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' doğru il, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
       /* uzun ayar listesinde Başlat her an erişilebilir */
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       sheet.snap('full');
       applyDiff(); map.fitAll(false);
     }
@@ -9285,7 +9326,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var rows = [[p.places[idx], 3 + rnd(40)]];
       if (otherName) rows.push([otherName, 45 + rnd(110)]);
       return h('div', { 'class': 'road-sign' }, rows.map(function (r0) {
-        return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + ' km'));
+        return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + '\u00a0km'));
       }), h('div', { 'class': 'rs-arrow' }, UI.icon('arrow', 22)));
     }
     function noteCard(p) { return h('blockquote', { 'class': 'note-card' }, p.cue); }
@@ -9331,8 +9372,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
-      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu · ' + clue.title }, clue.el));
+        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
+      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu: ' + clue.title }, clue.el));
       var steps = g.Hints ? g.Hints.forClue(clue.type, round.target, clue.ex) : [];
       hb = steps.length ? UI.hintBox(steps, { onStep: onHintStep, note: 'İpucu puanını düşürmez; ama ipucuyla bildiğin il ustalığa sayılmaz.' }) : null;
       panelBody.appendChild(h('p', { 'class': 'micro', id: 'sim-hint' }, 'Bu ipucu hangi ile ait? Haritaya dokunarak iğne bırak, sonra “Tahmin et”.'));
@@ -9380,6 +9421,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       round.km = d.km; round.ok = d.inside; round.guessed = guessed; round.score = scoreOf(d.km, d.inside);
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScore = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.key, round.ok, round.ok && round.hints > 0);
 
@@ -9407,15 +9449,17 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var last = game.idx >= cfg.rounds;
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound }, last ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       var verdict = round.ok ? 'Doğru il' : (guessed ? 'Yanlış il: ' + B.shortName(D.pById[guessed]) : 'Denizde / sınır dışında');
+      var ptsEl = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsEl,
           h('div', { 'class': 'sim-km' }, round.ok ? 'İl sınırları içinde' : U.fmtKm(d.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.vi), h('span', { 'class': 'fb-given' }, ' · ' + clue.meaning)),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.vi), h('span', { 'class': 'fb-given' }, ' (' + clue.meaning + ')')),
         round.hints > 0 ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), round.hints + ' ipucu kullandın' + (round.ok ? ': bu il ustalığa sayılmadı.' : '.')) : null));
       fb.appendChild(h('div', { 'class': 'compact' }, UI.provCard(p.id, { onSelect: function (pid) { app.launch = { select: pid }; app.go('kesfet'); } })));
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsEl, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScore, game.score, 650);
       L.foot([nextBtn]);
       sheet.snap('fit', { max: 0.62 });
       map.fitTo(bb, { pad: 64, maxK: 7 });
@@ -9454,16 +9498,18 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
       var tier = max ? game.score / max : 0;
       var title = tier >= 0.9 ? 'Vietnam ustası' : tier >= 0.7 ? 'Yerli gibi' : tier >= 0.45 ? 'Yoldaki gezgin' : 'Daha yeni başlıyorsun';
+      var totEl = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(tier, 104, 'Puan oranı'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(max) + ' puan')),
+          h('div', {}, totEl, h('small', {}, '/ ' + U.fmtInt(max) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'doğru il')),
           h('div', {}, h('b', {}, U.fmtKm(avg)), h('small', {}, 'ort. mesafe')),
           game.rounds.some(function (r) { return r.hints > 0; }) ? h('div', {}, h('b', {}, game.rounds.filter(function (r) { return r.hints > 0; }).length), h('small', {}, 'turda ipucu')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ' · yeni rekor' : '') + ' · süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
+      UI.countUp(totEl, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ', yeni rekor' : '') + ', süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
       panelBody.appendChild(UI.sec('Turlar', h('ol', { 'class': 'rounds' }, game.rounds.map(function (r) {
         var p = D.pById[r.target];
-        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.vi), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ' · ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + B.shortName(D.pById[r.guessed]) : '')) + (r.hints > 0 ? ' · ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
+        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.vi), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ', ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + B.shortName(D.pById[r.guessed]) : '')) + (r.hints > 0 ? ', ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
       }))));
       panelBody.appendChild(h('a', { 'class': 'btn btn-ghost', href: app.href('pratik'), style: { alignSelf: 'flex-start' } }, 'Pratiğe geç'));
       L.foot([
@@ -9547,9 +9593,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
       var best = simStore.best;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 16), h('span', {}, best ? 'En iyi: ' + U.fmtInt(best) + ' puan' : 'Henüz oyun yok'))));
+        best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(best) + '\u00a0puan')) : null));
       function field(label, note, ctl, extra) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl, extra || null); }
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak. Tam konum 5 000 puan.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak (tam konum 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(field('Tur sayısı', null, UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(field('İpucu türleri', null, UI.multi(AS_TYPES, cfg.types, function (v) { cfg.types = v; persist(); }, { min: 1, label: 'İpucu türleri' })));
       var dseg = UI.seg(AS_DIFFS, cfg.diff, function (v) { cfg.diff = v; persist(); applyDiff(); }, { cls: 'seg-full', label: 'Zorluk' });
@@ -9559,10 +9605,10 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' doğru yer · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' doğru yer, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       sheet.snap('full');
       applyDiff(); map.fitAll(false);
     }
@@ -9581,8 +9627,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var m0 = p.main[0], s0 = S[m0], w = U.pick(s0.words);
       var statesWithSame = AD.statesOf(m0, true);
       var subHint = statesWithSame.length > 1
-        ? ('Başkent yönü: ' + p.cap + (p.also.length ? ' · ek yazı: ' + AB.scriptNames(p.also) : ''))
-        : ('Yerel kamu tabelası · ' + AD.ZONES[p.zone]);
+        ? ('Başkent yönü: ' + p.cap + (p.also.length ? ', ek yazı: ' + AB.scriptNames(p.also) : ''))
+        : ('Yerel kamu tabelası, ' + AD.ZONES[p.zone]);
       return AUI.signEl(m0, w[0], subHint);
     }
     function roadClueCard(p) {
@@ -9594,18 +9640,18 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       return h('div', { 'class': 'road-sign' },
         h('div', { 'class': 'rs-row' }, AUI.sp(m0, w[0], 'rs-name'), h('span', { 'class': 'rs-km' }, s0.dig ? AUI.sp(m0, s0.dig.slice(0, 2)) : 'NH')),
         rows.map(function (r0) {
-          return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + ' km'));
+          return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + '\u00a0km'));
         }),
         h('div', { 'class': 'rs-arrow' }, UI.icon('arrow', 22)));
     }
     function noteClueCard(p) {
-      return h('blockquote', { 'class': 'note-card' }, maskNote(p) + ' (' + AD.ZONES[p.zone] + ' · Başkent: ' + p.cap + ')');
+      return h('blockquote', { 'class': 'note-card' }, maskNote(p) + ' (' + AD.ZONES[p.zone] + ', başkent: ' + p.cap + ')');
     }
     function makeClue(type, p) {
       var m0 = p.main[0], s0 = S[m0];
-      if (type === 'script') return { type: 'script', key: 'as:st2s:' + p.id, el: scriptClueCard(p), title: 'Yerel tabela', meaning: s0.tr + ' yazısı · ' + p.cap + ' → ' + p.short };
-      if (type === 'road') return { type: 'road', key: 'as:loc:' + p.id, el: roadClueCard(p), title: 'Yol tabelası', meaning: p.cap + ' (' + s0.tr + ') → ' + p.short };
-      return { type: 'note', key: 'as:st2s:' + p.id, el: noteClueCard(p), title: 'Bölge notu', meaning: s0.tr + ' · ' + p.short };
+      if (type === 'script') return { type: 'script', key: 'as:st2s:' + p.id, el: scriptClueCard(p), title: 'Yerel tabela', meaning: s0.tr + ' yazısı, ' + p.cap + ' — ' + p.short };
+      if (type === 'road') return { type: 'road', key: 'as:loc:' + p.id, el: roadClueCard(p), title: 'Yol tabelası', meaning: p.cap + ' (' + s0.tr + ') — ' + p.short };
+      return { type: 'note', key: 'as:st2s:' + p.id, el: noteClueCard(p), title: 'Bölge notu', meaning: s0.tr + ', ' + p.short };
     }
     function buildHints(p) {
       var m0 = p.main[0], s0 = S[m0], fam = AB.famOf(m0);
@@ -9650,8 +9696,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
-      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu · ' + clue.title }, clue.el));
+        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
+      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu: ' + clue.title }, clue.el));
       var steps = buildHints(P[round.target]);
       hb = UI.hintBox(steps, { onStep: onHintStep, note: 'İpucu puanını düşürmez; ama ipucuyla bildiğin yer ustalığa sayılmaz.' });
       panelBody.appendChild(h('p', { 'class': 'micro', id: 'sim-hint' }, 'Bu tabela veya not hangi eyalet/ülkeye ait? Haritaya dokunarak iğne bırak, sonra “Tahmin et”.'));
@@ -9702,6 +9748,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       round.score = scoreOfAs(round.km, inside);
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScoreAs = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.key, round.ok, round.ok && round.hints > 0);
 
@@ -9726,19 +9773,21 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var last = game.idx >= cfg.rounds;
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound }, last ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       var verdict = round.ok ? 'Doğru yer' : (guessed ? 'Yanlış yer: ' + P[guessed].short + (round.sameScript ? ' (yazı doğru: ' + S[p.main[0]].tr + ')' : '') : 'Denizde / sınır dışında');
+      var ptsElAs = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsElAs,
           h('div', { 'class': 'sim-km' }, round.ok ? 'Sınırlar içinde' : U.fmtKm(round.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.short), h('span', { 'class': 'fb-given' }, ' · ' + clue.meaning)),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.short), h('span', { 'class': 'fb-given' }, ' (' + clue.meaning + ')')),
         round.hints > 0 ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), round.hints + ' ipucu kullandın' + (round.ok ? ': bu yer ustalığa sayılmadı.' : '.')) : null));
       fb.appendChild(h('div', { 'class': 'compact' }, AUI.placeCard(p.id, {
         compact: true,
         onPlace: function (pid) { app.launch = { select: pid }; app.go('kesfet'); },
         onScript: function (sid) { app.launch = { script: sid }; app.go('alfabe'); }
       })));
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsElAs, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScoreAs, game.score, 650);
       L.foot([nextBtn]);
       sheet.snap('fit', { max: 0.62 });
       map.fitTo(bb, { pad: 64, maxK: 7 });
@@ -9776,16 +9825,18 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
       var tier = max ? game.score / max : 0;
       var title = tier >= 0.9 ? 'Güney Asya ustası' : tier >= 0.7 ? 'Yerli gibi' : tier >= 0.45 ? 'Yoldaki gezgin' : 'Daha yeni başlıyorsun';
+      var totElAs = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(tier, 104, 'Puan oranı'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(max) + ' puan')),
+          h('div', {}, totElAs, h('small', {}, '/ ' + U.fmtInt(max) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'doğru yer')),
           h('div', {}, h('b', {}, U.fmtKm(avg)), h('small', {}, 'ort. mesafe')),
           game.rounds.some(function (r) { return r.hints > 0; }) ? h('div', {}, h('b', {}, game.rounds.filter(function (r) { return r.hints > 0; }).length), h('small', {}, 'turda ipucu')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ' · yeni rekor' : '') + ' · süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
+      UI.countUp(totElAs, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ', yeni rekor' : '') + ', süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
       panelBody.appendChild(UI.sec('Turlar', h('ol', { 'class': 'rounds' }, game.rounds.map(function (r) {
         var p = P[r.target];
-        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.short), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ' · ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + P[r.guessed].short : '')) + (r.hints > 0 ? ' · ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
+        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.short), h('small', {}, r.clue.meaning.split(' — ')[0] + (r.ok ? '' : ', ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + P[r.guessed].short : '')) + (r.hints > 0 ? ', ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
       }))));
       panelBody.appendChild(h('a', { 'class': 'btn btn-ghost', href: app.href('pratik'), style: { alignSelf: 'flex-start' } }, 'Pratiğe geç'));
       L.foot([
@@ -9896,7 +9947,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       o.noHead ? null : h('header', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' }, h('h3', {}, s.tr), h('div', { 'class': 'pc-sub' }, s.langs)),
         h('span', { 'class': 'rchip' }, swatch(sid), f.label)),
-      h('div', { 'class': 'asigns' }, words.map(function (w) { return signEl(sid, w[0], w[1] + ' · ' + w[2]); })),
+      h('div', { 'class': 'asigns' }, words.map(function (w) { return signEl(sid, w[0], w[1] + ', ' + w[2]); })),
       h('p', { 'class': 'cue cue-strong' }, s.gist),
       (!o.compact && g.Kit && g.PHOTO_SETS && g.PHOTO_SETS['as-' + sid] && g.PHOTO_SETS['as-' + sid].length)
         ? h('div', { 'class': 'chips-sec as-photos' }, h('h4', {}, 'Gerçek tabelalar'),
@@ -9924,9 +9975,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var conf = s0.conf.filter(function (c) { return D.pairTell(m0, c); }).slice(0, 2);
     return h('article', { 'class': 'pcard acard', 'data-place': pid },
       h('header', { 'class': 'pc-head' },
-        h('div', { 'class': 'pc-title' }, h('h3', {}, p.short), h('div', { 'class': 'pc-sub' }, B.kindTR(p.kind) + ' · ' + D.ZONES[p.zone] + ' · başkent ' + p.cap)),
+        h('div', { 'class': 'pc-title' }, h('h3', {}, p.short), h('div', { 'class': 'pc-sub' }, B.kindTR(p.kind) + ', ' + D.ZONES[p.zone] + ', başkent ' + p.cap)),
         h('span', { 'class': 'rchip' }, swatch(m0), s0.tr)),
-      h('div', { 'class': 'asigns' }, signEl(nat[0], nat[1], nat[2] + ' · tabelada kendi yazısıyla')),
+      h('div', { 'class': 'asigns' }, signEl(nat[0], nat[1], nat[2] + ' (tabelada kendi yazısıyla)')),
       h('dl', { 'class': 'facts' },
         UI.fact('Dil', p.lang),
         UI.fact('Baskın yazı', h('div', { 'class': 'chips' }, p.main.map(function (i) { return scriptChip(i, o.onScript); }))),
@@ -9968,7 +10019,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', mesh: { 'in': true, rg: true, mc: true, co: true }, maxK: 14,
-      tip: function (id) { return P[id].short + ' · ' + B.scriptNames(P[id].main) + ' · ' + D.ZONES[P[id].zone]; },
+      tip: function (id) { return P[id].short + ', ' + B.scriptNames(P[id].main) + ' (' + D.ZONES[P[id].zone] + ')'; },
       onClick: function (hit) {
         var id = B.resolveTap(map, hit);
         if (id) selectPlace(id, { fit: false, scroll: true });
@@ -9999,6 +10050,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     function syncCfgBadge() { map.cfg.refresh(); }
 
     var panelTop = h('div', { 'class': 'p-top' },
+      app.topics(),
       h('div', { 'class': 'row' }, searchBox));
     var detail = h('div', { 'class': 'detail', id: 'as-detail' });
     var guideLink = h('a', { 'class': 'feat-link', href: app.href('alfabe'), id: 'as-guide-link' },
@@ -10028,7 +10080,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           D.SCRIPTS.filter(function (s) { return s.fam === f.id; }).forEach(function (s) {
             var n = D.statesOf(s.id, true).length;
             legendEl.appendChild(h('button', { type: 'button', 'class': 'lg-row' + (selScript === s.id ? ' on' : ''), 'data-script': s.id, 'aria-pressed': selScript === s.id ? 'true' : 'false', onclick: function () { selectScript(s.id); } },
-              swatch(s.id), h('b', {}, s.tr), h('span', {}, sp(s.id, s.nat, 'lg-sp'), n ? ' · ' + n + ' yer' : ' · baskın yer yok')));
+              swatch(s.id), h('b', {}, s.tr), h('span', {}, sp(s.id, s.nat, 'lg-sp'), n ? ', ' + n + ' yer' : ', baskın yer yok')));
           });
         });
       } else if (colorMode === 'family') {
@@ -10036,7 +10088,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           var ids = D.PLACES.filter(function (p) { return S[p.main[0]].fam === f.id; }).map(function (p) { return p.id; });
           var on = selFilter && selFilter.key === 'fam:' + f.id;
           legendEl.appendChild(h('button', { type: 'button', 'class': 'lg-row' + (on ? ' on' : ''), onclick: function () { toggleFilter('fam:' + f.id, ids); } },
-            h('i', { 'class': 'sw ' + FAM_CLS[f.id] }), h('b', {}, f.label), h('span', {}, f.sub + ' · ' + ids.length + ' yer')));
+            h('i', { 'class': 'sw ' + FAM_CLS[f.id] }), h('b', {}, f.label), h('span', {}, f.sub + ', ' + ids.length + ' yer')));
         });
       } else if (colorMode === 'zone') {
         ZONE_ORDER.forEach(function (zid) {
@@ -10163,7 +10215,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', mesh: { 'in': true, rg: true, mc: true, co: true }, maxK: 14,
-      tip: function (id) { return P[id].short + ' · ' + B.scriptNames(P[id].main) + ' · ' + D.ZONES[P[id].zone]; },
+      tip: function (id) { return P[id].short + ', ' + B.scriptNames(P[id].main) + ' (' + D.ZONES[P[id].zone] + ')'; },
       onClick: function (hit) {
         var id = B.resolveTap(map, hit);
         if (id) showStrip(id);
@@ -10175,14 +10227,14 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
     var TITLES = { scripts: 'Alfabeler', pairs: 'Tabelalar ve karışan çiftler', places: 'Eyaletler ve kuşaklar' };
     var head = h('div', { 'class': 'topic-h' },
-      h('h2', {}, TITLES[tab] || sec.label || 'Alfabeler'),
-      h('a', { 'class': 'btn btn-primary btn-sm', id: 'topic-drill', href: app.href('pratik'),
-        onclick: function () { app.launch = { preset: drill, from: sec.id }; } },
-        UI.icon('target', 16), 'Alıştır'));
+      h('h2', {}, TITLES[tab] || sec.label || 'Alfabeler'));
     var strip = h('div', { 'class': 'strip', hidden: true });
     var panelBody = h('div', { 'class': 'p-body guide' });
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, head, strip));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), head, strip));
     L.panel.appendChild(panelBody);
+    L.foot([h('a', { 'class': 'btn btn-primary btn-block', id: 'topic-drill', href: app.href('pratik'),
+      onclick: function () { app.launch = { preset: drill, from: sec.id }; } },
+      UI.icon('target', 16), 'Bu konuyu alıştır')]);
 
     function openInExplore(pid) { app.launch = { select: pid }; app.go('kesfet'); }
     function openScriptInGuide(sid) {
@@ -10198,7 +10250,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var p = P[id], m0 = p.main[0];
       U.clear(strip); strip.hidden = false;
       strip.appendChild(h('div', { 'class': 'strip-main' },
-        swatch(m0), h('b', {}, p.short), h('span', {}, S[m0].tr + ' · ' + D.ZONES[p.zone])));
+        swatch(m0), h('b', {}, p.short), h('span', {}, S[m0].tr + ', ' + D.ZONES[p.zone])));
       strip.appendChild(h('div', { 'class': 'row' },
         h('button', { type: 'button', 'class': 'linkish strip-link', onclick: function () { openInExplore(id); } }, 'Kartı aç'),
         h('button', { type: 'button', 'class': 'icon-btn icon-btn-sm', 'aria-label': 'Kapat', onclick: function () { strip.hidden = true; map.clearHighlight('hl-sel'); } }, UI.icon('x', 14))));
@@ -10352,11 +10404,11 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
               h('h4', {}, sa.tr + ' ↔ ' + sb.tr),
-              h('p', { 'class': 'rule-gist' }, B.famOf(a).label + (sa.fam !== sb.fam ? ' · ' + B.famOf(b).label : ''))),
+              h('p', { 'class': 'rule-gist' }, B.famOf(a).label + (sa.fam !== sb.fam ? ', ' + B.famOf(b).label : ''))),
             h('div', { 'class': 'chips' }, scriptChip(a, openScriptInGuide), scriptChip(b, openScriptInGuide))),
           h('div', { 'class': 'asigns' },
-            signEl(a, wa[0], sa.tr + ' · ' + wa[1]),
-            signEl(b, wb[0], sb.tr + ' · ' + wb[1])),
+            signEl(a, wa[0], sa.tr + ', ' + wa[1]),
+            signEl(b, wb[0], sb.tr + ', ' + wb[1])),
           h('div', { 'class': 'rule-watch' }, UI.icon('bulb', 16), h('span', {}, tell)),
           h('div', { 'class': 'rgroup' },
             statesA.length ? h('div', { 'class': 'rg-l' }, swatch(a), h('span', {}, sa.tr + ': ' + statesA.map(function (i) { return P[i].short; }).join(', '))) : null,
@@ -10370,12 +10422,12 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         bindRow(h('article', { 'class': 'rule' },
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
-              h('h4', {}, 'Devanagari: Hintçe Kuşağı · Maharashtra · Nepal'),
+              h('h4', {}, 'Devanagari: Hintçe Kuşağı, Maharashtra, Nepal'),
               h('p', { 'class': 'rule-gist' }, 'Aynı üst çizgili yazı; harf ve sözcük ipuçları eyaleti/ülkeyi ayırır.')),
             scriptChip('deva', openScriptInGuide)),
           h('div', { 'class': 'asigns' },
-            signEl('deva', 'महाराष्ट्र शासन', 'Marathi (Maharashtra) · ळ harfi ve आहे'),
-            signEl('deva', 'काठमाडौँ · राजमार्ग', 'Nepalce (Nepal) · छ / को ve Devanagari rakamlar')),
+            signEl('deva', 'महाराष्ट्र शासन', 'Marathi (Maharashtra): ळ harfi ve आहे'),
+            signEl('deva', 'काठमाडौँ · राजमार्ग', 'Nepalce (Nepal): छ / को ve Devanagari rakamlar')),
           h('p', { 'class': 'rule-body' },
             '• ', h('b', {}, 'Maharashtra (Marathi): '), 'Sekiz rakamına benzeyen çift halkalı ', sp('deva', 'ळ', 'lg-sp'), ' harfi ve cümle sonundaki ', sp('deva', 'आहे', 'lg-sp'), ' Hintçe kuşağında görülmez; gördüğün an Maharashtra veya Goa sınırıdır. ',
             '• ', h('b', {}, 'Nepal: '), 'Kırmızı-mavi çerçeveli dükkân tabelaları, “Rajmarg” (karayolu) ve “Nagarpalika” (belediye) sözcükleri ile Devanagari rakamlar (०१२३).')),
@@ -10383,12 +10435,12 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         bindRow(h('article', { 'class': 'rule' },
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
-              h('h4', {}, 'Doğu Nagari: Batı Bengal · Assam · Bangladeş'),
+              h('h4', {}, 'Doğu Nagari: Batı Bengal, Assam, Bangladeş'),
               h('p', { 'class': 'rule-gist' }, 'Üçgende ৰ/ৱ harfi Assam’ı, Hintçe satırının yokluğu Bangladeş’i ayırır.')),
             h('div', { 'class': 'chips' }, scriptChip('beng', openScriptInGuide), scriptChip('asm', openScriptInGuide))),
           h('div', { 'class': 'asigns' },
-            signEl('beng', 'পশ্চিমবঙ্গ · কলকাতা', 'Bengalce (Batı Bengal / Bangladeş) · র (noktalı)'),
-            signEl('asm', 'অসম · গুৱাহাটী পথ', 'Assamca (Assam) · ৰ (altı kancalı) ve ৱ')),
+            signEl('beng', 'পশ্চিমবঙ্গ · কলকাতা', 'Bengalce (Batı Bengal / Bangladeş): র noktalı'),
+            signEl('asm', 'অসম · গুৱাহাটী পথ', 'Assamca (Assam): ৰ altı kancalı ve ৱ')),
           h('p', { 'class': 'rule-body' },
             '• ', h('b', {}, 'Assam: '), 'Altı kancalı ', sp('asm', 'ৰ', 'lg-sp'), ' ve altında çıkıntı olan ', sp('asm', 'ৱ', 'lg-sp'), ' harfleri yalnızca Assam’da çıkar; ayrıca “yol” için ', sp('asm', 'পথ', 'lg-sp'), ' (path) çok yaygındır. ',
             '• ', h('b', {}, 'Bangladeş vs Batı Bengal: '), 'Bangladeş’te tabelalar Bengali + İngilizce olup Hintçe (Devanagari) üçüncü satır hiç bulunmaz.')),
@@ -10416,7 +10468,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         var card = h('article', { 'class': 'rcard' },
           h('header', {},
             h('i', { 'class': 'sw sw-lg ' + ZONE_CLS[zid] }),
-            h('div', {}, h('h4', {}, D.ZONES[zid]), h('small', {}, places.length + ' yer · ' + scripts.map(function (s) { return S[s].tr; }).join(', ')))),
+            h('div', {}, h('h4', {}, D.ZONES[zid]), h('small', {}, places.length + ' yer: ' + scripts.map(function (s) { return S[s].tr; }).join(', ')))),
           h('p', { 'class': 'cue' }, ZONE_NOTE[zid] || ''),
           h('div', { 'class': 'chips' }, places.map(function (p) {
             return placeChip(p.id, function (pid) { showStrip(pid); map.fitTo([pid], { pad: 56, maxK: B.TINY[pid] ? 12 : 8 }); }, S[p.main[0]].tr);
@@ -10452,7 +10504,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           var tr = h('tr', {},
             h('td', {}, swatch(m0), h('b', {}, p.short)),
             h('td', {}, S[m0].tr, p.also.length ? h('small', { 'class': 'muted' }, ' +' + p.also.map(function (x) { return S[x].tr; }).join(', ')) : null),
-            h('td', {}, p.lang + ' · ' + p.cap),
+            h('td', {}, p.lang + ', ' + p.cap),
             h('td', {}, D.ZONES[p.zone]));
           bindRow(tr, [p.id], { maxK: B.TINY[p.id] ? 12 : 8 });
           tbody.appendChild(tr);
@@ -10464,7 +10516,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         filterIn,
         h('div', { 'class': 'tablewrap' },
           h('table', { 'class': 'tbl' },
-            h('thead', {}, h('tr', {}, thBtn('short', 'Yer'), thBtn('script', 'Baskın yazı'), thBtn('lang', 'Dil · Başkent'), thBtn('zone', 'Kuşak'))),
+            h('thead', {}, h('tr', {}, thBtn('short', 'Yer'), thBtn('script', 'Baskın yazı'), thBtn('lang', 'Dil ve başkent'), thBtn('zone', 'Kuşak'))),
             tbody))));
     }
 
@@ -10488,7 +10540,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', basemapLabels: false, mesh: { 'in': true, rg: showColors, mc: true, co: true }, maxK: 14,
       tip: function (id) {
-        if (phase === 'setup' || phase === 'summary') return P[id].short + ' · ' + B.scriptNames(P[id].main);
+        if (phase === 'setup' || phase === 'summary') return P[id].short + ', ' + B.scriptNames(P[id].main);
         return null;
       },
       onClick: onMapClick
@@ -10536,15 +10588,16 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       map.setMesh(quizMesh()); map.setFill(quizFill()); map.setLabels(null); map.fitAll(false);
 
       var today = SRS.today(), st = SRS.streak();
+      var metaTxt = today || st ? ('Bugün ' + today + ' soru' + (st ? ', ' + st + ' gündür üst üste' : '')) : '';
       panelTop.appendChild(h('div', { 'class': 'p-title' },
         h('h2', {}, 'Pratik'),
-        h('span', { 'class': 'p-meta' }, UI.icon('flame', 16), 'Bugün ' + today + ' soru · seri ' + st + ' gün')));
+        metaTxt ? h('span', { 'class': 'p-meta' }, metaTxt) : null));
 
       var presets = h('div', { 'class': 'presets' }, B.PRESETS.map(function (p) {
         var weakless = p.id === 'zayif' && !SRS.weakKeys(B.allKeys()).length;
-        return h('button', { type: 'button', 'class': 'preset' + (p.feat ? ' preset-feat' : ''), 'data-preset': p.id, disabled: weakless, onclick: function () {
+        return h('button', { type: 'button', 'class': 'preset', 'data-preset': p.id, disabled: weakless, onclick: function () {
           start(Object.assign({}, DEFAULT, p.cfg, { fams: (p.cfg.fams || []).slice() }));
-        } }, h('span', { 'class': 'pi' }, UI.icon(p.icon, 20)), h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
+        } }, h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
       }));
 
       var kindsChips = UI.multi(B.CATS.map(function (c) { return { v: c.id, label: c.label }; }),
@@ -10555,7 +10608,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var mapSeg = UI.seg([{ v: 'mix', label: 'Karışık' }, { v: 'map', label: 'Haritada dokun' }, { v: 'mc', label: 'Şıklı' }], cfg.mapmode, function (v) { cfg.mapmode = v; persist(); }, { cls: 'seg-full', label: 'Yazıdan bölgeye soruları' });
       var countSeg = UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sonsuz' }], String(cfg.count), function (v) { cfg.count = +v; persist(); }, { cls: 'seg-full', label: 'Soru sayısı' });
       var weakChk = h('label', { 'class': 'check' }, h('input', { type: 'checkbox', id: 'as-weak', checked: cfg.weakOnly ? true : null, onchange: function (e) { cfg.weakOnly = e.target.checked; persist(); } }), h('span', {}, 'Sadece zayıf ve yeni öğeler (kutu 0–2)'));
-      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'as-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('arrow', 16), 'Başlat');
+      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'as-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('target', 16), 'Başlat');
       function field(label, note, ctl) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl); }
       var fold = h('details', { 'class': 'fold' },
         h('summary', {}, UI.icon('list', 16), 'Özel ayarlar'),
@@ -10606,8 +10659,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('button', { type: 'button', 'class': 'icon-btn', id: 'q-exit', 'aria-label': 'Oturumdan çık', title: 'Çık', onclick: exitSession }, UI.icon('back', 18)),
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total || 100, 'aria-valuenow': sess.idx }, h('i', { style: { width: (total ? pct : 8) + '%' } })),
-          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (q.retry ? ' · tekrar' : ''))),
-        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, UI.icon('flame', 15), h('b', {}, sess.run))));
+          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (q.retry ? ' (tekrar)' : ''))),
+        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, 'Seri ', h('b', {}, sess.run))));
 
       hb = q.hints && q.hints.length ? UI.hintBox(q.hints, { onStep: onHintStep }) : null;
       var pe = promptEl(q.prompt);
@@ -10736,7 +10789,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       feedbackEl.className = 'feedback fb-' + res;
       feedbackEl.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(res === 'ok' ? 'check' : 'x', 18), h('b', {}, titleTxt)),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' · ' + given) : null),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' (' + given + ')') : null),
         nearNote ? h('p', { 'class': 'micro' }, nearNote) : null,
         q.note ? h('p', { 'class': 'micro' }, q.note) : null,
         hinted ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), 'İpucu kullandın: bu soru ustalığa sayılmadı, birkaç soru sonra ipucusuz yeniden gelecek.') : null));
@@ -10796,7 +10849,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         var seen = {};
         var uniqMissed = missed.filter(function (l) { if (seen[l.key]) return false; seen[l.key] = 1; return true; });
         panelBody.appendChild(h('section', { 'class': 'sec' },
-          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + uniqMissed.length + (hinted ? ' · ipucuyla bildiklerin dahil' : '') + ')')),
+          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + uniqMissed.length + (hinted ? ', ipucuyla bildiklerin dahil' : '') + ')')),
           h('ul', { 'class': 'missed' }, uniqMissed.map(function (l) {
             return h('li', {}, missedLabel(l), UI.icon('arrow', 14), h('b', {}, l.label), l.res === 'ok' ? h('span', { 'class': 'pill pill-hint' }, 'ipucuyla') : null);
           }))));
@@ -10871,7 +10924,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var sel = null;
     var map = new g.MapView(L.stage, {
       mesh: { 'in': true, rg: false, mc: false, co: true },
-      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ' · ustalık ' + Math.round(Paint.masteryOf(id) * 100) + '%'; },
+      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ', ustalık ' + Math.round(Paint.masteryOf(id) * 100) + '%'; },
       onClick: function (hit) {
         sel = hit.id || null; paintSel(); renderSel();
         /* dökümün olduğu kutu panelin üstünde: panel kapalıysa aç, kutuya kaydır */
@@ -10930,6 +10983,21 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     function render() {
       U.clear(body);
       var st = Store.data.stats, acc = st.answered ? st.correct / st.answered : 0;
+      var all = [];
+      var rows = B.CATS.map(function (c) {
+        var keys = catKeys(c); all = all.concat(keys);
+        return { c: c, n: keys.length, seen: SRS.seenCount(keys), m: SRS.mean(keys) };
+      });
+      var overall = SRS.mean(all), seenAll = SRS.seenCount(all);
+      var sim = Store.data.sim;
+
+      if (!seenAll && !sim.games) {
+        if (!Store.persistent) body.appendChild(h('div', { 'class': 'tipcard tipcard-warn' }, h('div', {}, h('b', {}, 'Depolama kapalı. '), 'Tarayıcı bu sayfa için kayıt tutmuyor; ilerlemen sekme kapanınca silinir. Ana sayfadan yedek kopyalayabilirsin.')));
+        body.appendChild(UI.empty('Henüz cevap yok', 'Pratik çözdükçe burada dolar.'));
+        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-start', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratiğe başla')]);
+        return;
+      }
+
       body.appendChild(h('div', { 'class': 'tiles' },
         h('div', {}, h('b', {}, SRS.today()), h('small', {}, 'bugün')),
         h('div', {}, h('b', {}, SRS.streak()), h('small', {}, 'gün serisi')),
@@ -10942,12 +11010,6 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       renderSel();
 
       /* genel ustalık + kategori çubukları */
-      var all = [];
-      var rows = B.CATS.map(function (c) {
-        var keys = catKeys(c); all = all.concat(keys);
-        return { c: c, n: keys.length, seen: SRS.seenCount(keys), m: SRS.mean(keys) };
-      });
-      var overall = SRS.mean(all), seenAll = SRS.seenCount(all);
       body.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(overall, 96, 'Genel ustalık'),
         h('div', { 'class': 'sum-stats' },
           h('div', {}, h('b', {}, U.fmtInt(seenAll)), h('small', {}, '/ ' + U.fmtInt(all.length) + ' öğe görüldü')),
@@ -10964,21 +11026,20 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         .filter(function (x) { return x.r.b <= 1 && B.KINDS[x.k.split(':')[0]]; })
         .sort(function (a, b) { return a.r.b - b.r.b || b.r.t - a.r.t; }).slice(0, 8);
       if (!weak.length) {
-        body.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, st.answered ? 'Şu an belirgin bir zayıf nokta yok. Harika gidiyorsun.' : 'Henüz cevap yok. Bir konu sayfasından Alıştır’a basıp oturum başlat; zayıf noktaların burada listelenir.')));
+        body.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, 'Şu an belirgin bir zayıf nokta yok.')));
         L.foot(null);
       } else {
         body.appendChild(UI.sec('En zayıf noktalar', h('ul', { 'class': 'missed' }, weak.map(function (x) {
           var t = humanize(x.k);
           return h('li', {}, h('span', { 'class': 'm-q' }, t.q), UI.icon('arrow', 14), h('b', {}, t.a), h('small', {}, t.kind));
         }))));
-        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-weak', onclick: function () { app.launch = { preset: 'zayif' }; app.go('pratik'); } }, UI.icon('flame', 16), 'Zayıflarımı çalış')]);
+        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-weak', onclick: function () { app.launch = { preset: 'zayif' }; app.go('pratik'); } }, UI.icon('target', 16), 'Zayıflarımı çalış')]);
       }
 
       /* simülasyon */
-      var sim = Store.data.sim;
-      body.appendChild(UI.sec('Simülasyon', sim.games
-        ? h('p', {}, h('b', {}, U.fmtInt(sim.best)), ' en iyi puan · ' + sim.games + ' oyun')
-        : h('p', { 'class': 'micro' }, 'Henüz oyun oynamadın.')));
+      if (sim.games) {
+        body.appendChild(UI.sec('Simülasyon', h('p', {}, h('b', {}, U.fmtInt(sim.best)), '\u00a0puan (en iyi), ' + sim.games + ' oyun')));
+      }
     }
 
     paintMap(); render();
@@ -10999,7 +11060,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
     var map = new g.MapView(L.stage, {
       geo: g.AS_GEO, theme: 'as', mesh: { 'in': true, rg: true, mc: true, co: true }, maxK: 14,
-      tip: function (id) { return P[id].short + ' · ustalık ' + Math.round(placeLevel(id) * 100) + '%'; },
+      tip: function (id) { return P[id].short + ', ustalık ' + Math.round(placeLevel(id) * 100) + '%'; },
       onClick: function (hit) {
         sel = hit.id || null; paintSel(); renderSel();
         if (sel) { sheet.ensure('half'); U.toPanel(selBox); }
@@ -11057,6 +11118,15 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       U.clear(body);
       var akeys = AB.allKeys(), seen = SRS.seenCount(akeys), mastered = akeys.filter(function (k) { return SRS.box(k) >= 4; }).length;
       var st = Store.data.stats;
+      var simAs = Store.data.simAs || { games: 0, best: 0 };
+
+      if (!seen && !simAs.games) {
+        if (!Store.persistent) body.appendChild(h('div', { 'class': 'tipcard tipcard-warn' }, h('div', {}, h('b', {}, 'Depolama kapalı. '), 'Tarayıcı bu sayfa için kayıt tutmuyor; ilerlemen sekme kapanınca silinir. Ana sayfadan yedek kopyalayabilirsin.')));
+        body.appendChild(UI.empty('Henüz cevap yok', 'Pratik çözdükçe burada dolar.'));
+        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-alfabe-start', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratiğe başla')]);
+        return;
+      }
+
       body.appendChild(h('div', { 'class': 'tiles' },
         h('div', {}, h('b', {}, SRS.today()), h('small', {}, 'bugün')),
         h('div', {}, h('b', {}, SRS.streak()), h('small', {}, 'gün serisi')),
@@ -11083,21 +11153,20 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         .map(function (k) { return { k: k, r: Store.data.items[k] }; })
         .sort(function (a, b) { return a.r.b - b.r.b || b.r.t - a.r.t; }).slice(0, 8);
       if (!weak.length) {
-        body.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, seen ? 'Şu an belirgin bir zayıf nokta yok. Harika gidiyorsun.' : 'Henüz cevap yok. Bir konu sayfasından Alıştır’a basıp oturum başlat; zayıf noktaların burada listelenir.')));
+        body.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, 'Şu an belirgin bir zayıf nokta yok.')));
         L.foot(null);
       } else {
         body.appendChild(UI.sec('En zayıf noktalar', h('ul', { 'class': 'missed' }, weak.map(function (x) {
           var t = humanize(x.k);
           return h('li', {}, h('span', { 'class': 'm-q' }, t.q), UI.icon('arrow', 14), h('b', {}, t.a), h('small', {}, t.kind));
         }))));
-        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-alfabe-weak', onclick: function () { app.launch = { preset: 'zayif' }; app.go('pratik'); } }, UI.icon('flame', 16), 'Zayıflarımı çalış')]);
+        L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'pg-alfabe-weak', onclick: function () { app.launch = { preset: 'zayif' }; app.go('pratik'); } }, UI.icon('target', 16), 'Zayıflarımı çalış')]);
       }
 
       /* simülasyon */
-      var simAs = Store.data.simAs || { games: 0, best: 0 };
-      body.appendChild(UI.sec('Simülasyon', simAs.games
-        ? h('p', {}, h('b', {}, U.fmtInt(simAs.best)), ' en iyi puan · ' + simAs.games + ' oyun')
-        : h('p', { 'class': 'micro' }, 'Henüz oyun oynamadın.')));
+      if (simAs.games) {
+        body.appendChild(UI.sec('Simülasyon', h('p', {}, h('b', {}, U.fmtInt(simAs.best)), '\u00a0puan (en iyi), ' + simAs.games + ' oyun')));
+      }
     }
 
     paintMap(); render();
@@ -11172,7 +11241,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     R.list.forEach(function (r0) {
       var at = PIN[r0.id]; if (!at) return;
       wrap.appendChild(h('a', {
-        'class': 'pm-pin tone-' + r0.tone, href: '#' + r0.id, title: r0.name + ' · ' + r0.line,
+        'class': 'pm-pin tone-' + r0.tone, href: '#' + r0.id, title: r0.name + ': ' + r0.line,
         style: { left: (X(at[0]) / W * 100).toFixed(2) + '%', top: (Y(at[1]) / H * 100).toFixed(2) + '%' }
       }, h('b', {}, r0.code), h('span', { 'class': 'pm-tip' }, h('strong', {}, r0.name), h('small', {}, r0.line))));
     });
@@ -11207,9 +11276,11 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
               h('i', { 'class': 'rbadge tone-' + r.tone }, r.code),
               pr.seen ? h('span', { 'class': 'rg-pct' }, '%' + pct) : null),
             h('span', { 'class': 'rg-line' }, r.line),
-            h('span', { 'class': 'rg-prog' },
-              h('span', { 'class': 'bar' }, h('i', { style: { width: pct + '%' } })),
-              h('small', {}, pr.seen ? U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe' : U.fmtInt(pr.total) + ' öğe')))),
+            pr.seen
+              ? h('span', { 'class': 'rg-prog' },
+                  h('span', { 'class': 'bar' }, h('i', { style: { width: pct + '%' } })),
+                  h('small', {}, U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe'))
+              : h('span', { 'class': 'rg-prog' }, h('small', {}, U.fmtInt(pr.total) + ' öğe')))),
         quickLinks(r));
     }
 
@@ -11265,7 +11336,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
       inn.appendChild(h('section', { 'class': 'pm-sec', 'aria-label': 'Dünya haritası' },
         h('div', { 'class': 'pm-scroll' }, plateMap()),
-        h('p', { 'class': 'pm-note' }, R.list.length + ' bölge · plakaya dokun, ülkeye geç')));
+        h('p', { 'class': 'pm-note' }, R.list.length + ' bölge, plakaya dokunup ülkeye geç')));
 
       setTimeout(function () { var sc = inn.querySelector('.pm-scroll'); if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.85; }, 0);
 
@@ -11275,7 +11346,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         inn.appendChild(h('a', { 'class': 'cont tone-' + last.region.tone, id: 'hub-cont', href: '#' + last.canon },
           h('span', { 'class': 'cont-t' },
             h('small', {}, 'Kaldığın yerden devam et'),
-            h('b', {}, last.region.short + ' · ' + last.section.label)),
+            h('b', {}, last.region.short + ' — ' + last.section.label)),
           h('span', { 'class': 'cont-r' },
             lpr.seen ? h('small', { 'class': 'cont-pct' }, '%' + Math.round(lpr.mean * 100)) : null,
             UI.icon('arrow', 22))));
@@ -11327,7 +11398,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
 
       /* veri ve yedek: ana alanı kaplamasın diye kapalı açılır bölüm */
       inn.appendChild(h('details', { 'class': 'fold hub-backup', id: 'hub-backup' },
-        h('summary', {}, UI.icon('copy', 17), h('span', {}, 'Veri ve yedek'), h('small', { 'class': 'hub-bk-sub' }, 'Dışa / içe aktar · sıfırla')),
+        h('summary', {}, UI.icon('copy', 17), h('span', {}, 'Veri ve yedek'), h('small', { 'class': 'hub-bk-sub' }, 'Dışa veya içe aktar, sıfırla')),
         h('div', { 'class': 'fold-body' },
           h('div', { 'class': 'row row-wrap' },
             h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-export', onclick: function () {
@@ -11639,8 +11710,6 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
   'use strict';
   var U = g.U, UI = g.UI, R = g.Regions, h = U.h;
 
-  var GROUP_TAG = { discover: 'Harita', learn: 'Konu', train: 'Uygulama' };
-
   function mount(root, app) {
     var r = app.region, pr = R.progress(r);
     var inn = h('div', { 'class': 'page-in' });
@@ -11651,9 +11720,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'ov-eyebrow' }, h('i', { 'class': 'rbadge tone-' + r.tone }, r.code), h('span', {}, r.area)),
         h('h1', {}, r.name),
         h('p', { 'class': 'lead' }, r.blurb),
-        h('span', { 'class': 'rg-prog' },
+        pr.seen ? h('span', { 'class': 'rg-prog' },
           h('span', { 'class': 'bar' }, h('i', { style: { width: Math.round(pr.mean * 100) + '%' } })),
-          h('small', {}, pr.seen ? U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe görüldü · ' + U.fmtInt(pr.mastered) + ' tanesi ustalık' : 'Henüz başlamadın'))),
+          h('small', {}, U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe görüldü, ' + U.fmtInt(pr.mastered) + ' ustalık')) : null),
       h('div', { 'class': 'ov-sil' }, R.silhouette(r))));
 
     /* bölge notu: bölgenin verisini etkileyen güncel bir durum (örn. idari birleşme) */
@@ -11667,13 +11736,12 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var trainSecs = secs.filter(function (x) { return x.group === 'train'; });
 
     function rowEl(x) {
-      var tag = GROUP_TAG[x.group] || '';
       return h('a', { 'class': 'ov-row', href: '#' + R.hash(r.id, x.id), 'data-id': x.id, 'data-group': x.group || '' },
-        h('span', { 'class': 'ov-ic' }, UI.icon(x.icon, 22)),
+        h('span', { 'class': 'ov-ic' }, UI.icon(x.icon, 20)),
         h('span', { 'class': 'ov-tx' },
-          h('b', {}, x.label, tag ? h('span', { 'class': 'ov-tag ov-tag-' + x.group }, tag) : null),
+          h('b', {}, x.label),
           h('small', {}, x.desc)),
-        UI.icon('chev', 20));
+        UI.icon('chev', 18));
     }
 
     /* çalışma alanları: her iki bölgede de aynı iki aşamalı yapı (Harita & Konular + Pratik & Simülasyon) */
@@ -11925,7 +11993,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var card = h('div', { 'class': 'pcard' },
       h('div', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' },
-          h('h3', {}, u.name, u.local && u.local !== u.name ? h('span', { 'class': 'pc-subname' }, ' · ' + u.local) : null),
+          h('h3', {}, u.name, u.local && u.local !== u.name ? h('span', { 'class': 'pc-subname' }, ' (' + u.local + ')') : null),
           h('div', { 'class': 'pc-subrow' },
             r ? h('span', { 'class': 'rchip rchip-sm' }, h('i', { 'class': 'sw q' + (r.color % 12) }), r.tr) : null,
             u.cap ? h('span', { 'class': 'pc-cap' }, 'Merkez: ', h('b', {}, u.cap)) : null)),
@@ -12081,7 +12149,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           pk.units.forEach(function (u) {
             var r = pk.regById[u.reg];
             var hay = normStr([u.id, u.name, u.short, u.local, u.cap, (u.codes || []).join(' ')].join(' '));
-            if (hay.indexOf(nq) >= 0) hits.push({ code: (u.codes && u.codes[0]) || u.short, label: u.name + (u.cap ? ' · ' + u.cap : ''), sub: r ? r.tr : '', ids: [u.id] });
+            if (hay.indexOf(nq) >= 0) hits.push({ code: (u.codes && u.codes[0]) || u.short, label: u.name + (u.cap ? ', ' + u.cap : ''), sub: r ? r.tr : '', ids: [u.id] });
           });
           return hits;
         }
@@ -12296,7 +12364,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       tip: function (id) {
         var u = pack.uById[id];
         if (!u) return null;
-        return u.name + (u.codes && u.codes[0] ? ' · ' + u.codes[0] : '');
+        return u.name + (u.codes && u.codes[0] ? ', ' + u.codes[0] : '');
       },
       onClick: function (hit) {
         if (!hit.id) { clearSelection(); return; }
@@ -12317,6 +12385,8 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     });
     var resList = h('ul', { 'class': 'results', hidden: true });
     var searchBox = h('div', { 'class': 'search' }, UI.icon('search', 18), inp, resList);
+    var topicsBar = app.topics();
+    if (topicsBar) panelTop.appendChild(topicsBar);
     panelTop.appendChild(searchBox);
 
     if (!labelOk(pack, st.label)) st.label = 'short';
@@ -12393,7 +12463,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           var r = pack.regById[u.reg];
           var li = h('li', { 'class': 'res', tabindex: 0 },
             h('b', {}, u.name + ' (' + u.short + ')'),
-            h('span', {}, (u.codes && u.codes.length ? u.codes.join(', ') + ' · ' : '') + (r ? r.tr : '')));
+            h('span', {}, (u.codes && u.codes.length ? u.codes.join(', ') + ', ' : '') + (r ? r.tr : '')));
           li.addEventListener('click', function () {
             resList.hidden = true;
             inp.value = '';
@@ -12432,7 +12502,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       basemapLabels: false, maxK: 18,
       tip: function (id) {
         var u = pack.uById[id];
-        return u ? (u.name + (u.codes && u.codes[0] ? ' · ' + u.codes[0] : '')) : null;
+        return u ? (u.name + (u.codes && u.codes[0] ? ', ' + u.codes[0] : '')) : null;
       },
       onClick: function (hit) {
         if (!hit.id) return;
@@ -12525,12 +12595,14 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     L.panel.appendChild(panelTop);
     L.panel.appendChild(panelBody);
 
+    var gTopicsBar = app.topics();
+    if (gTopicsBar) panelTop.appendChild(gTopicsBar);
     panelTop.appendChild(h('div', { 'class': 'topic-h' },
-      h('h2', {}, topic.title),
-      h('button', { type: 'button', 'class': 'btn btn-primary btn-sm', id: 'topic-drill', onclick: function () {
-        app.launch = { preset: topic.drillPreset || 'mix' };
-        app.go('pratik');
-      } }, UI.icon('arrow', 14), 'Alıştır')));
+      h('h2', {}, topic.title)));
+    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'topic-drill', onclick: function () {
+      app.launch = { preset: topic.drillPreset || 'mix', from: topic.key };
+      app.go('pratik');
+    } }, UI.icon('target', 16), 'Bu konuyu alıştır')]);
 
     if (topic.lead) panelBody.appendChild(h('p', { 'class': 'lead' }, topic.lead));
 
@@ -12573,7 +12645,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     /* Fotoğraflı ipuçları: her kart kaydırmalı galeri + kısa tanım */
     if (topic.visuals && topic.visuals.length && g.Kit) {
       var figOnly = topic.visuals.every(function (v) { var ks = g.Kit.setKeys(v.set || v.id); return ks.length && ks.every(function (k) { return g.Kit.isFig(k); }); });
-      panelBody.appendChild(h('h3', { 'class': 'sec-h' }, topic.visualsTitle || 'Fotoğraflı ipuçları ', h('small', {}, (figOnly ? 'çizimleri kaydır' : 'fotoğrafı kaydır') + ' · karta dokun → haritada göster')));
+      panelBody.appendChild(h('h3', { 'class': 'sec-h' }, topic.visualsTitle || 'Fotoğraflı ipuçları ', h('small', {}, (figOnly ? 'çizimleri kaydır' : 'fotoğrafı kaydır') + ', karta dokunup haritada gör')));
       var vgrid = h('div', { 'class': 'vgrid' }, topic.visuals.map(function (v) {
         var card = h('section', { 'class': 'vcard', tabindex: 0 },
           h('div', { 'class': 'vc-art' }, g.Kit.carousel(v.set || v.id, { label: v.title })),
@@ -12651,7 +12723,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('tbody', {}, rows.map(function (u) {
           var r = pack.regById[u.reg];
           var tr = h('tr', { tabindex: 0, style: { cursor: 'pointer' } },
-            h('td', {}, h('b', {}, u.name), u.local && u.local !== u.name ? h('small', { 'class': 'td-sub' }, ' · ' + u.local) : null),
+            h('td', {}, h('b', {}, u.name), u.local && u.local !== u.name ? h('small', { 'class': 'td-sub' }, ' (' + u.local + ')') : null),
             withCodes ? h('td', {}, (u.codes || []).slice(0, 3).map(function (c) { return UI.code(c, pack.codeLabel); })) : null,
             h('td', {}, u.cap || '—'),
             h('td', {}, r ? r.tr : ''));
@@ -12718,7 +12790,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       return {
         base: 'loc', mode: 'map', key: pack.srsPrefix + ':loc:' + u.id, unit: u,
         title: 'Haritada bul',
-        prompt: { main: u.name, sub: (u.local && u.local !== u.name ? u.local + ' · ' : '') + (reg ? reg.tr : '') },
+        prompt: { main: u.name, sub: (u.local && u.local !== u.name ? u.local + ', ' : '') + (reg ? reg.tr : '') },
         focus: [], accept: [u.id],
         explain: u.name + (u.cap && u.cap !== u.name ? ' — merkez: ' + u.cap : '') + (u.cue ? '. ' + u.cue : ''),
         hints: [
@@ -12810,7 +12882,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       return {
         base: 'code', mode: 'mc', key: pack.srsPrefix + ':code:' + cu.id, unit: cu,
         title: pack.codeLabel + ' bul',
-        prompt: { main: cu.name, sub: (cReg ? cReg.tr + ' · ' : '') + 'Hangi ' + lcl(pack.codeLabel) + '?' },
+        prompt: { main: cu.name, sub: (cReg ? cReg.tr + ' — ' : '') + 'Hangi ' + lcl(pack.codeLabel) + '?' },
         options: U.shuffle(copts), correct: corrCode, focus: [cu.id],
         explain: cu.name + ' → ' + cu.codes.join(', '),
         hints: [
@@ -12917,8 +12989,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     function showSetup() {
       phase = 'setup'; q = null; optBtns = [];
       U.clear(panelTop); U.clear(panelBody);
-      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Pratik · ' + pack.name),
-        h('div', { 'class': 'p-meta' }, UI.icon('bulb', 15), h('span', {}, SRS.seenCount(pack.keys()) + ' kart çalışıldı'))));
+      var seenCards = SRS.seenCount(pack.keys());
+      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Pratik'),
+        seenCards ? h('div', { 'class': 'p-meta' }, h('span', {}, U.fmtInt(seenCards) + ' kart çalışıldı')) : null));
 
       var pres = UI.seg(pack.presets.map(function (p) { return { v: p.id, label: p.label }; }), cfg.preset, function (v) {
         cfg.preset = v; savePrefs(pack.id, 'pr', cfg);
@@ -12939,7 +13012,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'fold-body' },
           h('div', { 'class': 'field' }, h('h4', {}, 'Hangi bölgelerden sorulsun? ', h('small', {}, '(boşsa tüm ülke)')), scopeChips))));
 
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'p-start', onclick: startSession }, UI.icon('arrow', 16), 'Çalışmaya başla')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'p-start', onclick: startSession }, UI.icon('target', 16), 'Çalışmaya başla')]);
       L.sheet.snap('full');
       applySetupMap();
     }
@@ -12972,7 +13045,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(session.idx / session.total * 100) + '%' } })),
           h('span', {}, (session.idx + 1) + ' / ' + session.total)),
-        h('div', { 'class': 'qscore' }, UI.icon('check', 15), h('b', {}, session.right))));
+        h('div', { 'class': 'qscore' }, 'Doğru ', h('b', {}, session.right))));
 
       var pe = h('div', { 'class': 'pr' + (q.mode === 'map' ? ' pr-sm' : '') },
         q.prompt.kind === 'code' ? UI.code(q.prompt.main) : h('div', { 'class': 'pr-main' + (String(q.prompt.main || '').length > 26 ? ' pr-main-sm' : '') }, q.prompt.main),
@@ -13081,7 +13154,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'sum-stats' },
           h('div', {}, h('b', {}, session.right + ' / ' + session.total), h('small', {}, 'doğru')),
           session.wrong ? h('div', {}, h('b', {}, session.wrong), h('small', {}, 'yanlış')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, pct >= 80 ? 'Harika! ' + pack.name + ' örüntüleri iyice oturmuş.' : 'Zayıf kalan kartlar SRS kuyruğunda öne alındı.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, pct >= 80 ? 'İyi gidiyorsun: ' + pack.name + ' örüntüleri oturmuş.' : 'Zayıf kalan kartlar tekrar kuyruğunda öne alındı.'));
       L.foot([h('button', { type: 'button', 'class': 'btn', onclick: showSetup }, 'Ayarlar'),
         h('button', { type: 'button', 'class': 'btn btn-primary', onclick: startSession }, 'Tekrar çöz')]);
       L.sheet.snap('fit', { max: 0.62 });
@@ -13158,9 +13231,9 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       phase = 'setup'; hb = null;
       U.clear(panelTop); U.clear(panelBody);
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
-      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon · ' + pack.name),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 15), h('span', {}, simStore.best ? 'En iyi: ' + U.fmtInt(simStore.best) + ' puan' : 'Henüz oyun yok'))));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'Saha ipucundan doğru yeri tahmin et, haritaya iğne bırak. Tam isabet 5 000 puan.'));
+      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
+        simStore.best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(simStore.best) + '\u00a0puan')) : null));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'Saha ipucundan doğru yeri tahmin et, haritaya iğne bırak (tam isabet 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Tur sayısı'),
         UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'İpucu türleri'),
@@ -13174,10 +13247,10 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' isabet · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' isabet, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       L.sheet.snap('full');
       applyDiff();
       map.fitAll(false);
@@ -13224,14 +13297,14 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
+        h('div', { 'class': 'qscore sim-score' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
       panelTop.appendChild(h('div', { 'class': 'clue' }, round.clue.el));
 
       var u = pack.uById[round.target], r = pack.regById[u.reg];
       var steps = [
         { k: 'Bölge', t: r ? (r.tr + (r.cue ? ' — ' + r.cue : '')) : '', ids: safeHintIds(pack, G, u, allUnitsOf(pack, u.reg)) },
         { k: 'Komşu çevresi', t: 'Vurgulanan çevre alanın içinde kalır.', ids: safeHintIds(pack, G, u) },
-        (u.codes && u.codes[0]) || u.cue ? { k: 'Yerel iz', t: (u.codes && u.codes[0] ? pack.codeLabel + ': ' + u.codes[0] + (u.cue ? ' · ' : '') : '') + (u.cue ? maskText(u.cue, u) : '') } : null
+        (u.codes && u.codes[0]) || u.cue ? { k: 'Yerel iz', t: (u.codes && u.codes[0] ? pack.codeLabel + ': ' + u.codes[0] + (u.cue ? ', ' : '') : '') + (u.cue ? maskText(u.cue, u) : '') } : null
       ].filter(Boolean);
       hb = UI.hintBox(steps, {
         onStep: function (stStep) {
@@ -13284,6 +13357,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       round.score = d.inside ? 5000 : Math.round(4500 * Math.exp(-d.km / scaleKm));
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScoreC = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.factKey || (pack.srsPrefix + ':loc:' + u.id), round.ok, round.ok && round.hints > 0);
 
@@ -13305,15 +13379,17 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       var fb = U.$('#sim-fb', panelBody);
       fb.hidden = false; fb.className = 'feedback fb-' + (round.ok ? 'ok' : 'bad');
       var verdict = round.ok ? 'Tam isabet' : (guessed && pack.uById[guessed] ? 'Yanlış seçim: ' + pack.uById[guessed].name : 'Sınır dışında');
+      var ptsElC = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsElC,
           h('div', { 'class': 'sim-km' }, round.ok ? 'Sınır içinde' : U.fmtKm(d.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, h('b', {}, acc.length > 1 ? round.clue.meaning : (u.name + ' (' + u.short + ')')), acc.length > 1 ? h('span', { 'class': 'fb-given' }, ' · ' + acc.map(function (x) { return pack.uById[x].short; }).join(', ')) : h('span', { 'class': 'fb-given' }, ' · ' + round.clue.meaning))));
+        h('p', { 'class': 'fb-ans' }, h('b', {}, acc.length > 1 ? round.clue.meaning : (u.name + ' (' + u.short + ')')), acc.length > 1 ? h('span', { 'class': 'fb-given' }, ' (' + acc.map(function (x) { return pack.uById[x].short; }).join(', ') + ')') : h('span', { 'class': 'fb-given' }, ' (' + round.clue.meaning + ')'))));
       if (acc.length === 1) fb.appendChild(unitCardEl(pack, u, { noFinds: true }));
 
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsElC, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScoreC, game.score, 650);
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound },
         game.idx >= cfg.rounds ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       L.foot([nextBtn]);
@@ -13342,13 +13418,15 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       });
       var maxScore = Math.max(1, n * 5000), tier = game.score / maxScore;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
+      var totElC = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' },
         UI.ring(tier, 104, 'Puan oranı ' + Math.round(tier * 100) + ' yüzde'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(maxScore) + ' puan')),
+          h('div', {}, totElC, h('small', {}, '/ ' + U.fmtInt(maxScore) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'tam isabet')),
           h('div', {}, h('b', {}, U.fmtInt(simStore.best)), h('small', {}, 'rekor')))));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, ok + ' / ' + n + ' tam isabet · Rekor: ' + U.fmtInt(simStore.best)));
+      UI.countUp(totElC, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, ok + ' / ' + n + ' tam isabet, rekor ' + U.fmtInt(simStore.best) + '\u00a0puan'));
       panelBody.appendChild(h('div', { 'class': 'rlist' }, game.rounds.map(function (r, idx) {
         var u = pack.uById[r.target];
         var rids = (r.accept && r.accept.length) ? r.accept : [r.target];
@@ -13392,7 +13470,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
           SRS.box(pack.srsPrefix + ':code:' + id),
           SRS.box(pack.srsPrefix + ':clue:' + id)
         );
-        return u.name + ' · Kutu ' + b + '/5';
+        return u.name + ', kutu ' + b + '/5';
       },
       onClick: function (hit) { if (hit.id) { app.launch = { select: hit.id }; app.go('kesfet'); } }
     });
@@ -13423,8 +13501,16 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
     var visById = Object.create(null);
     buildVisualPool(pack).forEach(function (v) { visById[v.id] = v; });
 
-    panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'İlerleme · ' + pack.name),
-      h('div', { 'class': 'p-meta' }, UI.icon('trophy', 15), h('span', {}, seen + ' / ' + keys.length + ' öğe görüldü'))));
+    panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'İlerleme'),
+      seen ? h('div', { 'class': 'p-meta' }, h('span', {}, seen + ' / ' + keys.length + ' öğe görüldü')) : null));
+
+    if (!seen && !simStore.games) {
+      panelBody.appendChild(UI.empty('Henüz cevap yok', 'Pratik çözdükçe burada dolar.'));
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratiğe başla')]);
+      map.fitAll(false);
+      L.sheet.snap('full', { instant: true });
+      return { destroy: function () { map.destroy(); } };
+    }
 
     panelBody.appendChild(h('div', { 'class': 'tiles' },
       h('div', {}, h('b', {}, SRS.today()), h('small', {}, 'bugün')),
@@ -13437,7 +13523,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       h('div', { 'class': 'sum-stats' },
         h('div', {}, h('b', {}, U.fmtInt(seen)), h('small', {}, '/ ' + U.fmtInt(keys.length) + ' kart görüldü')),
         h('div', {}, h('b', {}, mastered), h('small', {}, 'kart ustalaştı')),
-        h('div', {}, h('b', {}, simStore.best ? U.fmtInt(simStore.best) : '—'), h('small', {}, 'simülasyon rekoru')))));
+        simStore.best ? h('div', {}, h('b', {}, U.fmtInt(simStore.best)), h('small', {}, 'simülasyon rekoru')) : null)));
 
     panelBody.appendChild(UI.sec('Bölgelere göre ustalık', h('div', { 'class': 'bars' }, pack.regions.map(function (r) {
       var us = pack.units.filter(function (u) { return u.reg === r.id; });
@@ -13463,7 +13549,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       .filter(function (x) { return weakRe.test(x.k) && x.r.b <= 1; })
       .sort(function (a, b) { return a.r.b - b.r.b || b.r.t - a.r.t; }).slice(0, 8);
     if (!weak.length) {
-      panelBody.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, seen ? 'Şu an belirgin bir zayıf nokta yok. Harika gidiyorsun.' : 'Henüz cevap yok. Pratik oturumu başlatınca zayıf kalan kartlar burada listelenir.')));
+      panelBody.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, 'Şu an belirgin bir zayıf nokta yok.')));
     } else {
       panelBody.appendChild(UI.sec('En zayıf noktalar', h('ul', { 'class': 'missed' }, weak.map(function (x) {
         var m = weakRe.exec(x.k), ktype = m[1], kid = m[2];
@@ -13481,7 +13567,7 @@ window.PHOTO_LOCAL = window.PHOTO_LOCAL || {};
       }))));
     }
 
-    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('arrow', 16), 'Pratikle pekiştir')]);
+    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratikle pekiştir')]);
     map.fitAll(false);
     L.sheet.snap('full', { instant: true });
     return { destroy: function () { map.destroy(); } };
@@ -33692,6 +33778,25 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
       rid = rid || (app.region && app.region.id);
       return '#' + (rid ? R.hash(rid, sid) : 'ana');
     },
+    /* açık bölgenin Öğren (Keşfet + konular) şeridi: alt çubuk 5 sekmede kalır, konular burada gezilir */
+    topics: function () {
+      var r = app.region;
+      if (!r) return null;
+      var list = r.sections.filter(function (s) { return !s.hidden && (s.group === 'discover' || s.group === 'learn'); });
+      if (list.length < 2) return null;
+      var curId = app.section ? app.section.id : null;
+      var nav = h('nav', { 'class': 'topic-bar', 'aria-label': r.name + ' konuları' }, list.map(function (sx) {
+        var on = sx.id === curId;
+        return h('a', {
+          'class': 'tb-btn' + (on ? ' on' : ''),
+          href: '#' + R.hash(r.id, sx.id),
+          'data-id': sx.id,
+          'aria-current': on ? 'page' : null
+        }, sx.label);
+      }));
+      watchStrip(nav);
+      return nav;
+    },
     /* go('pratik') açık bölgede alan açar · go('pratik', 'vietnam') bölgeyi de verir · go('ana') ana sayfa */
     go: function (id, rid) {
       var hsh;
@@ -33767,7 +33872,7 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
     if (region) {
       switchBtn.appendChild(badge(region));
       switchBtn.appendChild(h('span', { 'class': 'rswitch-txt' }, region.short));
-      switchBtn.title = region.name + ' · başka bölge seç';
+      switchBtn.title = region.name + ' — başka bölge seç';
     } else {
       switchBtn.appendChild(h('span', { 'class': 'rbadge rbadge-home', 'aria-hidden': 'true' }, UI.icon('compass', 15)));
       switchBtn.appendChild(h('span', { 'class': 'rswitch-txt' }, 'Bölgeler (' + R.list.length + ')'));
@@ -33799,7 +33904,7 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
     else g.requestAnimationFrame(function () { fade(); revealOn(el); });
   }
   function revealOn(el) {
-    var on = el.querySelector('.rtab.on, .tab.on');
+    var on = el.querySelector('.rtab.on, .tab.on, .tb-btn.on');
     if (!on || el.scrollWidth <= el.clientWidth + 1) return;
     var er = el.getBoundingClientRect(), br = on.getBoundingClientRect();
     if (!er.width) return;
@@ -33881,7 +33986,7 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
 
     var card = h('div', { 'class': 'picker', id: 'picker-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bölge seç' },
       h('div', { 'class': 'pk-head' },
-        h('h3', {}, 'Bölgeler', h('small', {}, ' · ' + R.list.length)),
+        h('h3', {}, 'Bölgeler', h('small', {}, ' (' + R.list.length + ')')),
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': 'Kapat', onclick: closePicker }, UI.icon('x', 18))),
       h('div', { 'class': 'search' }, UI.icon('search', 18), searchIn),
       areaBar,
@@ -33896,41 +34001,76 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
     }
   }
 
-  /* ---- bölgenin çalışma alanları ---- */
+  /* ---- bölgenin çalışma alanları (en fazla 5 ana sekme: Genel · Öğren · Pratik · Simülasyon · İlerleme) ---- */
+  var lastLearnByRegion = {};
+  function learnSections(region) {
+    return region ? region.sections.filter(function (s) { return !s.hidden && (s.group === 'discover' || s.group === 'learn'); }) : [];
+  }
+  function learnTarget(region) {
+    var list = learnSections(region);
+    if (!list.length) return null;
+    var saved = lastLearnByRegion[region.id];
+    if (saved && list.some(function (s) { return s.id === saved; })) return saved;
+    return list[0].id;
+  }
+  function primaryTabs(region) {
+    var out = [];
+    var genel = R.section(region, 'genel');
+    if (genel) out.push({ id: 'genel', label: 'Genel', icon: 'home', href: '#' + R.hash(region.id, 'genel'), group: 'overview' });
+    var lt = learnTarget(region);
+    if (lt) out.push({ id: 'ogren', label: 'Öğren', icon: 'book', href: '#' + R.hash(region.id, lt), group: 'learn' });
+    ['pratik', 'simulasyon', 'ilerleme'].forEach(function (sid) {
+      var sx = R.section(region, sid);
+      if (sx && !sx.hidden) out.push({ id: sx.id, label: sx.label, icon: sx.icon, href: '#' + R.hash(region.id, sx.id), group: 'train' });
+    });
+    return out;
+  }
   function buildSections(region) {
     builtFor = region ? region.id : null;
     U.clear(tabsEl);
     if (!region) return;
-    var vis = R.tabs(region);
+    var vis = primaryTabs(region);
     tabsEl.style.setProperty('--n', vis.length);
     tabsEl.setAttribute('aria-label', region.name + ' çalışma alanları');
     var prevGroup = null;
     vis.forEach(function (sx) {
-      var gstart = prevGroup && sx.group && sx.group !== prevGroup && sx.group !== 'discover';
+      var gstart = prevGroup && sx.group === 'train' && prevGroup !== 'train';
       prevGroup = sx.group || prevGroup;
       tabsEl.appendChild(h('a', {
         'class': 'tab' + (gstart ? ' tab-sep' : ''),
-        href: '#' + R.hash(region.id, sx.id),
+        href: sx.href,
         'data-id': sx.id,
         'data-group': sx.group || ''
       }, UI.icon(sx.icon, 20), h('span', {}, sx.label)));
     });
   }
-  /* gizli alan (varsa) açıkken alt çubukta parlayan sekme: nereden geldiysen o konu, yoksa Genel */
+  /* etkin alan alt çubukta hangi ana sekmeyi yakar: discover/learn → 'ogren', diğerleri kendi kimliği */
   function homeTab(region, sec, from) {
     if (!sec) return null;
-    if (!sec.hidden) return sec.id;
-    var f = from && R.section(region, from);
-    return f && !f.hidden ? f.id : (sec.parent || 'genel');
+    var eff = sec;
+    if (sec.hidden) {
+      var f = from && R.section(region, from);
+      eff = (f && !f.hidden) ? f : (R.section(region, sec.parent || 'genel') || sec);
+    }
+    if (eff.group === 'discover' || eff.group === 'learn') return 'ogren';
+    return eff.id;
   }
   function paintNav(region, sec, from) {
     if (brandEl) {
       brandEl.classList.toggle('on', !region);
       if (!region) brandEl.setAttribute('aria-current', 'page'); else brandEl.removeAttribute('aria-current');
     }
+    if (region && sec && (sec.group === 'discover' || sec.group === 'learn')) {
+      lastLearnByRegion[region.id] = sec.id;
+    }
     paintSwitch(region);
     paintQuick(region);
     if (builtFor !== (region ? region.id : null)) buildSections(region);
+    if (region) {
+      var lt = learnTarget(region);
+      var ob = U.$('.tab[data-id="ogren"]', tabsEl);
+      if (ob && lt) ob.setAttribute('href', '#' + R.hash(region.id, lt));
+    }
     var act = region ? homeTab(region, sec, from) : null;
     U.$$('.tab', tabsEl).forEach(function (b) {
       var on = !!act && b.getAttribute('data-id') === act;
@@ -33986,7 +34126,7 @@ window.KR_GEO={"v":1,"K":100,"lon0":123,"yTop":43.22245444726227,"bbox":[161.4,1
       document.body.removeAttribute('data-region');
       document.body.removeAttribute('data-tone');
     }
-    document.title = region ? (sec.id === 'genel' ? region.name : region.short + ' · ' + sec.label) + ' — Atlas' : (staticRec ? staticRec.title : 'Atlas — GeoGuessr bölge tahmin rehberi');
+    document.title = region ? (sec.id === 'genel' ? region.name : region.short + ' — ' + sec.label) + ' — Atlas' : (staticRec ? staticRec.title : 'Atlas — GeoGuessr bölge tahmin rehberi');
     remember(region, sec);
     try {
       mounted = g.Views[vname].mount(viewEl, app);

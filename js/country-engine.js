@@ -214,7 +214,7 @@
     var card = h('div', { 'class': 'pcard' },
       h('div', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' },
-          h('h3', {}, u.name, u.local && u.local !== u.name ? h('span', { 'class': 'pc-subname' }, ' · ' + u.local) : null),
+          h('h3', {}, u.name, u.local && u.local !== u.name ? h('span', { 'class': 'pc-subname' }, ' (' + u.local + ')') : null),
           h('div', { 'class': 'pc-subrow' },
             r ? h('span', { 'class': 'rchip rchip-sm' }, h('i', { 'class': 'sw q' + (r.color % 12) }), r.tr) : null,
             u.cap ? h('span', { 'class': 'pc-cap' }, 'Merkez: ', h('b', {}, u.cap)) : null)),
@@ -370,7 +370,7 @@
           pk.units.forEach(function (u) {
             var r = pk.regById[u.reg];
             var hay = normStr([u.id, u.name, u.short, u.local, u.cap, (u.codes || []).join(' ')].join(' '));
-            if (hay.indexOf(nq) >= 0) hits.push({ code: (u.codes && u.codes[0]) || u.short, label: u.name + (u.cap ? ' · ' + u.cap : ''), sub: r ? r.tr : '', ids: [u.id] });
+            if (hay.indexOf(nq) >= 0) hits.push({ code: (u.codes && u.codes[0]) || u.short, label: u.name + (u.cap ? ', ' + u.cap : ''), sub: r ? r.tr : '', ids: [u.id] });
           });
           return hits;
         }
@@ -585,7 +585,7 @@
       tip: function (id) {
         var u = pack.uById[id];
         if (!u) return null;
-        return u.name + (u.codes && u.codes[0] ? ' · ' + u.codes[0] : '');
+        return u.name + (u.codes && u.codes[0] ? ', ' + u.codes[0] : '');
       },
       onClick: function (hit) {
         if (!hit.id) { clearSelection(); return; }
@@ -606,6 +606,8 @@
     });
     var resList = h('ul', { 'class': 'results', hidden: true });
     var searchBox = h('div', { 'class': 'search' }, UI.icon('search', 18), inp, resList);
+    var topicsBar = app.topics();
+    if (topicsBar) panelTop.appendChild(topicsBar);
     panelTop.appendChild(searchBox);
 
     if (!labelOk(pack, st.label)) st.label = 'short';
@@ -682,7 +684,7 @@
           var r = pack.regById[u.reg];
           var li = h('li', { 'class': 'res', tabindex: 0 },
             h('b', {}, u.name + ' (' + u.short + ')'),
-            h('span', {}, (u.codes && u.codes.length ? u.codes.join(', ') + ' · ' : '') + (r ? r.tr : '')));
+            h('span', {}, (u.codes && u.codes.length ? u.codes.join(', ') + ', ' : '') + (r ? r.tr : '')));
           li.addEventListener('click', function () {
             resList.hidden = true;
             inp.value = '';
@@ -721,7 +723,7 @@
       basemapLabels: false, maxK: 18,
       tip: function (id) {
         var u = pack.uById[id];
-        return u ? (u.name + (u.codes && u.codes[0] ? ' · ' + u.codes[0] : '')) : null;
+        return u ? (u.name + (u.codes && u.codes[0] ? ', ' + u.codes[0] : '')) : null;
       },
       onClick: function (hit) {
         if (!hit.id) return;
@@ -814,12 +816,14 @@
     L.panel.appendChild(panelTop);
     L.panel.appendChild(panelBody);
 
+    var gTopicsBar = app.topics();
+    if (gTopicsBar) panelTop.appendChild(gTopicsBar);
     panelTop.appendChild(h('div', { 'class': 'topic-h' },
-      h('h2', {}, topic.title),
-      h('button', { type: 'button', 'class': 'btn btn-primary btn-sm', id: 'topic-drill', onclick: function () {
-        app.launch = { preset: topic.drillPreset || 'mix' };
-        app.go('pratik');
-      } }, UI.icon('arrow', 14), 'Alıştır')));
+      h('h2', {}, topic.title)));
+    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'topic-drill', onclick: function () {
+      app.launch = { preset: topic.drillPreset || 'mix', from: topic.key };
+      app.go('pratik');
+    } }, UI.icon('target', 16), 'Bu konuyu alıştır')]);
 
     if (topic.lead) panelBody.appendChild(h('p', { 'class': 'lead' }, topic.lead));
 
@@ -862,7 +866,7 @@
     /* Fotoğraflı ipuçları: her kart kaydırmalı galeri + kısa tanım */
     if (topic.visuals && topic.visuals.length && g.Kit) {
       var figOnly = topic.visuals.every(function (v) { var ks = g.Kit.setKeys(v.set || v.id); return ks.length && ks.every(function (k) { return g.Kit.isFig(k); }); });
-      panelBody.appendChild(h('h3', { 'class': 'sec-h' }, topic.visualsTitle || 'Fotoğraflı ipuçları ', h('small', {}, (figOnly ? 'çizimleri kaydır' : 'fotoğrafı kaydır') + ' · karta dokun → haritada göster')));
+      panelBody.appendChild(h('h3', { 'class': 'sec-h' }, topic.visualsTitle || 'Fotoğraflı ipuçları ', h('small', {}, (figOnly ? 'çizimleri kaydır' : 'fotoğrafı kaydır') + ', karta dokunup haritada gör')));
       var vgrid = h('div', { 'class': 'vgrid' }, topic.visuals.map(function (v) {
         var card = h('section', { 'class': 'vcard', tabindex: 0 },
           h('div', { 'class': 'vc-art' }, g.Kit.carousel(v.set || v.id, { label: v.title })),
@@ -940,7 +944,7 @@
         h('tbody', {}, rows.map(function (u) {
           var r = pack.regById[u.reg];
           var tr = h('tr', { tabindex: 0, style: { cursor: 'pointer' } },
-            h('td', {}, h('b', {}, u.name), u.local && u.local !== u.name ? h('small', { 'class': 'td-sub' }, ' · ' + u.local) : null),
+            h('td', {}, h('b', {}, u.name), u.local && u.local !== u.name ? h('small', { 'class': 'td-sub' }, ' (' + u.local + ')') : null),
             withCodes ? h('td', {}, (u.codes || []).slice(0, 3).map(function (c) { return UI.code(c, pack.codeLabel); })) : null,
             h('td', {}, u.cap || '—'),
             h('td', {}, r ? r.tr : ''));
@@ -1007,7 +1011,7 @@
       return {
         base: 'loc', mode: 'map', key: pack.srsPrefix + ':loc:' + u.id, unit: u,
         title: 'Haritada bul',
-        prompt: { main: u.name, sub: (u.local && u.local !== u.name ? u.local + ' · ' : '') + (reg ? reg.tr : '') },
+        prompt: { main: u.name, sub: (u.local && u.local !== u.name ? u.local + ', ' : '') + (reg ? reg.tr : '') },
         focus: [], accept: [u.id],
         explain: u.name + (u.cap && u.cap !== u.name ? ' — merkez: ' + u.cap : '') + (u.cue ? '. ' + u.cue : ''),
         hints: [
@@ -1099,7 +1103,7 @@
       return {
         base: 'code', mode: 'mc', key: pack.srsPrefix + ':code:' + cu.id, unit: cu,
         title: pack.codeLabel + ' bul',
-        prompt: { main: cu.name, sub: (cReg ? cReg.tr + ' · ' : '') + 'Hangi ' + lcl(pack.codeLabel) + '?' },
+        prompt: { main: cu.name, sub: (cReg ? cReg.tr + ' — ' : '') + 'Hangi ' + lcl(pack.codeLabel) + '?' },
         options: U.shuffle(copts), correct: corrCode, focus: [cu.id],
         explain: cu.name + ' → ' + cu.codes.join(', '),
         hints: [
@@ -1206,8 +1210,9 @@
     function showSetup() {
       phase = 'setup'; q = null; optBtns = [];
       U.clear(panelTop); U.clear(panelBody);
-      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Pratik · ' + pack.name),
-        h('div', { 'class': 'p-meta' }, UI.icon('bulb', 15), h('span', {}, SRS.seenCount(pack.keys()) + ' kart çalışıldı'))));
+      var seenCards = SRS.seenCount(pack.keys());
+      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Pratik'),
+        seenCards ? h('div', { 'class': 'p-meta' }, h('span', {}, U.fmtInt(seenCards) + ' kart çalışıldı')) : null));
 
       var pres = UI.seg(pack.presets.map(function (p) { return { v: p.id, label: p.label }; }), cfg.preset, function (v) {
         cfg.preset = v; savePrefs(pack.id, 'pr', cfg);
@@ -1228,7 +1233,7 @@
         h('div', { 'class': 'fold-body' },
           h('div', { 'class': 'field' }, h('h4', {}, 'Hangi bölgelerden sorulsun? ', h('small', {}, '(boşsa tüm ülke)')), scopeChips))));
 
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'p-start', onclick: startSession }, UI.icon('arrow', 16), 'Çalışmaya başla')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'p-start', onclick: startSession }, UI.icon('target', 16), 'Çalışmaya başla')]);
       L.sheet.snap('full');
       applySetupMap();
     }
@@ -1261,7 +1266,7 @@
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(session.idx / session.total * 100) + '%' } })),
           h('span', {}, (session.idx + 1) + ' / ' + session.total)),
-        h('div', { 'class': 'qscore' }, UI.icon('check', 15), h('b', {}, session.right))));
+        h('div', { 'class': 'qscore' }, 'Doğru ', h('b', {}, session.right))));
 
       var pe = h('div', { 'class': 'pr' + (q.mode === 'map' ? ' pr-sm' : '') },
         q.prompt.kind === 'code' ? UI.code(q.prompt.main) : h('div', { 'class': 'pr-main' + (String(q.prompt.main || '').length > 26 ? ' pr-main-sm' : '') }, q.prompt.main),
@@ -1370,7 +1375,7 @@
         h('div', { 'class': 'sum-stats' },
           h('div', {}, h('b', {}, session.right + ' / ' + session.total), h('small', {}, 'doğru')),
           session.wrong ? h('div', {}, h('b', {}, session.wrong), h('small', {}, 'yanlış')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, pct >= 80 ? 'Harika! ' + pack.name + ' örüntüleri iyice oturmuş.' : 'Zayıf kalan kartlar SRS kuyruğunda öne alındı.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, pct >= 80 ? 'İyi gidiyorsun: ' + pack.name + ' örüntüleri oturmuş.' : 'Zayıf kalan kartlar tekrar kuyruğunda öne alındı.'));
       L.foot([h('button', { type: 'button', 'class': 'btn', onclick: showSetup }, 'Ayarlar'),
         h('button', { type: 'button', 'class': 'btn btn-primary', onclick: startSession }, 'Tekrar çöz')]);
       L.sheet.snap('fit', { max: 0.62 });
@@ -1447,9 +1452,9 @@
       phase = 'setup'; hb = null;
       U.clear(panelTop); U.clear(panelBody);
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
-      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon · ' + pack.name),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 15), h('span', {}, simStore.best ? 'En iyi: ' + U.fmtInt(simStore.best) + ' puan' : 'Henüz oyun yok'))));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'Saha ipucundan doğru yeri tahmin et, haritaya iğne bırak. Tam isabet 5 000 puan.'));
+      panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
+        simStore.best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(simStore.best) + '\u00a0puan')) : null));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'Saha ipucundan doğru yeri tahmin et, haritaya iğne bırak (tam isabet 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Tur sayısı'),
         UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'İpucu türleri'),
@@ -1463,10 +1468,10 @@
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' isabet · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' isabet, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       L.sheet.snap('full');
       applyDiff();
       map.fitAll(false);
@@ -1513,14 +1518,14 @@
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
+        h('div', { 'class': 'qscore sim-score' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
       panelTop.appendChild(h('div', { 'class': 'clue' }, round.clue.el));
 
       var u = pack.uById[round.target], r = pack.regById[u.reg];
       var steps = [
         { k: 'Bölge', t: r ? (r.tr + (r.cue ? ' — ' + r.cue : '')) : '', ids: safeHintIds(pack, G, u, allUnitsOf(pack, u.reg)) },
         { k: 'Komşu çevresi', t: 'Vurgulanan çevre alanın içinde kalır.', ids: safeHintIds(pack, G, u) },
-        (u.codes && u.codes[0]) || u.cue ? { k: 'Yerel iz', t: (u.codes && u.codes[0] ? pack.codeLabel + ': ' + u.codes[0] + (u.cue ? ' · ' : '') : '') + (u.cue ? maskText(u.cue, u) : '') } : null
+        (u.codes && u.codes[0]) || u.cue ? { k: 'Yerel iz', t: (u.codes && u.codes[0] ? pack.codeLabel + ': ' + u.codes[0] + (u.cue ? ', ' : '') : '') + (u.cue ? maskText(u.cue, u) : '') } : null
       ].filter(Boolean);
       hb = UI.hintBox(steps, {
         onStep: function (stStep) {
@@ -1573,6 +1578,7 @@
       round.score = d.inside ? 5000 : Math.round(4500 * Math.exp(-d.km / scaleKm));
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScoreC = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.factKey || (pack.srsPrefix + ':loc:' + u.id), round.ok, round.ok && round.hints > 0);
 
@@ -1594,15 +1600,17 @@
       var fb = U.$('#sim-fb', panelBody);
       fb.hidden = false; fb.className = 'feedback fb-' + (round.ok ? 'ok' : 'bad');
       var verdict = round.ok ? 'Tam isabet' : (guessed && pack.uById[guessed] ? 'Yanlış seçim: ' + pack.uById[guessed].name : 'Sınır dışında');
+      var ptsElC = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsElC,
           h('div', { 'class': 'sim-km' }, round.ok ? 'Sınır içinde' : U.fmtKm(d.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, h('b', {}, acc.length > 1 ? round.clue.meaning : (u.name + ' (' + u.short + ')')), acc.length > 1 ? h('span', { 'class': 'fb-given' }, ' · ' + acc.map(function (x) { return pack.uById[x].short; }).join(', ')) : h('span', { 'class': 'fb-given' }, ' · ' + round.clue.meaning))));
+        h('p', { 'class': 'fb-ans' }, h('b', {}, acc.length > 1 ? round.clue.meaning : (u.name + ' (' + u.short + ')')), acc.length > 1 ? h('span', { 'class': 'fb-given' }, ' (' + acc.map(function (x) { return pack.uById[x].short; }).join(', ') + ')') : h('span', { 'class': 'fb-given' }, ' (' + round.clue.meaning + ')'))));
       if (acc.length === 1) fb.appendChild(unitCardEl(pack, u, { noFinds: true }));
 
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsElC, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScoreC, game.score, 650);
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound },
         game.idx >= cfg.rounds ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       L.foot([nextBtn]);
@@ -1631,13 +1639,15 @@
       });
       var maxScore = Math.max(1, n * 5000), tier = game.score / maxScore;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
+      var totElC = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' },
         UI.ring(tier, 104, 'Puan oranı ' + Math.round(tier * 100) + ' yüzde'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(maxScore) + ' puan')),
+          h('div', {}, totElC, h('small', {}, '/ ' + U.fmtInt(maxScore) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'tam isabet')),
           h('div', {}, h('b', {}, U.fmtInt(simStore.best)), h('small', {}, 'rekor')))));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, ok + ' / ' + n + ' tam isabet · Rekor: ' + U.fmtInt(simStore.best)));
+      UI.countUp(totElC, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, ok + ' / ' + n + ' tam isabet, rekor ' + U.fmtInt(simStore.best) + '\u00a0puan'));
       panelBody.appendChild(h('div', { 'class': 'rlist' }, game.rounds.map(function (r, idx) {
         var u = pack.uById[r.target];
         var rids = (r.accept && r.accept.length) ? r.accept : [r.target];
@@ -1681,7 +1691,7 @@
           SRS.box(pack.srsPrefix + ':code:' + id),
           SRS.box(pack.srsPrefix + ':clue:' + id)
         );
-        return u.name + ' · Kutu ' + b + '/5';
+        return u.name + ', kutu ' + b + '/5';
       },
       onClick: function (hit) { if (hit.id) { app.launch = { select: hit.id }; app.go('kesfet'); } }
     });
@@ -1712,8 +1722,16 @@
     var visById = Object.create(null);
     buildVisualPool(pack).forEach(function (v) { visById[v.id] = v; });
 
-    panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'İlerleme · ' + pack.name),
-      h('div', { 'class': 'p-meta' }, UI.icon('trophy', 15), h('span', {}, seen + ' / ' + keys.length + ' öğe görüldü'))));
+    panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'İlerleme'),
+      seen ? h('div', { 'class': 'p-meta' }, h('span', {}, seen + ' / ' + keys.length + ' öğe görüldü')) : null));
+
+    if (!seen && !simStore.games) {
+      panelBody.appendChild(UI.empty('Henüz cevap yok', 'Pratik çözdükçe burada dolar.'));
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratiğe başla')]);
+      map.fitAll(false);
+      L.sheet.snap('full', { instant: true });
+      return { destroy: function () { map.destroy(); } };
+    }
 
     panelBody.appendChild(h('div', { 'class': 'tiles' },
       h('div', {}, h('b', {}, SRS.today()), h('small', {}, 'bugün')),
@@ -1726,7 +1744,7 @@
       h('div', { 'class': 'sum-stats' },
         h('div', {}, h('b', {}, U.fmtInt(seen)), h('small', {}, '/ ' + U.fmtInt(keys.length) + ' kart görüldü')),
         h('div', {}, h('b', {}, mastered), h('small', {}, 'kart ustalaştı')),
-        h('div', {}, h('b', {}, simStore.best ? U.fmtInt(simStore.best) : '—'), h('small', {}, 'simülasyon rekoru')))));
+        simStore.best ? h('div', {}, h('b', {}, U.fmtInt(simStore.best)), h('small', {}, 'simülasyon rekoru')) : null)));
 
     panelBody.appendChild(UI.sec('Bölgelere göre ustalık', h('div', { 'class': 'bars' }, pack.regions.map(function (r) {
       var us = pack.units.filter(function (u) { return u.reg === r.id; });
@@ -1752,7 +1770,7 @@
       .filter(function (x) { return weakRe.test(x.k) && x.r.b <= 1; })
       .sort(function (a, b) { return a.r.b - b.r.b || b.r.t - a.r.t; }).slice(0, 8);
     if (!weak.length) {
-      panelBody.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, seen ? 'Şu an belirgin bir zayıf nokta yok. Harika gidiyorsun.' : 'Henüz cevap yok. Pratik oturumu başlatınca zayıf kalan kartlar burada listelenir.')));
+      panelBody.appendChild(UI.sec('En zayıf noktalar', h('p', { 'class': 'micro' }, 'Şu an belirgin bir zayıf nokta yok.')));
     } else {
       panelBody.appendChild(UI.sec('En zayıf noktalar', h('ul', { 'class': 'missed' }, weak.map(function (x) {
         var m = weakRe.exec(x.k), ktype = m[1], kid = m[2];
@@ -1770,7 +1788,7 @@
       }))));
     }
 
-    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('arrow', 16), 'Pratikle pekiştir')]);
+    L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', onclick: function () { app.go('pratik'); } }, UI.icon('target', 16), 'Pratikle pekiştir')]);
     map.fitAll(false);
     L.sheet.snap('full', { instant: true });
     return { destroy: function () { map.destroy(); } };

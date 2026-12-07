@@ -23,20 +23,22 @@
 
     var map = new g.MapView(L.stage, {
       mesh: { 'in': true, rg: true, mc: false, co: true },
-      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ' · ' + B.A0(p.area); },
+      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ', ' + B.A0(p.area); },
       onClick: function (hit) { if (hit.id) pickProv(hit.id, false); else { selId = null; sticky = []; paintCtx(); renderStrip(); } }
     });
     L.bind(map);
 
-    /* konu başlığı: ad + her zaman erişilen “Alıştır” (alt panel kapalıyken de görünür) */
+    /* konu başlığı; ana eylem ("Bu konuyu alıştır") alt sabit şeritte */
     var head = h('div', { 'class': 'topic-h' },
-      h('h2', {}, topic.label || 'Rehber'),
-      topic.drill ? h('a', { 'class': 'btn btn-primary btn-sm', id: 'topic-drill', href: app.href('pratik'),
-        onclick: function () { app.launch = { preset: topic.drill, from: topic.id }; } }, UI.icon('target', 16), 'Alıştır') : null);
+      h('h2', {}, topic.label || 'Rehber'));
     var strip = h('div', { 'class': 'strip', hidden: true });
     var body = h('div', { 'class': 'p-body guide' });
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, head, strip));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), head, strip));
     L.panel.appendChild(body);
+    if (topic.drill) {
+      L.foot([h('a', { 'class': 'btn btn-primary btn-block', id: 'topic-drill', href: app.href('pratik'),
+        onclick: function () { app.launch = { preset: topic.drill, from: topic.id }; } }, UI.icon('target', 16), 'Bu konuyu alıştır')]);
+    }
 
     /* ---- harita bağlama ---- */
     function ctx(ids) { map.clearHighlight('hl-ctx'); if (ids && ids.length) map.highlight(ids, 'hl-ctx'); }
@@ -180,14 +182,14 @@
       Nm.MACRO_GLOSS.forEach(function (m) {
         var ids = D.provinces.filter(function (p) { return p.macro === m.id; }).map(function (p) { return p.id; });
         var card = h('section', { 'class': 'rcard', tabindex: 0 },
-          h('header', {}, h('div', {}, h('h4', {}, m.vi + ' — ' + m.tr), h('small', {}, m.old + ' · ' + ids.length + ' il'))));
+          h('header', {}, h('div', {}, h('h4', {}, m.vi + ' — ' + m.tr), h('small', {}, m.old + ', ' + ids.length + ' il'))));
         bindRow(card, ids);
         out.appendChild(card);
       });
       Nm.GLOSS.forEach(function (gl) {
         var ids = D.provinces.filter(function (p) { return p.region === gl.id; }).map(function (p) { return p.id; });
         var card = h('section', { 'class': 'rcard', tabindex: 0 },
-          h('header', {}, h('div', {}, h('h4', {}, gl.vi), h('small', {}, gl.tr + ' · ' + D.regionById[gl.id].short + ' · ' + ids.length + ' il'))),
+          h('header', {}, h('div', {}, h('h4', {}, gl.vi), h('small', {}, gl.tr + ', ' + D.regionById[gl.id].short + ', ' + ids.length + ' il'))),
           h('div', { 'class': 'syls' }, gl.parts.map(function (x) { return h('span', { 'class': 'syl' }, h('b', {}, x[0]), h('i', {}, x[1])); })));
         bindRow(card, ids);
         out.appendChild(card);
@@ -304,7 +306,7 @@
       w.appendChild(sweep);
       w.appendChild(h('p', { 'class': 'micro' }, A.two));
 
-      w.appendChild(h('h3', { 'class': 'sec-h' }, 'Merdivenler ', h('small', {}, 'son hane büyür → güneye inersin')));
+      w.appendChild(h('h3', { 'class': 'sec-h' }, 'Merdivenler ', h('small', {}, 'son hane büyüdükçe güneye inersin')));
       A.ladders.forEach(function (l) { w.appendChild(ladderCard(l)); });
       w.appendChild(ladderCard({ label: 'Dikkat: ters çift', codes: A.swap.codes, ids: A.swap.ids, note: A.swap.note }, true));
 
@@ -327,15 +329,14 @@
     /* ---- sekmeler ---- */
     function regionsTab() {
       var w = h('div', { 'class': 'stack' });
-      w.appendChild(h('div', { 'class': 'tipcard tipcard-plain' },
-        h('div', {}, h('b', {}, 'Bölge ipuçları. '), 'Her kart bölgeyi tanıtan görünümü anlatır: arazi, bitki örtüsü, yapılar. Bir karta ya da ile dokununca iller haritada parlar.')));
+      w.appendChild(h('p', { 'class': 'micro' }, 'Bir karta ya da ile dokununca haritada görünür.'));
       D.macros.forEach(function (m) {
         w.appendChild(h('h3', { 'class': 'sec-h' }, m.tr + ' ', h('small', {}, m.vi)));
         D.regions.filter(function (r) { return r.macro === m.id; }).forEach(function (r) {
           var ps = D.provinces.filter(function (p) { return p.region === r.id; });
           var card = h('section', { 'class': 'rcard', tabindex: 0 },
             h('header', {}, h('i', { 'class': 'sw sw-lg q' + B.regIdx[r.id] }),
-              h('div', {}, h('h4', {}, r.tr), h('small', {}, r.vi + ' · ' + ps.length + ' il'))),
+              h('div', {}, h('h4', {}, r.tr), h('small', {}, r.vi + ', ' + ps.length + ' il'))),
             h('p', { 'class': 'cue' }, r.cue),
             h('div', { 'class': 'chips' }, ps.map(function (p) { return chipFor(p); })));
           bindRow(card, ps.map(function (p) { return p.id; }));
@@ -379,7 +380,7 @@
     }
     function decodeResult(out, pid, head) {
       var p = D.pById[pid];
-      out.appendChild(h('div', { 'class': 'decode-ok' }, UI.icon('check', 16), h('span', {}, head + ' '), h('b', {}, p.vi), h('span', { 'class': 'micro' }, ' · ' + D.regionById[p.region].short)));
+      out.appendChild(h('div', { 'class': 'decode-ok' }, UI.icon('check', 16), h('span', {}, head + ' '), h('b', {}, p.vi), h('span', { 'class': 'micro' }, ', ' + D.regionById[p.region].short)));
       pickProv(pid, true);
     }
 

@@ -47,9 +47,9 @@
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
       var best = Store.data.sim.best;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 16), h('span', {}, best ? 'En iyi: ' + U.fmtInt(best) + ' puan' : 'Henüz oyun yok'))));
+        best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(best) + '\u00a0puan')) : null));
       function field(label, note, ctl, extra) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl, extra || null); }
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak. Tam konum 5 000 puan.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak (tam konum 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(field('Tur sayısı', null, UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(field('İpucu türleri', null, UI.multi(TYPES, cfg.types, function (v) { cfg.types = v; persist(); }, { min: 1, label: 'İpucu türleri' })));
       var dseg = UI.seg(DIFFS, cfg.diff, function (v) { cfg.diff = v; persist(); applyDiff(); }, { cls: 'seg-full', label: 'Zorluk' });
@@ -59,11 +59,11 @@
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' doğru il · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' doğru il, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
       /* uzun ayar listesinde Başlat her an erişilebilir */
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       sheet.snap('full');
       applyDiff(); map.fitAll(false);
     }
@@ -88,7 +88,7 @@
       var rows = [[p.places[idx], 3 + rnd(40)]];
       if (otherName) rows.push([otherName, 45 + rnd(110)]);
       return h('div', { 'class': 'road-sign' }, rows.map(function (r0) {
-        return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + ' km'));
+        return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + '\u00a0km'));
       }), h('div', { 'class': 'rs-arrow' }, UI.icon('arrow', 22)));
     }
     function noteCard(p) { return h('blockquote', { 'class': 'note-card' }, p.cue); }
@@ -134,8 +134,8 @@
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
-      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu · ' + clue.title }, clue.el));
+        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
+      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu: ' + clue.title }, clue.el));
       var steps = g.Hints ? g.Hints.forClue(clue.type, round.target, clue.ex) : [];
       hb = steps.length ? UI.hintBox(steps, { onStep: onHintStep, note: 'İpucu puanını düşürmez; ama ipucuyla bildiğin il ustalığa sayılmaz.' }) : null;
       panelBody.appendChild(h('p', { 'class': 'micro', id: 'sim-hint' }, 'Bu ipucu hangi ile ait? Haritaya dokunarak iğne bırak, sonra “Tahmin et”.'));
@@ -183,6 +183,7 @@
       round.km = d.km; round.ok = d.inside; round.guessed = guessed; round.score = scoreOf(d.km, d.inside);
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScore = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.key, round.ok, round.ok && round.hints > 0);
 
@@ -210,15 +211,17 @@
       var last = game.idx >= cfg.rounds;
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound }, last ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       var verdict = round.ok ? 'Doğru il' : (guessed ? 'Yanlış il: ' + B.shortName(D.pById[guessed]) : 'Denizde / sınır dışında');
+      var ptsEl = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsEl,
           h('div', { 'class': 'sim-km' }, round.ok ? 'İl sınırları içinde' : U.fmtKm(d.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.vi), h('span', { 'class': 'fb-given' }, ' · ' + clue.meaning)),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.vi), h('span', { 'class': 'fb-given' }, ' (' + clue.meaning + ')')),
         round.hints > 0 ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), round.hints + ' ipucu kullandın' + (round.ok ? ': bu il ustalığa sayılmadı.' : '.')) : null));
       fb.appendChild(h('div', { 'class': 'compact' }, UI.provCard(p.id, { onSelect: function (pid) { app.launch = { select: pid }; app.go('kesfet'); } })));
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsEl, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScore, game.score, 650);
       L.foot([nextBtn]);
       sheet.snap('fit', { max: 0.62 });
       map.fitTo(bb, { pad: 64, maxK: 7 });
@@ -257,16 +260,18 @@
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
       var tier = max ? game.score / max : 0;
       var title = tier >= 0.9 ? 'Vietnam ustası' : tier >= 0.7 ? 'Yerli gibi' : tier >= 0.45 ? 'Yoldaki gezgin' : 'Daha yeni başlıyorsun';
+      var totEl = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(tier, 104, 'Puan oranı'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(max) + ' puan')),
+          h('div', {}, totEl, h('small', {}, '/ ' + U.fmtInt(max) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'doğru il')),
           h('div', {}, h('b', {}, U.fmtKm(avg)), h('small', {}, 'ort. mesafe')),
           game.rounds.some(function (r) { return r.hints > 0; }) ? h('div', {}, h('b', {}, game.rounds.filter(function (r) { return r.hints > 0; }).length), h('small', {}, 'turda ipucu')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ' · yeni rekor' : '') + ' · süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
+      UI.countUp(totEl, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ', yeni rekor' : '') + ', süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
       panelBody.appendChild(UI.sec('Turlar', h('ol', { 'class': 'rounds' }, game.rounds.map(function (r) {
         var p = D.pById[r.target];
-        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.vi), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ' · ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + B.shortName(D.pById[r.guessed]) : '')) + (r.hints > 0 ? ' · ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
+        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.vi), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ', ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + B.shortName(D.pById[r.guessed]) : '')) + (r.hints > 0 ? ', ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
       }))));
       panelBody.appendChild(h('a', { 'class': 'btn btn-ghost', href: app.href('pratik'), style: { alignSelf: 'flex-start' } }, 'Pratiğe geç'));
       L.foot([
@@ -350,9 +355,9 @@
       map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null);
       var best = simStore.best;
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Simülasyon'),
-        h('div', { 'class': 'p-meta' }, UI.icon('trophy', 16), h('span', {}, best ? 'En iyi: ' + U.fmtInt(best) + ' puan' : 'Henüz oyun yok'))));
+        best ? h('div', { 'class': 'p-meta' }, h('span', {}, 'En iyi: ' + U.fmtInt(best) + '\u00a0puan')) : null));
       function field(label, note, ctl, extra) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl, extra || null); }
-      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak. Tam konum 5 000 puan.'));
+      panelBody.appendChild(h('p', { 'class': 'lead' }, 'İpucundan yeri tahmin et, haritaya iğne bırak (tam konum 5\u00a0000\u00a0puan).'));
       panelBody.appendChild(field('Tur sayısı', null, UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(cfg.rounds), function (v) { cfg.rounds = +v; persist(); }, { cls: 'seg-full', label: 'Tur sayısı' })));
       panelBody.appendChild(field('İpucu türleri', null, UI.multi(AS_TYPES, cfg.types, function (v) { cfg.types = v; persist(); }, { min: 1, label: 'İpucu türleri' })));
       var dseg = UI.seg(AS_DIFFS, cfg.diff, function (v) { cfg.diff = v; persist(); applyDiff(); }, { cls: 'seg-full', label: 'Zorluk' });
@@ -362,10 +367,10 @@
       if (hist.length) {
         panelBody.appendChild(h('div', { 'class': 'field' }, h('h4', {}, 'Son oyunlar'),
           h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
-            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ' · ' + x.ok + '/' + x.rounds + ' doğru yer · ' + new Date(x.t).toLocaleDateString('tr-TR')));
+            return h('li', {}, h('b', {}, U.fmtInt(x.score)), h('span', {}, ', ' + x.ok + '/' + x.rounds + ' doğru yer, ' + new Date(x.t).toLocaleDateString('tr-TR')));
           }))));
       }
-      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('arrow', 16), 'Oyunu başlat')]);
+      L.foot([h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'sim-start', onclick: startGame }, UI.icon('pin', 16), 'Oyunu başlat')]);
       sheet.snap('full');
       applyDiff(); map.fitAll(false);
     }
@@ -384,8 +389,8 @@
       var m0 = p.main[0], s0 = S[m0], w = U.pick(s0.words);
       var statesWithSame = AD.statesOf(m0, true);
       var subHint = statesWithSame.length > 1
-        ? ('Başkent yönü: ' + p.cap + (p.also.length ? ' · ek yazı: ' + AB.scriptNames(p.also) : ''))
-        : ('Yerel kamu tabelası · ' + AD.ZONES[p.zone]);
+        ? ('Başkent yönü: ' + p.cap + (p.also.length ? ', ek yazı: ' + AB.scriptNames(p.also) : ''))
+        : ('Yerel kamu tabelası, ' + AD.ZONES[p.zone]);
       return AUI.signEl(m0, w[0], subHint);
     }
     function roadClueCard(p) {
@@ -397,18 +402,18 @@
       return h('div', { 'class': 'road-sign' },
         h('div', { 'class': 'rs-row' }, AUI.sp(m0, w[0], 'rs-name'), h('span', { 'class': 'rs-km' }, s0.dig ? AUI.sp(m0, s0.dig.slice(0, 2)) : 'NH')),
         rows.map(function (r0) {
-          return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + ' km'));
+          return h('div', { 'class': 'rs-row' }, h('span', { 'class': 'rs-name' }, r0[0]), h('span', { 'class': 'rs-km' }, r0[1] + '\u00a0km'));
         }),
         h('div', { 'class': 'rs-arrow' }, UI.icon('arrow', 22)));
     }
     function noteClueCard(p) {
-      return h('blockquote', { 'class': 'note-card' }, maskNote(p) + ' (' + AD.ZONES[p.zone] + ' · Başkent: ' + p.cap + ')');
+      return h('blockquote', { 'class': 'note-card' }, maskNote(p) + ' (' + AD.ZONES[p.zone] + ', başkent: ' + p.cap + ')');
     }
     function makeClue(type, p) {
       var m0 = p.main[0], s0 = S[m0];
-      if (type === 'script') return { type: 'script', key: 'as:st2s:' + p.id, el: scriptClueCard(p), title: 'Yerel tabela', meaning: s0.tr + ' yazısı · ' + p.cap + ' → ' + p.short };
-      if (type === 'road') return { type: 'road', key: 'as:loc:' + p.id, el: roadClueCard(p), title: 'Yol tabelası', meaning: p.cap + ' (' + s0.tr + ') → ' + p.short };
-      return { type: 'note', key: 'as:st2s:' + p.id, el: noteClueCard(p), title: 'Bölge notu', meaning: s0.tr + ' · ' + p.short };
+      if (type === 'script') return { type: 'script', key: 'as:st2s:' + p.id, el: scriptClueCard(p), title: 'Yerel tabela', meaning: s0.tr + ' yazısı, ' + p.cap + ' — ' + p.short };
+      if (type === 'road') return { type: 'road', key: 'as:loc:' + p.id, el: roadClueCard(p), title: 'Yol tabelası', meaning: p.cap + ' (' + s0.tr + ') — ' + p.short };
+      return { type: 'note', key: 'as:st2s:' + p.id, el: noteClueCard(p), title: 'Bölge notu', meaning: s0.tr + ', ' + p.short };
     }
     function buildHints(p) {
       var m0 = p.main[0], s0 = S[m0], fam = AB.famOf(m0);
@@ -453,8 +458,8 @@
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar' }, h('i', { style: { width: Math.round(game.idx / cfg.rounds * 100) + '%' } })),
           h('span', {}, 'Tur ' + (game.idx + 1) + ' / ' + cfg.rounds)),
-        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, UI.icon('trophy', 15), h('b', {}, U.fmtInt(game.score)))));
-      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu · ' + clue.title }, clue.el));
+        h('div', { 'class': 'qscore sim-score', title: 'Toplam puan' }, 'Puan ', h('b', {}, U.fmtInt(game.score)))));
+      panelTop.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu: ' + clue.title }, clue.el));
       var steps = buildHints(P[round.target]);
       hb = UI.hintBox(steps, { onStep: onHintStep, note: 'İpucu puanını düşürmez; ama ipucuyla bildiğin yer ustalığa sayılmaz.' });
       panelBody.appendChild(h('p', { 'class': 'micro', id: 'sim-hint' }, 'Bu tabela veya not hangi eyalet/ülkeye ait? Haritaya dokunarak iğne bırak, sonra “Tahmin et”.'));
@@ -505,6 +510,7 @@
       round.score = scoreOfAs(round.km, inside);
       round.hints = hb ? hb.count : 0;
       if (hb) hb.lock();
+      var prevScoreAs = game.score;
       game.score += round.score; game.rounds.push(round); game.idx++;
       SRS.answer(round.clue.key, round.ok, round.ok && round.hints > 0);
 
@@ -529,19 +535,21 @@
       var last = game.idx >= cfg.rounds;
       var nextBtn = h('button', { type: 'button', 'class': 'btn btn-primary', id: 'sim-next', onclick: nextRound }, last ? 'Sonucu gör' : 'Sonraki tur', UI.icon('arrow', 16));
       var verdict = round.ok ? 'Doğru yer' : (guessed ? 'Yanlış yer: ' + P[guessed].short + (round.sameScript ? ' (yazı doğru: ' + S[p.main[0]].tr + ')' : '') : 'Denizde / sınır dışında');
+      var ptsElAs = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score));
       fb.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(round.ok ? 'check' : 'x', 18), h('b', {}, verdict)),
         h('div', { 'class': 'sim-res' },
-          h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(round.score)),
+          ptsElAs,
           h('div', { 'class': 'sim-km' }, round.ok ? 'Sınırlar içinde' : U.fmtKm(round.km) + ' uzakta')),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.short), h('span', { 'class': 'fb-given' }, ' · ' + clue.meaning)),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, p.short), h('span', { 'class': 'fb-given' }, ' (' + clue.meaning + ')')),
         round.hints > 0 ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), round.hints + ' ipucu kullandın' + (round.ok ? ': bu yer ustalığa sayılmadı.' : '.')) : null));
       fb.appendChild(h('div', { 'class': 'compact' }, AUI.placeCard(p.id, {
         compact: true,
         onPlace: function (pid) { app.launch = { select: pid }; app.go('kesfet'); },
         onScript: function (sid) { app.launch = { script: sid }; app.go('alfabe'); }
       })));
-      var sc = U.$('.qscore b', panelTop); if (sc) sc.textContent = U.fmtInt(game.score);
+      UI.countUp(ptsElAs, 0, round.score, 650, function (v) { return '+' + U.fmtInt(v); });
+      var sc = U.$('.qscore b', panelTop); if (sc) UI.countUp(sc, prevScoreAs, game.score, 650);
       L.foot([nextBtn]);
       sheet.snap('fit', { max: 0.62 });
       map.fitTo(bb, { pad: 64, maxK: 7 });
@@ -579,16 +587,18 @@
       panelTop.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Sonuç')));
       var tier = max ? game.score / max : 0;
       var title = tier >= 0.9 ? 'Güney Asya ustası' : tier >= 0.7 ? 'Yerli gibi' : tier >= 0.45 ? 'Yoldaki gezgin' : 'Daha yeni başlıyorsun';
+      var totElAs = h('b', {}, U.fmtInt(game.score));
       panelBody.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(tier, 104, 'Puan oranı'),
         h('div', { 'class': 'sum-stats' },
-          h('div', {}, h('b', {}, U.fmtInt(game.score)), h('small', {}, '/ ' + U.fmtInt(max) + ' puan')),
+          h('div', {}, totElAs, h('small', {}, '/ ' + U.fmtInt(max) + '\u00a0puan')),
           h('div', {}, h('b', {}, ok + ' / ' + n), h('small', {}, 'doğru yer')),
           h('div', {}, h('b', {}, U.fmtKm(avg)), h('small', {}, 'ort. mesafe')),
           game.rounds.some(function (r) { return r.hints > 0; }) ? h('div', {}, h('b', {}, game.rounds.filter(function (r) { return r.hints > 0; }).length), h('small', {}, 'turda ipucu')) : null)));
-      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ' · yeni rekor' : '') + ' · süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
+      UI.countUp(totElAs, 0, game.score, 680);
+      panelBody.appendChild(h('p', { 'class': 'lead' }, title + (isBest ? ', yeni rekor' : '') + ', süre ' + U.fmtTime((Date.now() - game.t0) / 1000)));
       panelBody.appendChild(UI.sec('Turlar', h('ol', { 'class': 'rounds' }, game.rounds.map(function (r) {
         var p = P[r.target];
-        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.short), h('small', {}, r.clue.meaning.split(' → ')[0] + (r.ok ? '' : ' · ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + P[r.guessed].short : '')) + (r.hints > 0 ? ' · ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
+        return h('li', { 'class': r.ok ? 'ok' : 'bad' }, UI.icon(r.ok ? 'check' : 'x', 15), h('div', {}, h('b', {}, p.short), h('small', {}, r.clue.meaning.split(' — ')[0] + (r.ok ? '' : ', ' + U.fmtKm(r.km) + ' uzakta' + (r.guessed ? ', sen: ' + P[r.guessed].short : '')) + (r.hints > 0 ? ', ipucuyla' : ''))), h('span', { 'class': 'rpts' }, U.fmtInt(r.score)));
       }))));
       panelBody.appendChild(h('a', { 'class': 'btn btn-ghost', href: app.href('pratik'), style: { alignSelf: 'flex-start' } }, 'Pratiğe geç'));
       L.foot([

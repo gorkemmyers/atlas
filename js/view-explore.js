@@ -16,7 +16,7 @@
     }
     var map = new g.MapView(L.stage, {
       mesh: meshFor(),
-      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ' · ' + B.A0(p.area); },
+      tip: function (id) { var p = D.pById[id]; return B.shortName(p) + ', ' + B.A0(p.area); },
       onClick: function (hit) { if (hit.id) select(hit.id, { fit: true }); else clearSel(); }
     });
     L.bind(map);
@@ -38,7 +38,7 @@
     map.cfg.colors({ options: colorOpts, value: color, def: 'region', onChange: setColor });
     map.cfg.legend(renderLegend);
 
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, h('div', { 'class': 'row' }, searchBox)));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), h('div', { 'class': 'row' }, searchBox)));
     L.panel.appendChild(h('div', { 'class': 'p-body' }, detail, featLink));
 
     /* ---- davranış ---- */

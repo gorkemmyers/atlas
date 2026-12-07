@@ -93,7 +93,7 @@
       return function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; fn(); }); };
     },
     fmtInt: function (n) { return Math.round(n).toLocaleString('tr-TR'); },
-    fmtKm: function (km) { return km < 10 ? km.toFixed(1).replace('.', ',') + ' km' : Math.round(km).toLocaleString('tr-TR') + ' km'; },
+    fmtKm: function (km) { return (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km).toLocaleString('tr-TR')) + '\u00a0km'; },
     fmtPct: function (x) { return Math.round(x * 100) + '%'; },
     fmtTime: function (sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' : '') + r; },
     today: function () {

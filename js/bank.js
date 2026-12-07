@@ -85,13 +85,13 @@
   ];
   const ALL_KINDS = CATS.reduce((a, c) => a.concat(c.kinds), []);
   const PRESETS = [
-    { id: 'ad',       title: 'Adından tahmin et',  sub: 'İl adı → kesim ve bölge · hece kuralları · İpucu = kural', icon: 'bulb', cfg: { kinds: ['nm2m', 'syl', 'reg'], mode: 'mc', count: 20 }, wide: true, feat: true },
+    { id: 'ad',       title: 'Adından tahmin et',  sub: 'İl adından kesim, bölge ve hece kuralları', icon: 'bulb', cfg: { kinds: ['nm2m', 'syl', 'reg'], mode: 'mc', count: 20 } },
     { id: 'tur',      title: 'Harita turu',        sub: 'İlleri haritada bul',          icon: 'pin',    cfg: { kinds: ['loc'], mode: 'map', count: 20 } },
-    { id: 'alan',     title: 'Alan kodları',       sub: '0236 → Đà Nẵng ve tersi',      icon: 'phone',  cfg: { kinds: ['a2p', 'p2a'], mode: 'mix', count: 20 } },
+    { id: 'alan',     title: 'Alan kodları',       sub: '0236 kodundan Đà Nẵng iline ve tersi', icon: 'phone', cfg: { kinds: ['a2p', 'p2a'], mode: 'mix', count: 20 } },
     { id: 'bolge',    title: 'Bölgeler',           sub: '8 bölge, hangi il nerede',     icon: 'layers', cfg: { kinds: ['reg', 'regloc'], mode: 'mix', count: 16 } },
     { id: 'yer',      title: 'Yerler & merkezler', sub: 'Hội An hangi ilde?',           icon: 'compass',cfg: { kinds: ['plc', 'cap', 'p2cap'], mode: 'mix', count: 20 } },
-    { id: 'karma',    title: 'Karma tekrar',       sub: 'Tüm türler, aralıklı tekrar',  icon: 'target', cfg: { kinds: ALL_KINDS, mode: 'mix', count: 25 }, wide: true },
-    { id: 'zayif',    title: 'Zayıf noktalarım',   sub: 'Yanlışların ve yeni öğeler',   icon: 'flame',  cfg: { kinds: ALL_KINDS, mode: 'mix', count: 20, weakOnly: true }, wide: true }
+    { id: 'karma',    title: 'Karma tekrar',       sub: 'Tüm türler, aralıklı tekrar',  icon: 'target', cfg: { kinds: ALL_KINDS, mode: 'mix', count: 25 } },
+    { id: 'zayif',    title: 'Zayıf noktalarım',   sub: 'Yanlışların ve yeni öğeler',   icon: 'flame',  cfg: { kinds: ALL_KINDS, mode: 'mix', count: 20, weakOnly: true } }
   ];
   const baseKind = k => (KINDS[k] && KINDS[k].base) || k;
   function catOfKind(k) {

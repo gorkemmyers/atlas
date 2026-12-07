@@ -74,7 +74,7 @@
       o.noHead ? null : h('header', { 'class': 'pc-head' },
         h('div', { 'class': 'pc-title' }, h('h3', {}, s.tr), h('div', { 'class': 'pc-sub' }, s.langs)),
         h('span', { 'class': 'rchip' }, swatch(sid), f.label)),
-      h('div', { 'class': 'asigns' }, words.map(function (w) { return signEl(sid, w[0], w[1] + ' · ' + w[2]); })),
+      h('div', { 'class': 'asigns' }, words.map(function (w) { return signEl(sid, w[0], w[1] + ', ' + w[2]); })),
       h('p', { 'class': 'cue cue-strong' }, s.gist),
       (!o.compact && g.Kit && g.PHOTO_SETS && g.PHOTO_SETS['as-' + sid] && g.PHOTO_SETS['as-' + sid].length)
         ? h('div', { 'class': 'chips-sec as-photos' }, h('h4', {}, 'Gerçek tabelalar'),
@@ -102,9 +102,9 @@
     var conf = s0.conf.filter(function (c) { return D.pairTell(m0, c); }).slice(0, 2);
     return h('article', { 'class': 'pcard acard', 'data-place': pid },
       h('header', { 'class': 'pc-head' },
-        h('div', { 'class': 'pc-title' }, h('h3', {}, p.short), h('div', { 'class': 'pc-sub' }, B.kindTR(p.kind) + ' · ' + D.ZONES[p.zone] + ' · başkent ' + p.cap)),
+        h('div', { 'class': 'pc-title' }, h('h3', {}, p.short), h('div', { 'class': 'pc-sub' }, B.kindTR(p.kind) + ', ' + D.ZONES[p.zone] + ', başkent ' + p.cap)),
         h('span', { 'class': 'rchip' }, swatch(m0), s0.tr)),
-      h('div', { 'class': 'asigns' }, signEl(nat[0], nat[1], nat[2] + ' · tabelada kendi yazısıyla')),
+      h('div', { 'class': 'asigns' }, signEl(nat[0], nat[1], nat[2] + ' (tabelada kendi yazısıyla)')),
       h('dl', { 'class': 'facts' },
         UI.fact('Dil', p.lang),
         UI.fact('Baskın yazı', h('div', { 'class': 'chips' }, p.main.map(function (i) { return scriptChip(i, o.onScript); }))),
@@ -146,7 +146,7 @@
 
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', mesh: { 'in': true, rg: true, mc: true, co: true }, maxK: 14,
-      tip: function (id) { return P[id].short + ' · ' + B.scriptNames(P[id].main) + ' · ' + D.ZONES[P[id].zone]; },
+      tip: function (id) { return P[id].short + ', ' + B.scriptNames(P[id].main) + ' (' + D.ZONES[P[id].zone] + ')'; },
       onClick: function (hit) {
         var id = B.resolveTap(map, hit);
         if (id) selectPlace(id, { fit: false, scroll: true });
@@ -177,6 +177,7 @@
     function syncCfgBadge() { map.cfg.refresh(); }
 
     var panelTop = h('div', { 'class': 'p-top' },
+      app.topics(),
       h('div', { 'class': 'row' }, searchBox));
     var detail = h('div', { 'class': 'detail', id: 'as-detail' });
     var guideLink = h('a', { 'class': 'feat-link', href: app.href('alfabe'), id: 'as-guide-link' },
@@ -206,7 +207,7 @@
           D.SCRIPTS.filter(function (s) { return s.fam === f.id; }).forEach(function (s) {
             var n = D.statesOf(s.id, true).length;
             legendEl.appendChild(h('button', { type: 'button', 'class': 'lg-row' + (selScript === s.id ? ' on' : ''), 'data-script': s.id, 'aria-pressed': selScript === s.id ? 'true' : 'false', onclick: function () { selectScript(s.id); } },
-              swatch(s.id), h('b', {}, s.tr), h('span', {}, sp(s.id, s.nat, 'lg-sp'), n ? ' · ' + n + ' yer' : ' · baskın yer yok')));
+              swatch(s.id), h('b', {}, s.tr), h('span', {}, sp(s.id, s.nat, 'lg-sp'), n ? ', ' + n + ' yer' : ', baskın yer yok')));
           });
         });
       } else if (colorMode === 'family') {
@@ -214,7 +215,7 @@
           var ids = D.PLACES.filter(function (p) { return S[p.main[0]].fam === f.id; }).map(function (p) { return p.id; });
           var on = selFilter && selFilter.key === 'fam:' + f.id;
           legendEl.appendChild(h('button', { type: 'button', 'class': 'lg-row' + (on ? ' on' : ''), onclick: function () { toggleFilter('fam:' + f.id, ids); } },
-            h('i', { 'class': 'sw ' + FAM_CLS[f.id] }), h('b', {}, f.label), h('span', {}, f.sub + ' · ' + ids.length + ' yer')));
+            h('i', { 'class': 'sw ' + FAM_CLS[f.id] }), h('b', {}, f.label), h('span', {}, f.sub + ', ' + ids.length + ' yer')));
         });
       } else if (colorMode === 'zone') {
         ZONE_ORDER.forEach(function (zid) {
@@ -341,7 +342,7 @@
 
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', mesh: { 'in': true, rg: true, mc: true, co: true }, maxK: 14,
-      tip: function (id) { return P[id].short + ' · ' + B.scriptNames(P[id].main) + ' · ' + D.ZONES[P[id].zone]; },
+      tip: function (id) { return P[id].short + ', ' + B.scriptNames(P[id].main) + ' (' + D.ZONES[P[id].zone] + ')'; },
       onClick: function (hit) {
         var id = B.resolveTap(map, hit);
         if (id) showStrip(id);
@@ -353,14 +354,14 @@
 
     var TITLES = { scripts: 'Alfabeler', pairs: 'Tabelalar ve karışan çiftler', places: 'Eyaletler ve kuşaklar' };
     var head = h('div', { 'class': 'topic-h' },
-      h('h2', {}, TITLES[tab] || sec.label || 'Alfabeler'),
-      h('a', { 'class': 'btn btn-primary btn-sm', id: 'topic-drill', href: app.href('pratik'),
-        onclick: function () { app.launch = { preset: drill, from: sec.id }; } },
-        UI.icon('target', 16), 'Alıştır'));
+      h('h2', {}, TITLES[tab] || sec.label || 'Alfabeler'));
     var strip = h('div', { 'class': 'strip', hidden: true });
     var panelBody = h('div', { 'class': 'p-body guide' });
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, head, strip));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), head, strip));
     L.panel.appendChild(panelBody);
+    L.foot([h('a', { 'class': 'btn btn-primary btn-block', id: 'topic-drill', href: app.href('pratik'),
+      onclick: function () { app.launch = { preset: drill, from: sec.id }; } },
+      UI.icon('target', 16), 'Bu konuyu alıştır')]);
 
     function openInExplore(pid) { app.launch = { select: pid }; app.go('kesfet'); }
     function openScriptInGuide(sid) {
@@ -376,7 +377,7 @@
       var p = P[id], m0 = p.main[0];
       U.clear(strip); strip.hidden = false;
       strip.appendChild(h('div', { 'class': 'strip-main' },
-        swatch(m0), h('b', {}, p.short), h('span', {}, S[m0].tr + ' · ' + D.ZONES[p.zone])));
+        swatch(m0), h('b', {}, p.short), h('span', {}, S[m0].tr + ', ' + D.ZONES[p.zone])));
       strip.appendChild(h('div', { 'class': 'row' },
         h('button', { type: 'button', 'class': 'linkish strip-link', onclick: function () { openInExplore(id); } }, 'Kartı aç'),
         h('button', { type: 'button', 'class': 'icon-btn icon-btn-sm', 'aria-label': 'Kapat', onclick: function () { strip.hidden = true; map.clearHighlight('hl-sel'); } }, UI.icon('x', 14))));
@@ -530,11 +531,11 @@
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
               h('h4', {}, sa.tr + ' ↔ ' + sb.tr),
-              h('p', { 'class': 'rule-gist' }, B.famOf(a).label + (sa.fam !== sb.fam ? ' · ' + B.famOf(b).label : ''))),
+              h('p', { 'class': 'rule-gist' }, B.famOf(a).label + (sa.fam !== sb.fam ? ', ' + B.famOf(b).label : ''))),
             h('div', { 'class': 'chips' }, scriptChip(a, openScriptInGuide), scriptChip(b, openScriptInGuide))),
           h('div', { 'class': 'asigns' },
-            signEl(a, wa[0], sa.tr + ' · ' + wa[1]),
-            signEl(b, wb[0], sb.tr + ' · ' + wb[1])),
+            signEl(a, wa[0], sa.tr + ', ' + wa[1]),
+            signEl(b, wb[0], sb.tr + ', ' + wb[1])),
           h('div', { 'class': 'rule-watch' }, UI.icon('bulb', 16), h('span', {}, tell)),
           h('div', { 'class': 'rgroup' },
             statesA.length ? h('div', { 'class': 'rg-l' }, swatch(a), h('span', {}, sa.tr + ': ' + statesA.map(function (i) { return P[i].short; }).join(', '))) : null,
@@ -548,12 +549,12 @@
         bindRow(h('article', { 'class': 'rule' },
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
-              h('h4', {}, 'Devanagari: Hintçe Kuşağı · Maharashtra · Nepal'),
+              h('h4', {}, 'Devanagari: Hintçe Kuşağı, Maharashtra, Nepal'),
               h('p', { 'class': 'rule-gist' }, 'Aynı üst çizgili yazı; harf ve sözcük ipuçları eyaleti/ülkeyi ayırır.')),
             scriptChip('deva', openScriptInGuide)),
           h('div', { 'class': 'asigns' },
-            signEl('deva', 'महाराष्ट्र शासन', 'Marathi (Maharashtra) · ळ harfi ve आहे'),
-            signEl('deva', 'काठमाडौँ · राजमार्ग', 'Nepalce (Nepal) · छ / को ve Devanagari rakamlar')),
+            signEl('deva', 'महाराष्ट्र शासन', 'Marathi (Maharashtra): ळ harfi ve आहे'),
+            signEl('deva', 'काठमाडौँ · राजमार्ग', 'Nepalce (Nepal): छ / को ve Devanagari rakamlar')),
           h('p', { 'class': 'rule-body' },
             '• ', h('b', {}, 'Maharashtra (Marathi): '), 'Sekiz rakamına benzeyen çift halkalı ', sp('deva', 'ळ', 'lg-sp'), ' harfi ve cümle sonundaki ', sp('deva', 'आहे', 'lg-sp'), ' Hintçe kuşağında görülmez; gördüğün an Maharashtra veya Goa sınırıdır. ',
             '• ', h('b', {}, 'Nepal: '), 'Kırmızı-mavi çerçeveli dükkân tabelaları, “Rajmarg” (karayolu) ve “Nagarpalika” (belediye) sözcükleri ile Devanagari rakamlar (०१२३).')),
@@ -561,12 +562,12 @@
         bindRow(h('article', { 'class': 'rule' },
           h('header', { 'class': 'rule-h' },
             h('div', { 'class': 'rule-t' },
-              h('h4', {}, 'Doğu Nagari: Batı Bengal · Assam · Bangladeş'),
+              h('h4', {}, 'Doğu Nagari: Batı Bengal, Assam, Bangladeş'),
               h('p', { 'class': 'rule-gist' }, 'Üçgende ৰ/ৱ harfi Assam’ı, Hintçe satırının yokluğu Bangladeş’i ayırır.')),
             h('div', { 'class': 'chips' }, scriptChip('beng', openScriptInGuide), scriptChip('asm', openScriptInGuide))),
           h('div', { 'class': 'asigns' },
-            signEl('beng', 'পশ্চিমবঙ্গ · কলকাতা', 'Bengalce (Batı Bengal / Bangladeş) · র (noktalı)'),
-            signEl('asm', 'অসম · গুৱাহাটী পথ', 'Assamca (Assam) · ৰ (altı kancalı) ve ৱ')),
+            signEl('beng', 'পশ্চিমবঙ্গ · কলকাতা', 'Bengalce (Batı Bengal / Bangladeş): র noktalı'),
+            signEl('asm', 'অসম · গুৱাহাটী পথ', 'Assamca (Assam): ৰ altı kancalı ve ৱ')),
           h('p', { 'class': 'rule-body' },
             '• ', h('b', {}, 'Assam: '), 'Altı kancalı ', sp('asm', 'ৰ', 'lg-sp'), ' ve altında çıkıntı olan ', sp('asm', 'ৱ', 'lg-sp'), ' harfleri yalnızca Assam’da çıkar; ayrıca “yol” için ', sp('asm', 'পথ', 'lg-sp'), ' (path) çok yaygındır. ',
             '• ', h('b', {}, 'Bangladeş vs Batı Bengal: '), 'Bangladeş’te tabelalar Bengali + İngilizce olup Hintçe (Devanagari) üçüncü satır hiç bulunmaz.')),
@@ -594,7 +595,7 @@
         var card = h('article', { 'class': 'rcard' },
           h('header', {},
             h('i', { 'class': 'sw sw-lg ' + ZONE_CLS[zid] }),
-            h('div', {}, h('h4', {}, D.ZONES[zid]), h('small', {}, places.length + ' yer · ' + scripts.map(function (s) { return S[s].tr; }).join(', ')))),
+            h('div', {}, h('h4', {}, D.ZONES[zid]), h('small', {}, places.length + ' yer: ' + scripts.map(function (s) { return S[s].tr; }).join(', ')))),
           h('p', { 'class': 'cue' }, ZONE_NOTE[zid] || ''),
           h('div', { 'class': 'chips' }, places.map(function (p) {
             return placeChip(p.id, function (pid) { showStrip(pid); map.fitTo([pid], { pad: 56, maxK: B.TINY[pid] ? 12 : 8 }); }, S[p.main[0]].tr);
@@ -630,7 +631,7 @@
           var tr = h('tr', {},
             h('td', {}, swatch(m0), h('b', {}, p.short)),
             h('td', {}, S[m0].tr, p.also.length ? h('small', { 'class': 'muted' }, ' +' + p.also.map(function (x) { return S[x].tr; }).join(', ')) : null),
-            h('td', {}, p.lang + ' · ' + p.cap),
+            h('td', {}, p.lang + ', ' + p.cap),
             h('td', {}, D.ZONES[p.zone]));
           bindRow(tr, [p.id], { maxK: B.TINY[p.id] ? 12 : 8 });
           tbody.appendChild(tr);
@@ -642,7 +643,7 @@
         filterIn,
         h('div', { 'class': 'tablewrap' },
           h('table', { 'class': 'tbl' },
-            h('thead', {}, h('tr', {}, thBtn('short', 'Yer'), thBtn('script', 'Baskın yazı'), thBtn('lang', 'Dil · Başkent'), thBtn('zone', 'Kuşak'))),
+            h('thead', {}, h('tr', {}, thBtn('short', 'Yer'), thBtn('script', 'Baskın yazı'), thBtn('lang', 'Dil ve başkent'), thBtn('zone', 'Kuşak'))),
             tbody))));
     }
 
@@ -666,7 +667,7 @@
     var map = new g.MapView(L.stage, {
       geo: G, theme: 'as', basemapLabels: false, mesh: { 'in': true, rg: showColors, mc: true, co: true }, maxK: 14,
       tip: function (id) {
-        if (phase === 'setup' || phase === 'summary') return P[id].short + ' · ' + B.scriptNames(P[id].main);
+        if (phase === 'setup' || phase === 'summary') return P[id].short + ', ' + B.scriptNames(P[id].main);
         return null;
       },
       onClick: onMapClick
@@ -714,15 +715,16 @@
       map.setMesh(quizMesh()); map.setFill(quizFill()); map.setLabels(null); map.fitAll(false);
 
       var today = SRS.today(), st = SRS.streak();
+      var metaTxt = today || st ? ('Bugün ' + today + ' soru' + (st ? ', ' + st + ' gündür üst üste' : '')) : '';
       panelTop.appendChild(h('div', { 'class': 'p-title' },
         h('h2', {}, 'Pratik'),
-        h('span', { 'class': 'p-meta' }, UI.icon('flame', 16), 'Bugün ' + today + ' soru · seri ' + st + ' gün')));
+        metaTxt ? h('span', { 'class': 'p-meta' }, metaTxt) : null));
 
       var presets = h('div', { 'class': 'presets' }, B.PRESETS.map(function (p) {
         var weakless = p.id === 'zayif' && !SRS.weakKeys(B.allKeys()).length;
-        return h('button', { type: 'button', 'class': 'preset' + (p.feat ? ' preset-feat' : ''), 'data-preset': p.id, disabled: weakless, onclick: function () {
+        return h('button', { type: 'button', 'class': 'preset', 'data-preset': p.id, disabled: weakless, onclick: function () {
           start(Object.assign({}, DEFAULT, p.cfg, { fams: (p.cfg.fams || []).slice() }));
-        } }, h('span', { 'class': 'pi' }, UI.icon(p.icon, 20)), h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
+        } }, h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
       }));
 
       var kindsChips = UI.multi(B.CATS.map(function (c) { return { v: c.id, label: c.label }; }),
@@ -733,7 +735,7 @@
       var mapSeg = UI.seg([{ v: 'mix', label: 'Karışık' }, { v: 'map', label: 'Haritada dokun' }, { v: 'mc', label: 'Şıklı' }], cfg.mapmode, function (v) { cfg.mapmode = v; persist(); }, { cls: 'seg-full', label: 'Yazıdan bölgeye soruları' });
       var countSeg = UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sonsuz' }], String(cfg.count), function (v) { cfg.count = +v; persist(); }, { cls: 'seg-full', label: 'Soru sayısı' });
       var weakChk = h('label', { 'class': 'check' }, h('input', { type: 'checkbox', id: 'as-weak', checked: cfg.weakOnly ? true : null, onchange: function (e) { cfg.weakOnly = e.target.checked; persist(); } }), h('span', {}, 'Sadece zayıf ve yeni öğeler (kutu 0–2)'));
-      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'as-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('arrow', 16), 'Başlat');
+      var startBtn = h('button', { type: 'button', 'class': 'btn btn-primary btn-block', id: 'as-start', onclick: function () { start(Object.assign({}, cfg)); } }, UI.icon('target', 16), 'Başlat');
       function field(label, note, ctl) { return h('div', { 'class': 'field' }, h('h4', {}, label, note ? h('small', {}, ' ' + note) : null), ctl); }
       var fold = h('details', { 'class': 'fold' },
         h('summary', {}, UI.icon('list', 16), 'Özel ayarlar'),
@@ -784,8 +786,8 @@
         h('button', { type: 'button', 'class': 'icon-btn', id: 'q-exit', 'aria-label': 'Oturumdan çık', title: 'Çık', onclick: exitSession }, UI.icon('back', 18)),
         h('div', { 'class': 'qprog' },
           h('div', { 'class': 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total || 100, 'aria-valuenow': sess.idx }, h('i', { style: { width: (total ? pct : 8) + '%' } })),
-          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (q.retry ? ' · tekrar' : ''))),
-        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, UI.icon('flame', 15), h('b', {}, sess.run))));
+          h('span', {}, (total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru') + (q.retry ? ' (tekrar)' : ''))),
+        h('div', { 'class': 'qscore', title: 'Art arda doğru' }, 'Seri ', h('b', {}, sess.run))));
 
       hb = q.hints && q.hints.length ? UI.hintBox(q.hints, { onStep: onHintStep }) : null;
       var pe = promptEl(q.prompt);
@@ -914,7 +916,7 @@
       feedbackEl.className = 'feedback fb-' + res;
       feedbackEl.appendChild(h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, UI.icon(res === 'ok' ? 'check' : 'x', 18), h('b', {}, titleTxt)),
-        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' · ' + given) : null),
+        h('p', { 'class': 'fb-ans' }, 'Cevap: ', h('b', {}, q.answerText), given ? h('span', { 'class': 'fb-given' }, ' (' + given + ')') : null),
         nearNote ? h('p', { 'class': 'micro' }, nearNote) : null,
         q.note ? h('p', { 'class': 'micro' }, q.note) : null,
         hinted ? h('p', { 'class': 'micro micro-hint' }, UI.icon('bulb', 13), 'İpucu kullandın: bu soru ustalığa sayılmadı, birkaç soru sonra ipucusuz yeniden gelecek.') : null));
@@ -974,7 +976,7 @@
         var seen = {};
         var uniqMissed = missed.filter(function (l) { if (seen[l.key]) return false; seen[l.key] = 1; return true; });
         panelBody.appendChild(h('section', { 'class': 'sec' },
-          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + uniqMissed.length + (hinted ? ' · ipucuyla bildiklerin dahil' : '') + ')')),
+          h('h4', {}, 'Tekrar edilecekler ', h('small', {}, '(' + uniqMissed.length + (hinted ? ', ipucuyla bildiklerin dahil' : '') + ')')),
           h('ul', { 'class': 'missed' }, uniqMissed.map(function (l) {
             return h('li', {}, missedLabel(l), UI.icon('arrow', 14), h('b', {}, l.label), l.res === 'ok' ? h('span', { 'class': 'pill pill-hint' }, 'ipucuyla') : null);
           }))));
