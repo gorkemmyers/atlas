@@ -139,7 +139,7 @@
     topics: [
       {
         key: 'yollar',
-        sample: 'М-7',
+        sample: 'Р-23',
         navLabel: 'Yollar',
         icon: 'road',
         drillPreset: 'yollar',
@@ -375,7 +375,7 @@
         ],
         visualsTitle: 'Numara nerede yazar?',
         visuals: [
-          { id: 'ru-route', title: 'Yön levhasında', set: 'ru-route', ids: ['ru-mow', 'ru-mos'], sub: 'Yolun numarası kendi kutusunda durur; yanındaki yeşil kutudaki E, Avrupa yoludur.', quiz: false },
+          { id: 'ru-route', title: 'Yön levhasında', set: 'ru-route', at: 'ru-psk', ids: ['ru-psk', 'ru-nvs'], sub: 'Yolun numarası kendi kutusunda durur; yanındaki yeşil kutudaki E, Avrupa yoludur.', quiz: false },
           { id: 'ru-km', title: 'Kilometre levhası', set: 'ru-km', ids: ['ru-kda', 'ru-al', 'ru-alt'], sub: 'Yolun başından kaç kilometre uzakta olduğunu söyler; yolun numarası yazmaz.', quiz: false },
           { id: 'ru-y-kola', title: 'Р-21 «Кола»', set: 'ru-kola', ids: ['ru-mur', 'ru-kr', 'ru-len', 'ru-spe'], sub: 'Yolun adı tırnak içinde, yanında numarası. E105 Avrupa yoludur.' },
           { id: 'ru-y-eski', title: 'Eski numara', set: 'ru-eski', ids: ['ru-kr', 'ru-mur', 'ru-len', 'ru-spe'], sub: '2013’te aynı yol: levhada М18 yazıyor.' },
@@ -483,6 +483,7 @@
       {
         key: 'harfler',
         sample: 'Ә Ө Ү',
+        base: 'doga',
         navLabel: 'Harfler',
         icon: 'langs',
         drillPreset: 'harfler',

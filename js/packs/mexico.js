@@ -92,7 +92,7 @@
     topics: [
       {
         key: 'lada',
-        sample: '(33)',
+        sample: '322',
         navLabel: 'Alan kodu',
         icon: 'phone',
         drillPreset: 'code',
@@ -248,7 +248,7 @@
       },
       {
         key: 'yollar',
-        sample: 'YUC 07',
+        sample: 'AGS 152',
         navLabel: 'Yollar',
         icon: 'road',
         drillPreset: 'yollar',

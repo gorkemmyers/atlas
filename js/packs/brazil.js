@@ -86,7 +86,7 @@
     topics: [
       {
         key: 'yollar',
-        sample: 'SP-310',
+        sample: 'SP-346',
         navLabel: 'Yollar',
         icon: 'road',
         drillPreset: 'yollar',
@@ -230,7 +230,7 @@
       },
       {
         key: 'ddd',
-        sample: '(11)',
+        sample: '(54)',
         navLabel: 'Alan kodu',
         icon: 'phone',
         drillPreset: 'code',
@@ -366,6 +366,7 @@
       {
         key: 'yerel',
         navLabel: 'Görünüm',
+        photo: 'br-cactus-1',
         icon: 'camera',
         drillPreset: 'yerel',
         mapMode: 'reg',

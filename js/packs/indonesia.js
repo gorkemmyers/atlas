@@ -96,7 +96,7 @@
         key: 'alan',
         navLabel: 'Alan kodu',
         icon: 'phone',
-        sample: '0274',
+        sample: '0411',
         title: 'Alan kodları',
         lead: 'Tabelada «Telp.» yazısından sonra gelen parantez şehri verir: (0274) Yogyakarta. 0’dan sonraki rakam adayı söyler.',
         desc: 'Numaranın başından ada ve şehir: 021, 0274, 0361.',
@@ -347,6 +347,7 @@
       {
         key: 'yazi',
         sample: 'ꦗꦮ',
+        base: 'doga',
         navLabel: 'Yazılar',
         icon: 'langs',
         drillPreset: 'visual',

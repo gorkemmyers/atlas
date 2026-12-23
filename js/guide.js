@@ -4,7 +4,7 @@
 
    var G = Guide.open(root, app, { title, lead, color, label, drill, base: 'doga' (manzara konuları: arazi kendi renginde) })
      G.clues([{ plate | sign: öğe | art: js/plates.js, cls, title, text, ids, chips, sign, route, more() }])   G.steps([{ t, b, ids }])   G.figure(küme, başlık)
-     G.photos([{ set, plate | sign: öğe, cls, title, text, ids, key, group, side() → açıklamanın altına, more() → ayrıntı }])   fotoğraf kartları
+     G.photos([{ set, plate | sign: öğe, cls, title, text, ids, at: iğnenin birimi (yoksa ids'in ortası), key, group, side() → açıklamanın altına, more() → ayrıntı }])   fotoğraf kartları
                                        4 ve üstü: görüntüleyici (büyük fotoğraf, yanında açıklama, altta bütün kartlar; haritada fotoğraf iğneleri)
                                        2–3: yan yana kartlar · tek kart: solda fotoğraf, sağda açıklama
      G.gallery([{ title, text, ids, items: [{ photo, label, sub, ids }] }])   gruplu küçük levha fotoğrafları; dokununca büyür ve yeri haritada yanar
@@ -178,7 +178,7 @@
         card(i);
         if (scroll) U.toPanel(null);
       }
-      list.forEach(function (x, i) { var f = map.midOf(x.ids); if (f) pins.push({ key: String(i), photo: shots[first[i]].k, title: x.title, x: f.lp[0], y: f.lp[1] }); });
+      list.forEach(function (x, i) { var f = map.midOf(x.at ? [x.at] : x.ids); if (f) pins.push({ key: String(i), photo: shots[first[i]].k, title: x.title, x: f.lp[0], y: f.lp[1] }); });
       /* haritadan seçilen kart: bilgi kartı gizliyse fotoğraf haritanın üstünde, yerinin yanında açılır */
       function pick(i) {
         showUnit(null); show(i, true);

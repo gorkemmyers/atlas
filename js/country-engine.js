@@ -369,7 +369,7 @@
       ];
       (pack.topics || []).forEach(function (t) {
         secs.push({ id: t.key, label: t.navLabel || t.title, icon: t.icon || 'layers', view: 'cGuide', tab: t.key, drill: t.key, group: 'learn', desc: t.desc || t.lead,
-          sample: t.sample || '', photo: firstPhoto(t) });
+          sample: t.sample || '', photo: t.photo || firstPhoto(t) });
       });
       secs.push(
         { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
@@ -410,7 +410,7 @@
   function mountGuide(root, app) {
     var pack = activePack(app), gm = pack.geom(), key = app.section.tab || app.section.id;
     var topic = pack.topics.filter(function (t) { return t.key === key; })[0] || pack.topics[0], map;
-    var G = g.Guide.open(root, app, { title: topic.title, lead: topic.lead, color: topic.mapMode, label: topic.labelMode, drill: topic.key, base: topic.key === 'yerel' ? 'doga' : '' });
+    var G = g.Guide.open(root, app, { title: topic.title, lead: topic.lead, color: topic.mapMode, label: topic.labelMode, drill: topic.key, base: topic.base || (topic.key === 'yerel' ? 'doga' : '') });
     map = G.map;
 
     /* yol çizgileri: topic.routesVar = pencere değişkeni; r[anahtar] = [[lon0,lat0,dlon,dlat,…], …] (1/u derece, ilk iki sayı mutlak, sonrası fark) */
@@ -471,7 +471,7 @@
     }
     /* önce gerçek fotoğraf, sonra kural ve liste */
     if (topic.visuals.length) {
-      var grid = G.photos(topic.visuals.map(function (v) { return { set: v.set, plate: v.plate, cls: v.plate ? 'ck-' + (v.plateCls || 'white') : '', title: v.title, text: v.sub, ids: v.ids }; }));
+      var grid = G.photos(topic.visuals.map(function (v) { return { set: v.set, plate: v.plate, cls: v.plate ? 'ck-' + (v.plateCls || 'white') : '', title: v.title, text: v.sub, ids: v.ids, at: v.at }; }));
       if (topic.visualsTitle === '' || big) G.add(grid); else G.sec(topic.visualsTitle || 'Gerçek görüntüde', grid);
     }
     if (big) G.add(search);

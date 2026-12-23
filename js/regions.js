@@ -37,8 +37,8 @@
         GENEL,
         { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir il seç ya da levhada okuduğun ilçeyi ara.' },
         { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', photo: 'vn-nw-2', desc: 'Sekiz bölgenin arazisi, bitkisi ve evleri, fotoğraflarla.' },
-        { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', sample: '0236', photo: 'vn-alan-2', desc: 'Numaranın başından il; 02’den sonraki hane bölgeyi verir.' },
-        { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', sample: 'Bình', photo: 'vn-ad-1', desc: 'Bình, Quảng, Hà ile başlayan adlar nerede toplanır.' },
+        { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', sample: '0263', photo: 'vn-alan-2', desc: 'Numaranın başından il; 02’den sonraki hane bölgeyi verir.' },
+        { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', sample: 'Lào Cai', photo: 'vn-ad-1', desc: 'Bình, Quảng, Hà ile başlayan adlar nerede toplanır.' },
         { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
         { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: '' },
         { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: '' }

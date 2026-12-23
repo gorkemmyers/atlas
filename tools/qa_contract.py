@@ -6,7 +6,7 @@ Kontrol eder:
      Zemin · Etiketler · Renk satırları var
   3. Yatay taşma yok
   4. Bilgi kartı ekrana sığar: üst çubuğa, harita düğmelerine ve ekranın altına binmez; içindeki kutularda yazı kesilmez
-  5. Ülkenin tamamı görünürken fotoğraf iğneleri birbirine binmez, görüntüleyicideki her kartın bir iğnesi vardır
+  5. Ülkenin tamamı görünürken fotoğraf iğneleri birbirine binmez, görüntüleyicideki her kartın bir iğnesi vardır, iğneler ülkenin en çok %5'ini örter
 Kullanım: python3 tools/qa_contract.py [bölge-kimlikleri…]  (boşsa hepsi) — çıktı: kısa özet + hatalar
 """
 import json, sys, os
@@ -68,6 +68,16 @@ def main():
                       if (cards && ps.length !== cards) out.push('iğne ' + ps.length + ', kart ' + cards);
                       let n = 0; ps.forEach((a, i) => ps.slice(i + 1).forEach(b => { if (hit(box(a), box(b), 1)) n++; }));
                       if (n) out.push(n + ' iğne çifti üst üste');
+                      if (ps.length && !q('.map-pop')) {                       /* iğneler ülkenin üstünü örtmemeli */
+                        const pb = ps.map(box), st = box(q('.stage')), hide = [...document.querySelectorAll('.mp, .mp-ln, .mp-dot')]; let land = 0, cov = 0;
+                        hide.forEach(e => { e.style.visibility = 'hidden'; });
+                        for (let y = Math.max(0, st.top) + 5; y < Math.min(innerHeight, st.bottom); y += 9) for (let x = st.left + 5; x < st.right; x += 9) {
+                          const e = document.elementFromPoint(x, y); if (!e || !e.classList.contains('f')) continue;
+                          land++; if (pb.some(b => x > b.left && x < b.right && y > b.top && y < b.bottom)) cov++;
+                        }
+                        hide.forEach(e => { e.style.visibility = ''; });
+                        if (land && cov / land > .05) out.push('iğneler ülkenin %' + Math.round(100 * cov / land) + ' kadarını örtüyor');
+                      }
                       return out.slice(0, 5);
                     }""")
                     for e in errs[:3]: probs.append('%s: %s' % e)

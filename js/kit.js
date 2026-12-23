@@ -407,17 +407,19 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     });
-    var view = h('div', { 'class': 'pc-view' }, track);
-    fig.appendChild(view);
+    /* künye fotoğrafın hemen altında; oklar aynı satırın sağında durur, tabeladaki yazıyı kapatmaz */
+    var foot = h('div', { 'class': 'pc-ft' }, credit);
     if (keys.length > 1) {
-      view.appendChild(h('div', { 'class': 'pc-bar' },
+      fig.classList.add('pc-many');
+      foot.appendChild(h('div', { 'class': 'pc-bar' },
         h('button', { type: 'button', 'class': 'pc-btn', 'aria-label': 'Önceki fotoğraf', onclick: function (e) { e.stopPropagation(); go(cur - 1); } }, UI.icon('back', 16)),
         count,
         h('button', { type: 'button', 'class': 'pc-btn', 'aria-label': 'Sonraki fotoğraf', onclick: function (e) { e.stopPropagation(); go(cur + 1); } }, UI.icon('arrow', 16))));
     }
+    fig.appendChild(h('div', { 'class': 'pc-view' }, track));
+    fig.appendChild(foot);
     fig.appendChild(capEl);
     fig.appendChild(legendBox);
-    fig.appendChild(credit);
     paint(0);
     return fig;
   };

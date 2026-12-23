@@ -58,7 +58,7 @@
     topics: [
       {
         key: 'hangul',
-        sample: '수원',
+        sample: '부산',
         navLabel: 'Hangul',
         icon: 'langs',
         drillPreset: 'hangul',
@@ -224,7 +224,7 @@
       },
       {
         key: 'alan',
-        sample: '051',
+        sample: '033',
         navLabel: 'Alan kodu',
         icon: 'phone',
         drillPreset: 'code',
@@ -343,6 +343,7 @@
       {
         key: 'yerel',
         navLabel: 'Görünüm',
+        photo: 'kr-hare-1',
         icon: 'camera',
         drillPreset: 'visual',
         mapMode: 'reg',

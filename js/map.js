@@ -6,7 +6,7 @@
   /* Zemin (hepsi yerel dosya, Natural Earth kamu malı; ağdan karo çağrılmaz):
        'renk'  bölge renkleri nötr kabartmanın üstünde · 'doga' bitki örtüsü + dağlar · 'sade' düz vektör
      Kabartma görselleri assets/relief/<ülke>-{c,r,n}.webp; pencereleri js/relief-index.js (tools/build-relief.py üretir).
-     Geniş ekranda harita sayfanın tamamını kaplar ve solunda bilgi kartı durur: kartın çevresinde görünen uzak yerler <ülke>-f.webp. */
+     Geniş ekranda harita sayfanın tamamını kaplar ve solunda bilgi kartı durur: kartın çevresinde görünen uzak yerler <ülke>-u.webp. */
   /* aynı ülkede bölüm değişince harita yeniden kurulur; kesinti görünmesin diye inmiş görseller ve son kamera saklanır */
   var SHOTS = [], LAST = null;
   function keepShot(src, img) { SHOTS = SHOTS.filter(function (x) { return x.src !== src; }); SHOTS.push({ src: src, img: img }); if (SHOTS.length > 6) SHOTS.shift(); }
@@ -246,13 +246,13 @@
       U.clear(this.relEl); this.relImgs = [];
       host.classList.remove('has-relief');
       if (!R || b === 'sade') return;
-      if (this.ins.l > 0 && R.f) this._relImg('f', R.f);
+      if (this.ins.l > 0 && R.u) this._relImg('u', R.u);
       this._relImg('c', R.c);
       this._relImg(b === 'doga' ? 'n' : 'r', R.n);
     },
     _relImg: function (kind, win) {
       var self = this, host = this.host, src = U.asset('assets/relief/' + this.rel.id + '-' + kind + '.webp'), old = takeShot(src);
-      var img = old || h('img', { alt: '', decoding: 'async', draggable: 'false' }), rec = { el: img, win: win, w: 0, h: 0, far: kind === 'f' };
+      var img = old || h('img', { alt: '', decoding: 'async', draggable: 'false' }), rec = { el: img, win: win, w: 0, h: 0, far: kind === 'u' };
       img.className = 'rl rl-' + kind + (old ? ' ok rl-old' : '');
       function ready() {
         if (self._disposed || self.relImgs.indexOf(rec) < 0) return;
@@ -334,7 +334,7 @@
       var n = this.ins, l0 = n.l;
       n.t = Math.max(0, i.t || 0); n.r = Math.max(0, i.r || 0); n.b = Math.max(0, i.b || 0); n.l = Math.max(0, i.l || 0);
       this.host.style.setProperty('--ins-l', n.l + 'px');
-      if (n.l > 0 && this.rel && this.rel.f && this.basemap !== 'sade' && !this.relImgs.some(function (x) { return x.far; })) this._relImg('f', this.rel.f);
+      if (n.l > 0 && this.rel && this.rel.u && this.basemap !== 'sade' && !this.relImgs.some(function (x) { return x.far; })) this._relImg('u', this.rel.u);
       this._fitMetrics();
       if (refit && !this.touched) this.fitAll(!!anim); else this._apply(false);
       if (l0 !== n.l) { this._photoLayout(); this._bgVis(); }
@@ -683,18 +683,19 @@
       this._spots = key;
       var hw = this._phw = small ? (n > 12 ? 18 : 21) : Math.round((n > 14 ? 28 : n > 9 ? 31 : 35) * U.clamp(Math.sqrt(v.w * v.h) / 720, 1, 1.4)), hh = this._phh = Math.round(hw * .75) + 1, gx = hw * 2 + (small ? 4 : 8), gy = hh * 2 + (small ? 4 : 8), m = small ? 5 : 12;
       var nx = Math.floor((v.w - 2 * m) / gx), ny = Math.floor((v.h - 2 * m) / gy), ox = v.cx - nx * gx / 2, oy = v.cy - ny * gy / 2;
-      var tx = v.cx - (F[0] + F[2]) / 2 * k, ty = v.cy - (F[1] + F[3]) / 2 * k, cells = [], i, j, q, land;
+      var tx = v.cx - (F[0] + F[2]) / 2 * k, ty = v.cy - (F[1] + F[3]) / 2 * k, cells = [], i, j, q, land, hid, tbl = G.table(), mids = Object.keys(tbl).map(function (id) { return [tbl[id].lp[0] * k + tx, tbl[id].lp[1] * k + ty]; });
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
         var cx = ox + (i + .5) * gx, cy = oy + (j + .5) * gy;
         if (cx + hw > this.W - 66 && cy - hh < (this.ins.b > 0 ? 122 : 186)) continue;                         // harita düğmeleri
         if (!this.ins.b && (cx - hw < v.x0 + 100 && cy + hh > v.y1 - 46 || v.x0 > 0 && cx - hw < v.x0 + 32 && Math.abs(cy - this.H / 2) < 34 + hh)) continue;   // ölçek, kart kulpu
         for (land = 0, q = 0; q < 15; q++) if (G.featureAt((cx + (q % 5 - 2) * hw * .48 - tx) / k, (cy + (Math.floor(q / 5) - 1) * hh * .85 - ty) / k)) land++;
-        cells.push({ x: cx, y: cy, land: land / 15 });
+        for (hid = 0, q = 0; q < mids.length && hid < 3; q++) if (Math.abs(mids[q][0] - cx) < hw + 3 && Math.abs(mids[q][1] - cy) < hh + 3) hid++;     // birimin ortası (adı) kapanmasın
+        cells.push({ x: cx, y: cy, cost: land / 15 * (small ? 200 : 460) + hid * (small ? 70 : 150) });
       }
       if (cells.length < n) { P.forEach(function (p) { p.ox = 0; p.oy = -hh - 10; }); return; }
       var at = assign(P.map(function (p) {
         var ax = p.x * k + tx, ay = p.y * k + ty;
-        return cells.map(function (c) { var dx = Math.abs(c.x - ax), dy = Math.abs(c.y - ay); return Math.hypot(dx, dy) + c.land * (small ? 90 : 190) + (dx < hw + 4 && dy < hh + 4 ? 70 : 0); });
+        return cells.map(function (c) { var dx = Math.abs(c.x - ax), dy = Math.abs(c.y - ay); return Math.hypot(dx, dy) + c.cost + (dx < hw + 4 && dy < hh + 4 ? 70 : 0); });
       }));
       P.forEach(function (p, i) { var c = cells[at[i]]; p.ox = c.x - (p.x * k + tx); p.oy = c.y - (p.y * k + ty); });
     },

@@ -323,7 +323,7 @@
       },
       {
         key: 'yollar',
-        sample: 'D 400',
+        sample: 'D 100',
         navLabel: 'Yollar',
         icon: 'road',
         drillPreset: 'yollar',
@@ -553,7 +553,8 @@
       },
       {
         key: 'belediye',
-        sample: 'İSKİ',
+        sample: 'Kadıköy',
+        base: 'doga',
         navLabel: 'Belediye adı',
         icon: 'sign',
         drillPreset: 'belediye',

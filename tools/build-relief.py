@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kabartma zeminleri: Natural Earth (kamu malı) arazi örtüsü ve gölgeli kabartma, her ülkenin kendi izdüşümünde webp.
-   Çıktı: <id>-c.webp (çevre, soluk), <id>-f.webp (uzak çevre: geniş ekranda bilgi kartının altı), <id>-n.webp (ülke, doğal renk), <id>-r.webp (ülke, nötr kabartma), <id>-p.webp (ülke sayfası levhası), world.webp, relief-index.js
+   Çıktı: <id>-c.webp (çevre, soluk), <id>-u.webp (uzak çevre: geniş ekranda bilgi kartının altı), <id>-n.webp (ülke, doğal renk), <id>-r.webp (ülke, nötr kabartma), <id>-p.webp (ülke sayfası levhası), world.webp, relief-index.js
    Yeni ülke eklerken:
      1. Kaynak (bir kez): Natural Earth 10m "Natural Earth I with Shaded Relief" (NE1_HR_LC) ve "Gray Earth/Shaded Relief" (SR_HR), 21600x10800.
         naturalearthdata.com'dan ya da PyPI basemap-data-hires / naturalearth raster paketlerinden. numpy dizisi olarak kaydet: $RELIEF/lc.npy (BGR, uint8), $RELIEF/sr.npy (uint8).
@@ -106,7 +106,7 @@ def far(id, out, win, px, R, q=46):
     m=int(w*.035); ex=np.minimum(np.arange(w),np.arange(w)[::-1])/m; ey=np.minimum(np.arange(h),np.arange(h)[::-1])/m
     f=np.clip(np.minimum(ex[None,:],ey[:,None]),0,1)*np.clip((ys-top)/(m*(win[2]-win[0])/w),0,1)[:,None]
     A=(A*f).astype(np.uint8)
-    print('uzak',id,(w,h),save(out+id+'-f.webp',rgb,A,q)//1024,'KB'); sys.stdout.flush()
+    print('uzak',id,(w,h),save(out+id+'-u.webp',rgb,A,q)//1024,'KB'); sys.stdout.flush()
     return [round(v,1) for v in win]
 
 def region(id, out, win, pxc, ppu, q=(58,70,62)):
@@ -210,7 +210,7 @@ if __name__=='__main__':
         if '--uzak' in what:
             fw,fpx=FAR[id]; far(id,out,fw,fpx,max(26,(win[2]-win[0])*.012)); continue
         m=region(id,out,win,pxc,ppu); fw,fpx=FAR[id]
-        meta[id]=dict(geo=VAR[id],f=far(id,out,fw,fpx,max(26,(win[2]-win[0])*.012)),**m)
+        meta[id]=dict(geo=VAR[id],u=far(id,out,fw,fpx,max(26,(win[2]-win[0])*.012)),**m)
         plate(id,out,pw,ppx)
     if ('all' in what or 'world' in what) and '--uzak' not in what: world(out)
     if 'all' in what and '--uzak' not in what:

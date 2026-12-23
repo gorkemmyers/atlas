@@ -113,8 +113,8 @@ tools/                          denetleyiciler ve üreticiler (§11)
 - Her harita `new g.MapView(L.stage, …)` ile kurulur; ayar penceresi (tek `#map-settings-btn`: Zemin, Etiketler, Renk, Renklerin anlamı) kendiliğinden gelir.
   Ekran yalnızca satırları doldurur: `map.cfg.labels / colors / legend / routes / lock`. Kendi harita düğmeni yapma. Değişmeyen satır gizlenmez, `lock` ile nedeni yazılır.
 - Zemin üç türdür: Renkli (varsayılan: bölge renkleri kabartmanın üstünde), Doğa (arazinin kendi rengi), Düz. Görseller `assets/relief/<ülke>-{f,c,r,n,p}.webp` (§10). Harici harita karosu ya da API anahtarı kullanılmaz.
-  Genel ve Görünüm sayfaları `base: 'doga'` ile açılır: ana sayfanın devamı gibi dururlar, bitki örtüsü fotoğrafla birlikte okunur.
-- **Fotoğraf iğneleri:** `map.setPhotos([{ key, photo, title, x, y }], seçilince)`. Ülkenin tamamı görünürken küçük resimler karayı kapatmadan çevresine dizilir ve ince çizgiyle yerine bağlanır; yakınlaşınca yerinin üstüne çekilir. Dizilimi motor bulur (toplam çizgi en kısa, çizgiler kesişmez), elle yer verilmez.
+  Genel, Görünüm ve rengi bilgi taşımayan fotoğraf konuları (belediye adı, yerel yazı, harf) `base: 'doga'` ile açılır: ana sayfanın devamı gibi dururlar, seçilen yer ülke renginde hemen görünür. Renkli zemin kod ve bölge gruplarını anlatan konularındır.
+- **Fotoğraf iğneleri:** `map.setPhotos([{ key, photo, title, x, y }], seçilince)`. Ülkenin tamamı görünürken küçük resimler karayı kapatmadan çevresine dizilir ve ince çizgiyle yerine bağlanır; yakınlaşınca yerinin üstüne çekilir. Dizilimi motor bulur (toplam çizgi en kısa, çizgiler kesişmez, kara ve birim adları açıkta), elle yer verilmez.
 - **Bilgi balonu:** `map.showPop(x, y, öğe)`: geniş ekranda haritada dokunulan birimin adı, kodu ve orada görülenler.
 - Aynı ülkede bölüm değişince harita kaybolmaz: görseller ve kamera saklanır, yeni yerine kayar.
 
@@ -125,7 +125,7 @@ tools/                          denetleyiciler ve üreticiler (§11)
   - Kartın boyu içeriği kadardır; altında boş sütun kalmaz, harita görünür. Kart haritanın solunu kapatır, `sheet.side()` haritayı kalan yere sığdırır (`map.setInsets`). Kenarındaki kulp kartı gizler.
   - `L.bar`: haritanın altındaki şerit. Soru haritada cevaplandığı için "Tahmin et", cevap ve "Sonraki soru" geniş ekranda oradadır; sorunun fotoğrafı kartta kalır. Telefonda aynı içerik panele girer.
 - **Genel:** ülke adı, iki cümle, Pratik ve Simülasyon düğmesi, konu kutuları (fotoğraf + köşede levha örneği), ülke bilgisi. Kutunun resmi `TopicPicture`'dan gelir; Pratik listesinde de aynı resim durur.
-- **Konu sayfası:** başlık ve "Bu konuyu alıştır", bir iki cümle, **gerçek fotoğraflar**, arama, satırlar, nasıl bakılır, dikkat et, bütün liste. Dört ve üstü fotoğraf kartı görüntüleyicide gösterilir: büyük fotoğraf, yanında adı, yeri, açıklaması, altta bütün kartlar; aynı fotoğraflar haritada iğnedir. Daha az kart varsa önce tabela örneği ile arama yan yana gelir.
+- **Konu sayfası:** başlık ve "Bu konuyu alıştır", bir iki cümle, **gerçek fotoğraflar**, arama, satırlar, nasıl bakılır, dikkat et, bütün liste. Dört ve üstü fotoğraf kartı görüntüleyicide gösterilir: büyük fotoğraf, yanında adı, yeri, açıklaması, altta bütün kartlar; aynı fotoğraflar haritada iğnedir. Fotoğrafın üstüne düğme, sayaç, ok konmaz: künye ve oklar altındaki satırdadır. Daha az kart varsa önce tabela örneği ile arama yan yana gelir.
 - Listeler geniş kartta iki sütundur; genişliği kutu kendisi seçer (`repeat(auto-fill, minmax(300px, 1fr))`), ekran genişliğine göre ayrı kural yazma.
 - Telefonda konu paneli yarım açılır (harita ve iğneler üstte görünür, panelde büyük fotoğraf); yukarı kaydırınca tam ekran olur.
 - `<html data-mode>`: `sheet` (≤ 860 px, panel alttan açılır), `rail` (yan yatmış telefon, kart yan sütun), `wide`. Ekran dönünce (`vnmode`) soru ve cevap yeni düzene taşınır. Yatay taşma olmaz; dokunma hedefi ≥ 44 px (fareyle 40).
@@ -178,7 +178,8 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
 
 ### 5.2 Konu (`topics[]`)
 ```js
-{ key, navLabel, icon, title, lead, desc, sample,          // sample: ülke sayfasındaki levha yazısı
+{ key, navLabel, icon, title, lead, desc, sample, photo?,  // sample: kutunun köşesindeki yazı, fotoğrafta okunanla aynı · photo: kutunun fotoğrafı (yoksa ilk fotoğraf)
+  base?: 'doga',                                           // renk bilgi taşımıyorsa: doğal zemin, seçilen yer ülke renginde
   drillPreset: 'code',                                     // yalnız alan kodu konusunda
   mapMode: 'reg' | 'code' | '<renk kipi>', labelMode: 'short' | 'local' | 'code',
   ask: 'Bunu nerede görürsün?',                            // soru cümlesi
@@ -187,7 +188,7 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
              more: { <birim>: '수원 Suwon, 용인 Yongin' } },      // yalnız aramada çıkan ek adlar ya da '238 Tehuacán' gibi kodlar
   bandsTitle, bandsNote, bands: [{ key, title, sub, ids, cls?, plate?, art?, chips? }], plate,
   lists: [{ title, note, cols: 2?, plate?, rows: [ …satır… ] }],
-  visualsTitle, visuals: [{ id, title, sub, hint, set, ids, plate?, plateCls?, quiz? }],   // plate: fotoğraftaki numara, yanında levha olarak durur
+  visualsTitle, visuals: [{ id, title, sub, hint, set, ids, at?, plate?, plateCls?, quiz? }],   // at: iğnenin birimi (fotoğraflar ayrı yerlerdeyse) · plate: fotoğraftaki numara, yanında levha olarak durur
   gallery: { note, set: 'jp-il-', noquiz: [birim] },       // her birimin kendi levha fotoğrafı: küme adı set + birim kimliği
   flowsTitle, flows: [{ title, body, ids }], rulesTitle, rules: [{ title, body, ids, traps: [[sol, sağ]] }],
   routesVar, routesNote, practice: 'visual' }
@@ -252,7 +253,7 @@ Belgelenmemiş bir levha düzenini tahminle çizme. Eski 46 şema (`figures.js`,
 
 ## 10. Harita verisi
 - `window.<KOD>_GEO = { v, K, lon0, yTop, bbox, fit, p: { id: { d, bb, lp, c, ar, nb } }, m }`. Natural Earth admin-1, Mercator, sadeleştirilmiş. Vietnam: `tools/build-geo.mjs`, Güney Asya: `tools/build-geo-asia.mjs`.
-- Kabartma: Natural Earth arazi örtüsü ve gölgeli kabartma. `-f` uzak çevre (geniş ekranda kartın altında ve yanında görünen yerler; yalnız orada iner), `-c` çevre (soluk), `-r` ülke nötr kabartma, `-n` ülke doğal renk, `-p` ülke levhası (ana sayfa ve Genel'deki Harita kutusu), `world.webp` dünya. Pencereler `js/relief-index.js`.
+- Kabartma: Natural Earth arazi örtüsü ve gölgeli kabartma. `-u` uzak çevre (geniş ekranda kartın altında ve yanında görünen yerler; yalnız orada iner), `-c` çevre (soluk), `-r` ülke nötr kabartma, `-n` ülke doğal renk, `-p` ülke levhası (ana sayfa ve Genel'deki Harita kutusu), `world.webp` dünya. Pencereler `js/relief-index.js`.
 - Çok yakında görsel bulanıklaşacağı için düz renge geçilir (`--deep`).
 
 ## 11. Sınama ve yayın
@@ -262,14 +263,15 @@ node tools/verify-packs.cjs        paket şeması, kimlikler, fotoğraf kaydı, 
 node tools/test-play.cjs           bütün ülkelerde her soru ve ipucu üretilir, cevap ve metin denetlenir
 node tools/verify-data.cjs  verify-names.cjs  verify-scripts.cjs  test-geom.cjs     Vietnam ve Güney Asya verisi, geometri
 node tools/route-regions.cjs       yol çizgisi ↔ paket (Rusya); Türkiye için: route-regions.cjs turkiye
-python3 tools/qa_contract.py       her ülke × her bölüm × 2 boyut: hata, tek ayar düğmesi, taşma, kesilen yazı, kartın ekrana sığması, üst üste binen iğne (Playwright + Chrome)
+python3 tools/qa_contract.py       her ülke × her bölüm × 2 boyut: hata, tek ayar düğmesi, taşma, kesilen yazı, kartın ekrana sığması, üst üste binen ya da ülkeyi örten iğne (Playwright + Chrome)
 python3 tools/shot.py 390x844 a.png "#mexico-yerel"     ekran görüntüsü; GÖZLE bak
 node tools/verify-photos.mjs       fotoğraf eklediysen (internet ister)
 node tools/build-pages.cjs         EN SON: statik sayfalar, 404, sitemap, index.html SSR ve ?v= damgaları
 python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek dosya, çevrimdışı; depoya girmez)
 ```
 
-- **css ya da js değiştiyse `build-pages.cjs` çalışmadan yayınlama:** dosyalar bir gün önbellekte kalır, yeni sürüm `?v=` damgasıyla gelir.
+- **css ya da js değiştiyse `build-pages.cjs` çalışmadan yayınlama:** yeni sürüm `?v=` damgasıyla gelir.
+- **`_headers` içinde js, css ve `assets` için önbellek süresi yazma.** Cloudflare'in kendi ayarı (her açılışta sorulur, değişmediyse inmez) doğrusudur. Süre yazınca yayın sunuculara yayılırken alınan eski dosya ya da 404, ziyaretçide günlerce kalıyor. Yayından sonra siteye bakmadan önce bir iki dakika bekle.
 - Ekran görüntüsü: 1440×790, 1280×640, 1024×768, 390, 320 ve yan yatmış telefon (740×360). Taşma, kesik yazı, boş kart, kırık harf ara.
 - Yayın: `git push origin main`. Alan adı ve reklam: `tools/set_domain.py`, `REKLAM-REHBERI.md`.
 - Üreticiler (yalnız gerektiğinde): `build-places.cjs` (yer adları; kaynak paketler başında), `build-relief.py` + `dump-relief-geo.cjs`, `build-fonts.py`, `build-script-fonts.py` (Güney Asya'ya yeni sözcük eklenince), `build-icons.py` (simgeler, og-image).
@@ -286,6 +288,7 @@ python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek
 | SRS anahtarını, birim kimliğini, adresi değiştirmek | §1 kural 9 |
 | Yol anahtarında Latin M yazmak (Kiril М yerine) | §9c |
 | css/js değiştirip `build-pages.cjs` çalıştırmamak | Kullanıcı eski sürümü görür |
+| `_headers` dosyasına js, css, assets için `max-age` yazmak | §11: yayın sırasında karışık sürüm günlerce kalır |
 | Boş laf, ok, orta nokta, uzun çizgi, ünlem | §4.5, §7 |
 | Yalnızca masaüstünde denemek | §11: 390 px, 320 px, yan yatmış |
 | Bilgiyi dar bir yan sütuna sıkıştırmak, haritanın yanında boş beyaz sütun bırakmak | §4.2: kart, fotoğraf ve harita üstü şerit |
@@ -349,5 +352,7 @@ Türkiye'ye belediye adı ve bölgesel görünüm; konu sınırı 3 (Türkiye 4)
 - Cevap ve "Sonraki soru" haritanın altına, "Tahmin et" de oraya alındı (GeoGuessr'daki yeri).
 - Harita bölümünde her bölgenin yanında ne görüldüğü yazar; il kartında önce fotoğraf.
 - Gece modu, düğmesi, renkleri ve kaydı silindi. Eski kayıttaki `set.theme` okunmaz, zararı yoktur.
+- Yayındaki sitede gerçek fotoğraflarla bakılınca düzeltilenler: fotoğraf okları künye satırına indi (tabeladaki yazıyı kapatıyordu); konu kutusundaki yazı fotoğrafta okunanla aynı oldu; iğneler hiçbir birimin adını kapatmıyor; Rusya'nın P-23 levhası Moskova yerine Pskov'a bağlandı.
+- `_headers` içindeki js, css ve assets önbellek süreleri kalktı: yayın yayılırken gelen eski dosya ve 404, tarayıcıda bir gün ile bir hafta arasında kalıyordu (§11).
 
 **Öneriler (karar değil).** Türkiye'nin alan kodu sayfasına gerçek dükkân tabelası; Japonya'da diğer şirketlerin direk levhası; Brezilya'nın merdiven direği için yuvaları görünen bir fotoğraf. Liste: `FOTOGRAF-LISTESI.md`.

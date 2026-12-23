@@ -129,7 +129,7 @@
     topics: [
       {
         key: 'kanji',
-        sample: '大阪府',
+        sample: '札幌',
         navLabel: 'Kanji',
         icon: 'langs',
         drillPreset: 'kanji',
@@ -290,7 +290,7 @@
         key: 'alan',
         navLabel: 'Alan kodu',
         icon: 'phone',
-        sample: '0172',
+        sample: '0532',
         title: 'Alan kodları',
         lead: 'Dükkân tabelasındaki numaranın ilk üç hanesi çoğu yerde ili verir: 0172 yazıyorsa 017’ye bak, Aomori. Kodlar kuzeyden güneye büyür.',
         desc: 'Numaranın ilk üç hanesinden il: 017, 045, 098.',
@@ -598,6 +598,7 @@
       {
         key: 'elektrik',
         navLabel: 'Direk levhası',
+        photo: 'jp-toh-1',
         icon: 'bolt',
         drillPreset: 'elektrik',
         mapMode: 'util',
