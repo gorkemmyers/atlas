@@ -5,7 +5,8 @@ Kontrol eder:
   2. Harita olan her ekranda tam bir 'Harita ayarları' düğmesi var (#map-settings-btn) ve pencere açılınca
      Zemin · Etiketler · Renk satırları var
   3. Yatay taşma yok
-  4. Kırık fotoğraf yok (img.pc-img yüklendi ya da yer tutucuya dönüştü: dış ağ yoksa yok sayılır)
+  4. Bilgi kartı ekrana sığar: üst çubuğa, harita düğmelerine ve ekranın altına binmez; içindeki kutularda yazı kesilmez
+  5. Ülkenin tamamı görünürken fotoğraf iğneleri birbirine binmez, görüntüleyicideki her kartın bir iğnesi vardır
 Kullanım: python3 tools/qa_contract.py [bölge-kimlikleri…]  (boşsa hepsi) — çıktı: kısa özet + hatalar
 """
 import json, sys, os
@@ -30,7 +31,6 @@ def main():
             for r in regs:
                 if ONLY and r['id'] not in ONLY: continue
                 for s in r['secs']:
-                    if s['id'] == 'genel': continue
                     total += 1
                     errs.clear()
                     hash_ = '#%s-%s' % (r['id'], s['id'])
@@ -54,6 +54,22 @@ def main():
                             if need not in txt: probs.append('pencerede "%s" yok' % need)
                         pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
                     if info['over']: probs.append('yatay taşma')
+                    probs += pg.evaluate("""() => {
+                      const out = [], q = s => document.querySelector(s), box = e => e.getBoundingClientRect(), wide = document.documentElement.dataset.mode === 'wide';
+                      const hit = (a, b, m) => a.left < b.right - m && a.right > b.left + m && a.top < b.bottom - m && a.bottom > b.top + m;
+                      const p = q('.panel'), c = q('.map-ctrl'), bar = q('.brand');
+                      if (wide && p) {
+                        const r = box(p);
+                        if (r.bottom > innerHeight + 1 || r.top < box(bar).bottom - 1) out.push('kart ekrana sığmıyor');
+                        if (c && hit(r, box(c), 1)) out.push('kart harita düğmelerine biniyor');
+                      }
+                      document.querySelectorAll('.tl-t, .preset, .vt, .opt, .btn, .tb-btn').forEach(e => { if (e.offsetParent && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3)) out.push('yazı kesiliyor: ' + e.className + ' ' + e.textContent.trim().slice(0, 40)); });
+                      const ps = [...document.querySelectorAll('.mp')], cards = document.querySelectorAll('.vt').length;
+                      if (cards && ps.length !== cards) out.push('iğne ' + ps.length + ', kart ' + cards);
+                      let n = 0; ps.forEach((a, i) => ps.slice(i + 1).forEach(b => { if (hit(box(a), box(b), 1)) n++; }));
+                      if (n) out.push(n + ' iğne çifti üst üste');
+                      return out.slice(0, 5);
+                    }""")
                     for e in errs[:3]: probs.append('%s: %s' % e)
                     if probs: fails.append('[%s] %s %s' % (tag, hash_, '; '.join(probs)))
             pg.close()

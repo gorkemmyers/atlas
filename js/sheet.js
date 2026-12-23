@@ -1,7 +1,7 @@
 /* sheet.js — alttan açılan panel (bottom sheet).
    Yalnızca dar dikey ekranda ("sheet" kipi) etkindir: panel haritanın üstünde üç yüksekliğe oturur
    (peek: yalnızca başlık · half: yarım · full: tam) ve tutamaçtan ya da başlıktan sürüklenir.
-   Diğer kiplerde panel yan sütundur; bu sınıf yalnızca kaydırma gölgesini yönetir.
+   Geniş ekranda aynı panel haritanın solunda duran karttır (side), telefon yan yatınca yan sütundur.
    Harita panelin kapattığı kısmı bilir (MapView.setInsets), odaklama görünür alana yapılır.
    read = true (konu sayfaları, js/guide.js): yarım yükseklik daha uzundur, içerik yukarı kaydırılınca panel kendiliğinden tam açılır. */
 (function (g) {
@@ -158,7 +158,15 @@
   };
   /* yalnızca kapalıysa aç (seçim yapılınca) */
   P.ensure = function (name, o) { if (this.enabled && (this.state === 'peek' || this.h <= this.target('peek') + 6)) this.snap(name || 'half', o); };
-  P.reflow = function () { if (this.enabled && this.state) this.snap(this.state, Object.assign({}, this.fitOpts, { instant: true })); };
+  P.reflow = function () { if (this.enabled) { if (this.state) this.snap(this.state, Object.assign({}, this.fitOpts, { instant: true })); } else this.side(); };
+  /* geniş ekran: harita kartın yanında kalan boşluğa sığar (kart gizliyse sayfanın tamamına) */
+  P.side = function (anim) {
+    if (this.enabled || !this.map || this.dead) return;
+    var over = document.documentElement.getAttribute('data-mode') === 'wide', l = over && !this.lay.classList.contains('is-closed') ? this.panel.offsetLeft + this.panel.offsetWidth : 0;
+    /* ülkenin tepesi sağ üstteki harita düğmelerinin hizasına çıkıyorsa onlara yer bırak */
+    var F = this.map.FIT, k = Math.min((this.lay.clientWidth - l - 32) / (F[2] - F[0]), (this.H() - 32) / (F[3] - F[1]));
+    this.map.setInsets({ l: l, b: over && this.bar ? this.bar.offsetHeight + 28 : 0, r: over && (this.H() - (F[3] - F[1]) * k) / 2 < 190 ? 52 : 0 }, true, anim);
+  };
   P.snapNearest = function (px) {
     var c = [['peek', this.target('peek')], ['half', this.target('half')], ['full', this.target('full')]], best = c[0], bd = 1e9;
     c.forEach(function (x) { var d = Math.abs(x[1] - px); if (d < bd) { bd = d; best = x; } });
@@ -178,7 +186,7 @@
   P.bind = function (map) {
     this.map = map;
     if (map.cfg) map.cfg.sheet = this;
-    if (this.enabled && this.h) map.setInsets({ b: this.insetFor(this.h) });
+    if (this.enabled) { if (this.h) map.setInsets({ b: this.insetFor(this.h) }); } else this.side();
   };
   /* harita kamerası panelin en çok %62'sini kapalı sayar: tam açıkken görünür alan sıfırlanıp harita minicik kalmasın */
   P.insetFor = function (px) { return Math.min(px, Math.round(this.H() * 0.62)); };
@@ -221,12 +229,12 @@
   };
   P.refresh = function () {
     var on = document.documentElement.getAttribute('data-mode') === 'sheet';
-    if (on === this.enabled) { if (on) this.reflow(); return; }
+    if (on === this.enabled) { this.reflow(); return; }
     this.enabled = on;
     if (on) { this.first = true; this.snap(this.state && this.state !== 'fit' ? this.state : 'half', { instant: true }); }
     else {
       this.panel.style.height = ''; this.lay.style.removeProperty('--sheet-h'); this.lay.removeAttribute('data-snap'); this.lay.removeAttribute('data-room'); this.panel.classList.remove('is-peek');
-      if (this.map) this.map.setInsets({}, false);
+      this.side();
     }
   };
   P.destroy = function () {

@@ -50,10 +50,10 @@
   function area(root, app) {
     var G = g.Guide.open(root, app, { title: 'Alan kodları', color: 'area', label: 'area', drill: 'alan',
       lead: 'Sabit hat numaraları 02 ile başlar ve başı ili verir. 03, 05, 07, 08 ve 09 cep numarasıdır, yer göstermez.' });
-    G.add(G.phones({ head: 'CỬA HÀNG', color: '#b3392c', rows: [
+    var tabela = G.phones({ head: 'CỬA HÀNG', color: '#b3392c', rows: [
       { pre: 'ĐT: ', code: '0236', rest: ' 3822 123', note: 'Đà Nẵng' }, { pre: 'ĐT: ', code: '024', rest: ' 3825 1234', note: 'Hà Nội' },
-      { rest: '0905 123 456', note: 'cep, yer göstermez', dim: true }] }));
-    G.add(G.lookup({ placeholder: 'Tabeladaki numarayı yaz', hint: 'Örnek: 0236 3822 123 ya da +84 28 3829 1234', run: function (q) {
+      { rest: '0905 123 456', note: 'cep, yer göstermez', dim: true }] });
+    G.add(h('div', { 'class': 'duo' }, tabela, G.lookup({ placeholder: 'Tabeladaki numarayı yaz', hint: 'Örnek: 0236 3822 123 ya da +84 28 3829 1234', run: function (q) {
       if (!/\d/.test(q)) return 'Numaranın başını yaz.';
       var r = readPhone(q), p = r.id && D.pById[r.id];
       if (r.k === 'mobile') return 'Cep telefonu; il hakkında bir şey söylemez. 02 ile başlayan bir numara ara.';
@@ -65,7 +65,7 @@
       var out = row(p);
       if (r.k === 'old') { out.plate = r.code; out.text = 'Eski kod; 2017’den beri ' + r.now + '.'; }
       return [out];
-    } }));
+    } })));
     function row(p) { return { plate: '0' + p.area, cls: 'q' + Paint.famIdx[p.area.slice(0, 2)], title: B.shortName(p), text: D.regionById[p.region].tr, ids: [p.id] }; }
     G.sec('Gerçek tabelada', G.photos([{ set: 'vn-alan', title: 'Kod kısaysa görüntü eskidir', text: '2017’den önce asılmış tabelalarda 08 ve 063 gibi eski kodlar durur. Karşılıkları sayfanın sonunda.', ids: ['ho-chi-minh', 'lam-dong'] }]));
     G.sec('02’den sonraki hane', G.clues(Nm.AREA.sweep.map(function (x) {

@@ -18,13 +18,13 @@ Canlı: **https://atlas.gorkemugurguler.workers.dev**
 ## Bölümler
 
 - **Genel:** ülkenin haritası, konuları ve ülkeyi tanımaya yarayan dört bilgi.
-- **Öğren:** harita ve konu sayfaları. Bir satırın üstüne gelince ya da dokununca yeri haritada yanar. Arama kutusuna tabelada gördüğün numarayı, yazıyı ya da yer adını olduğu gibi yazabilirsin: `(0274) 512 345`, `+81 45-…`, `SP-310`, `Etimesgut`, `Сызрань`, `浜松`.
+- **Öğren:** harita ve konu sayfaları. Harita sayfanın tamamıdır, bilgi üstünde duran karttadır (kenarındaki kulp kartı gizler). Fotoğraflar haritada yerlerine çizgiyle bağlıdır; dokununca kartta büyür. Bir satırın üstüne gelince ya da dokununca yeri haritada yanar, haritada bir ile dokununca adı, kodu ve orada görülenler çıkar. Arama kutusuna tabelada gördüğün numarayı, yazıyı ya da yer adını olduğu gibi yazabilirsin: `(0274) 512 345`, `+81 45-…`, `SP-310`, `Etimesgut`, `Сызрань`, `浜松`.
 - **Pratik:** tabela, levha, yazı ya da fotoğraf görürsün, haritada yerine dokunursun. Bilemediğin sorular sık, bildiklerin seyrek gelir (aralıklı tekrar).
 - **Simülasyon:** bir ipucu, bir iğne, mesafeye göre puan. 5 ya da 10 tur; Kolay, Orta, Zor.
 - **İlerleme:** haritada neyi öğrendiğin, en zayıf yerlerin, tek dokunuşla onlara dönmek.
 - **Günün turu:** her gün herkese aynı beş ipucu, beş ayrı ülkeden. Sonucu paylaşabilirsin.
 
-Klavye: `1`–`4` şık, `Enter` ya da `→` sonraki, `H` ipucu, `/` ara; harita odaktayken `+` `-` ok tuşları ve `0`.
+Klavye: `1`–`4` şık, `Enter` ya da `→` sonraki, `H` ipucu, `/` ara; konu sayfasında `←` `→` fotoğraf; harita odaktayken `+` `-` ok tuşları ve `0`.
 
 İlerleme yalnızca tarayıcında durur (`localStorage`, `vietatlas.v1`). Ana sayfanın altındaki yedek bölümünden kopyalayıp başka cihaza yapıştırabilirsin.
 

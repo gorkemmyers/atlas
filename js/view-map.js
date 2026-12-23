@@ -1,7 +1,7 @@
 /* view-map.js — Harita bölümü (#<ülke>-kesfet), bütün ülkelerde ortak: arama, bölge listesi, birim kartı.
    Ülkeye özgü olan her şey oyun kartından gelir (js/play.js › spec):
      spec.map.colors [{ v, label, fill(id), rows() → [{ cls, label, sub, ids }] }]   spec.map.labels [{ v, label, title?, fn, size?, cls?(id) }]
-     spec.groups()   [{ key, label, el? (ad yerine öğe), sub, cls, ids, card(o) }]    spec.search(q) → [{ id | group, label, sub }]
+     spec.groups()   [{ key, label, el? (yazı örneği), sub, cue: bölgede ne görülür, cls, ids, card(o) }]    spec.search(q) → [{ id | group, label, sub }]
      spec.full(id, o) → kart · o: { onSelect(id), onGroup(key) } */
 (function (g) {
   'use strict';
@@ -31,7 +31,7 @@
   g.MapCfg = mapCfg;
 
   function mount(root, app) {
-    var spec = Play.spec(app.region.id), L = app.layout(root), sheet = L.sheet, st = Play.prefs(spec.rid, 'ex', {}), sel = null, grp = null, groups = spec.groups();
+    var spec = Play.spec(app.region.id), L = app.layout(root, { w: 'unit' }), sheet = L.sheet, st = Play.prefs(spec.rid, 'ex', {}), sel = null, grp = null, groups = spec.groups();
     var map = new g.MapView(L.stage, {
       geo: spec.geo, geom: spec.geom, theme: spec.theme, maxK: spec.maxK, basemapLabels: false, mesh: Object.assign({ 'in': true, co: true }, spec.mesh || {}),
       tip: spec.tapInfo,
@@ -51,30 +51,33 @@
       if (sel) map.highlight([sel], 'hl-sel');
       map.setLocatorTarget(sel);
     }
+    function back(text) { return h('button', { type: 'button', 'class': 'back', onclick: clear }, UI.icon('back', 17), text); }
     function render() {
+      var ask = sel ? h('button', { type: 'button', 'class': 'btn btn-primary', id: 'ex-drill', onclick: function () { app.launch = { filterUnit: sel }; app.go('pratik'); } }, UI.icon('target', 18), 'Buradan soru sor') : null;
       U.clear(body);
       if (sel) {
+        body.appendChild(back('Bütün bölgeler'));
         body.appendChild(h('div', { 'class': 'detail' }, spec.full(sel, { onSelect: function (id) { select(id, true); }, onGroup: function (k) { selectGroup(k); } })));
-        body.appendChild(h('div', { 'class': 'row row-wrap' },
-          h('button', { type: 'button', 'class': 'btn btn-sm', id: 'ex-drill', onclick: function () { app.launch = { filterUnit: sel }; app.go('pratik'); } }, UI.icon('target', 16), 'Buradan soru sor'),
-          h('button', { type: 'button', 'class': 'btn btn-sm btn-ghost', onclick: clear }, 'Seçimi kaldır')));
+        if (app.mode !== 'wide') body.appendChild(ask);
       } else if (grp) {
+        body.appendChild(back('Bütün bölgeler'));
         body.appendChild(h('div', { 'class': 'detail' }, grp.card({ onSelect: function (id) { select(id, true); }, onGroup: function (k) { selectGroup(k); } })));
-        body.appendChild(h('div', { 'class': 'row' }, h('button', { type: 'button', 'class': 'btn btn-sm btn-ghost', onclick: clear }, 'Tümünü göster')));
       } else {
-        body.appendChild(h('div', { 'class': 'sec' }, h('p', { 'class': 'lead' }, 'Haritaya dokun ya da listeden ' + spec.groupsLead + ' seç.'),
-          h('div', { 'class': 'legend' }, groups.map(function (x) {
-            var b = h('button', { type: 'button', 'class': 'lg-row', onclick: function () { selectGroup(x.key); } }, h('i', { 'class': 'sw ' + x.cls }), h('b', {}, x.el ? x.el() : x.label), h('span', {}, x.sub || ''));
-            b.addEventListener('mouseenter', function () { map.clearHighlight('hl-ctx'); map.highlight(x.ids, 'hl-ctx'); });
-            b.addEventListener('mouseleave', function () { map.clearHighlight('hl-ctx'); });
-            return b;
-          }))));
+        body.appendChild(h('div', { 'class': 'rgs' }, groups.map(function (x) {
+          var b = h('button', { type: 'button', 'class': 'rg', onclick: function () { selectGroup(x.key); } }, h('i', { 'class': 'sw ' + x.cls }),
+            h('span', { 'class': 'rg-t' }, h('b', {}, x.el ? [x.el(), ' '] : null, x.label), x.cue ? h('small', {}, x.cue) : null), h('span', { 'class': 'rg-n' }, x.n || ''));
+          b.addEventListener('mouseenter', function () { map.clearHighlight('hl-ctx'); map.highlight(x.ids, 'hl-ctx'); });
+          b.addEventListener('mouseleave', function () { map.clearHighlight('hl-ctx'); });
+          return b;
+        })));
       }
+      L.foot(sel && app.mode === 'wide' ? [ask] : []);
     }
     function select(id, fit) {
+      L.size('unit');                                    // kart gizliyse açılır
       sel = id; grp = null; paintSel(); render();
       sheet.ensure('half'); U.toPanel(null);
-      if (fit) map.fitTo([id], { pad: 56, maxK: map.fitK * (spec.zoom || 4) * 1.4 });
+      if (fit) map.fitTo([id], { pad: 130, maxK: map.fitK * (spec.zoom || 4) });
     }
     function selectGroup(k) {
       var x = groups.filter(function (q) { return q.key === k; })[0];

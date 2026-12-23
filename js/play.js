@@ -7,7 +7,7 @@
      rid, unit ('il'), geo, geom, theme, maxK, maxFit, kmScale, mesh        harita
      ids, name(id), short(id), fill(id), tapInfo(id), tap(map, hit)         birimler (tap: isteğe bağlı dokunma çözümü)
      scopes [{v, label, cls, ids}], scopeLabel                              kapsam süzgeci
-     presets [{id, title, sub, kinds, main?, scope?, count?}]               Pratik'in hazır listeleri (ilki "Karma")
+     presets [{id, title, sub, kinds, main?, scope?, count?, photo?}]       Pratik'in hazır listeleri (ilki "Karma")
      cats [{id, label, kinds}]                                              soru grupları (özet ve İlerleme)
      keys(kind, scope) → [anahtar]   build(anahtar) → soru   unitKeys(id)   sorular (SRS anahtarları değişmez)
      types [{v, label}], hasClue(type, id), clue(type, id) → ipucu          Simülasyon
@@ -37,7 +37,6 @@
     return p[key];
   }
   Play.prefs = prefs;
-  function capFirst(t) { return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1); }
 
   /* ---------------- ortak soru görselleri (gerçek levha biçimleri) ---------------- */
   Play.sign = {
@@ -61,8 +60,8 @@
     },
     /* çizilmiş levha (js/plates.js) */
     art: function (id) { return h('div', { 'class': 'pr-art' }, g.Plates.el(id)); },
-    /* soru fotoğrafı: panelin tamamı kadar geniş; geniş ekranda 4:3, telefonda harita görünsün diye 16:10 */
-    photo: function (set, label) { return h('div', { 'class': 'prompt-vis' }, g.Kit.carousel(set, { quiz: true, compact: document.documentElement.getAttribute('data-mode') !== 'wide', label: label || 'Fotoğraf' })); }
+    /* soru fotoğrafı: kartın tamamı kadar geniş; boyu ekrana göre (css › .prompt-vis) */
+    photo: function (set, label) { return h('div', { 'class': 'prompt-vis' }, g.Kit.carousel(set, { quiz: true, compact: true, label: label || 'Fotoğraf' })); }
   };
 
   /* ================================================================================================
@@ -152,11 +151,6 @@
   function scopeChips(spec, value, onChange) {
     return UI.multi(spec.scopes.map(function (s) { return { v: s.v, label: s.label, cls: s.cls }; }), value, onChange, { label: spec.scopeLabel });
   }
-  function scopeText(spec, value) {
-    if (!value.length) return 'tüm ' + spec.place;
-    var names = spec.scopes.filter(function (s) { return value.indexOf(s.v) >= 0; }).map(function (s) { return s.label; });
-    return names.length > 2 ? names.length + ' bölge' : names.join(', ');
-  }
   function scopeOf(spec, id) { for (var i = 0; i < spec.scopes.length; i++) if (spec.scopes[i].ids.indexOf(id) >= 0) return spec.scopes[i].v; return null; }
   function typing() { var t = document.activeElement ? document.activeElement.tagName : ''; return t === 'INPUT' || t === 'TEXTAREA'; }
 
@@ -179,11 +173,11 @@
    * PRATİK
    * ================================================================================================ */
   function drill(root, app) {
-    var spec = Play.spec(app.region.id), L = app.layout(root), sheet = L.sheet, P = head(L), top = P.top, body = P.body;
+    var spec = Play.spec(app.region.id), L = app.layout(root, { w: 'menu' }), sheet = L.sheet, P = head(L), top = P.top, body = P.body;
     var st = prefs(spec.rid, 'pr', { count: 20, colors: true, scope: [] });
     st.scope = (st.scope || []).filter(function (v) { return spec.scopes.some(function (s) { return s.v === v; }); });
     if ([10, 20, 50, 0].indexOf(+st.count) < 0) st.count = 20;
-    var sess = null, cfg = null, q = null, phase = 'setup', hb = null, optBtns = [], chips = null, sumText = null, answerEl, fbEl;
+    var sess = null, cfg = null, q = null, phase = 'setup', hb = null, optBtns = [], chips = null, el = {};
 
     var map = makeMap(spec, L, {
       tip: function (id) { return phase === 'setup' || phase === 'summary' ? spec.name(id) : null; },
@@ -203,31 +197,31 @@
     }
     function clearMap() { map.clearHighlight(); map.clearOverlays(); map.setHint(null); map.setLocatorTarget(null); map.setLabels(null); }
 
-    /* ---------- başlangıç ---------- */
+    /* ---------- başlangıç: konu kutuları + ayarlar ---------- */
     function setup(quiet) {
-      phase = 'setup'; q = null; sess = null; hb = null;
-      U.clear(top); U.clear(body); L.foot(null); U.toPanel(null);
+      phase = 'setup'; q = null; sess = null; hb = null; el = {};
+      U.clear(top); U.clear(body); L.foot(null); L.bar(null); L.size('menu'); U.toPanel(null);
       clearMap(); map.setGroups([]); paint(); map.fitAll(false);
       if (!quiet) sheet.snap('full', { instant: sheet.first });
       var today = SRS.today(), days = SRS.streak();
       top.appendChild(title('Pratik', today ? 'Bugün ' + today + ' soru' + (days > 1 ? ', ' + days + ' gündür üst üste' : '') : null));
 
       var weakN = spec.cats.reduce(function (n, c) { return n + c.kinds.reduce(function (m, k) { return m + spec.keys(k, []).filter(function (x) { var r = SRS.rec(x); return r && r.b <= 2 && r.n > r.ok; }).length; }, 0); }, 0);
-      var list = spec.presets.concat(weakN ? [{ id: 'zayif', title: 'Yanlışların', sub: weakN + ' soru: bilemediklerin ve henüz oturmayanlar', weak: true }] : []);
+      var list = spec.presets.slice();
+      if (weakN) list.splice(list[0].main ? 1 : 0, 0, { id: 'zayif', title: 'Yanlışların', sub: weakN + ' soru: bilemediklerin ve henüz oturmayanlar', weak: true });
       body.appendChild(h('div', { 'class': 'presets' }, list.map(function (p) {
-        return h('button', { type: 'button', 'class': 'preset' + (p.main ? ' preset-main' : ''), 'data-preset': p.id, onclick: function () { startPreset(p); } },
+        /* konunun ülke sayfasındaki resmi: aynı konu her yerde aynı resimle tanınır */
+        var sec = p.photo ? p : app.region.sections.filter(function (x) { return x.drill === p.id; })[0];
+        return h('button', { type: 'button', 'class': 'preset' + (p.main ? ' preset-main' : p.weak ? ' preset-weak' : ''), 'data-preset': p.id, onclick: function () { startPreset(p); } },
+          sec && !p.main ? h('span', { 'class': 'pr-pic' }, g.TopicPicture(app.region, sec, { ratio: 1.45, w: 160 })) : null,
           h('span', { 'class': 'pt' }, h('b', {}, p.title), h('small', {}, p.sub)));
       })));
 
-      sumText = h('small', { 'class': 'fold-val' });
-      chips = scopeChips(spec, st.scope, function (v) { st.scope = v; Store.save(); paint(); summary(); });
-      body.appendChild(h('details', { 'class': 'fold', id: 'pr-settings' }, h('summary', {}, 'Ayarlar', sumText),
-        h('div', { 'class': 'fold-body' },
-          field(spec.scopeLabel, chips, h('p', { 'class': 'micro' }, 'Hiçbiri seçili değilse hepsinden sorulur. Haritada dokunarak da seçebilirsin.')),
-          field('Soru sayısı', UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sınırsız' }], String(st.count), function (v) { st.count = +v; Store.save(); summary(); }, { label: 'Soru sayısı' })))));
-      body.appendChild(h('p', { 'class': 'micro' }, 'Yanlış bildiğin soru birkaç soru sonra yeniden gelir. Doğru bildiklerin giderek seyrekleşir.'));
-      function summary() { sumText.textContent = capFirst(scopeText(spec, st.scope)) + ', ' + (st.count ? st.count + ' soru' : 'sınırsız'); }
-      summary();
+      chips = scopeChips(spec, st.scope, function (v) { st.scope = v; Store.save(); paint(); });
+      body.appendChild(h('div', { 'class': 'duo', id: 'pr-settings' },
+        field(spec.scopeLabel, chips, h('p', { 'class': 'micro' }, 'Haritada dokunarak da seçebilirsin. Seçmezsen hepsinden sorulur.')),
+        field('Soru sayısı', UI.seg([{ v: '10', label: '10' }, { v: '20', label: '20' }, { v: '50', label: '50' }, { v: '0', label: 'Sınırsız' }], String(st.count), function (v) { st.count = +v; Store.save(); }, { label: 'Soru sayısı' }),
+          h('p', { 'class': 'micro' }, 'Yanlış bildiğin soru birkaç soru sonra yeniden gelir; doğru bildiklerin giderek seyrekleşir.'))));
     }
 
     /* ---------- oturum ---------- */
@@ -237,35 +231,39 @@
     }
     function start(c) {
       cfg = c; sess = new Session(spec, c);
-      if (sess.empty) { UI.toast(c.weak ? 'Henüz yanlışın yok.' : 'Bu kapsamda soru yok; Ayarlar’dan kapsamı genişlet.', 'bad'); if (phase !== 'setup') setup(); return; }
+      if (sess.empty) { UI.toast(c.weak ? 'Henüz yanlışın yok.' : 'Bu bölgelerde soru yok; başka bölge seç.', 'bad'); if (phase !== 'setup') setup(); return; }
       next();
     }
     function next() { q = sess.next(); if (q) ask(); else finishAll(); }
 
+    /* Soru haritada cevaplanıyorsa geniş ekranda cevap haritanın altındaki şeritte açılır, sorunun kendisi kartta kalır;
+       telefonda ve şıklı sorularda cevap panelin içindedir. */
+    function onMap() { return q.mode === 'map' && app.mode === 'wide'; }
+    /* harita sorusu telefonda panelin sabit başındadır: panel inikken de görünür */
+    function promptTo() { if (q.mode === 'map' && app.mode === 'sheet') top.appendChild(el.prompt); else body.insertBefore(el.prompt, body.firstChild); }
+
     function ask() {
-      phase = 'asking'; optBtns = [];
+      phase = 'asking'; optBtns = []; el = {};
       var isMap = q.mode === 'map', total = sess.total;
       U.clear(top); U.clear(body); U.toPanel(null);
       top.appendChild(qhead(exit, total ? sess.idx / total : 0.06, total ? (sess.idx + 1) + ' / ' + total : (sess.idx + 1) + '. soru',
         h('div', { 'class': 'qscore', title: 'Art arda doğru' }, 'Seri ', h('b', {}, sess.run))));
-      var pe = h('div', { 'class': 'qprompt' + (isMap ? ' pr-sm' : ''), 'aria-live': 'polite' },
+      el.prompt = h('div', { 'class': 'qprompt' + (isMap ? ' pr-sm' : ''), 'aria-live': 'polite' },
         h('div', { 'class': 'qtitle' }, q.ask, q.retry ? h('span', { 'class': 'pill pill-retry' }, 'tekrar') : null), q.el ? q.el() : null);
-      (isMap ? top : body).appendChild(pe);
+      promptTo();
 
       hb = hinter(q.hints, function () { return map; }, sheet, function () { return phase === 'asking'; }, body, function () { return spec; });
-      answerEl = h('div', { 'class': 'answer' });
       if (!isMap) {
-        answerEl.appendChild(h('div', { 'class': 'opts' + (q.options.length === 2 ? ' opts-pair' : q.options.length === 3 && q.options.every(function (o) { return !o.el && o.label.length < 9; }) ? ' opts-3' : '') }, q.options.map(function (o, i) {
+        body.appendChild(h('div', { 'class': 'answer' }, h('div', { 'class': 'opts' + (q.options.length === 2 ? ' opts-pair' : q.options.length === 3 && q.options.every(function (o) { return !o.el && o.label.length < 9; }) ? ' opts-3' : '') }, q.options.map(function (o, i) {
           var b = h('button', { type: 'button', 'class': 'opt' + (o.el ? ' opt-spec-b' : ''), 'data-id': o.id, onclick: function () { done(String(o.id) === String(q.correct) ? 'ok' : 'bad', { chosen: o }); } },
             h('kbd', {}, i + 1), o.cls ? h('i', { 'class': 'sw ' + o.cls }) : null, o.el ? o.el() : h('span', { 'class': 'opt-l' }, o.label, o.sub ? h('small', {}, o.sub) : null));
           optBtns.push(b); return b;
-        })));
-        body.appendChild(answerEl);
+        }))));
       }
       if (hb) body.appendChild(hb.box);
-      fbEl = h('div', { 'class': 'feedback', hidden: true });
-      body.appendChild(fbEl);
       L.foot([hb ? hb.bar : null, h('button', { type: 'button', 'class': 'btn btn-ghost', id: 'q-skip', onclick: function () { done('skip', {}); } }, 'Bilmiyorum')]);
+      L.size(!isMap ? 'mc' : U.$('.prompt-vis', el.prompt) ? 'photo' : 'sign');
+      L.bar(null);
 
       /* önce panel boyu (haritanın görünür alanı buna göre), sonra harita */
       sheet.snap(isMap ? 'peek' : 'fit', { max: q.focus && q.focus.length ? 0.62 : 1 });
@@ -283,7 +281,6 @@
         var i = st.scope.indexOf(s);
         if (i >= 0) st.scope.splice(i, 1); else st.scope.push(s);
         Store.save(); chips.setAll(st.scope); paint();
-        if (sumText) sumText.textContent = capFirst(scopeText(spec, st.scope)) + ', ' + (st.count ? st.count + ' soru' : 'sınırsız');
         return;
       }
       if (phase !== 'asking' || !q || q.mode !== 'map') return;
@@ -295,7 +292,7 @@
     function done(res, x) {
       if (phase !== 'asking') return;
       phase = 'revealed';
-      var hints = hb ? hb.count : 0, hinted = res === 'ok' && hints > 0;
+      var hints = hb ? hb.count : 0;
       if (hb) hb.lock();
       sess.record(q, res, { hints: hints });
       optBtns.forEach(function (b, i) {
@@ -304,9 +301,6 @@
         if (String(o.id) === String(q.correct)) b.classList.add('ok'); else if (x.chosen === o) b.classList.add('bad');
         if (o.el && o.label) b.appendChild(h('small', { 'class': 'opt-name' }, o.label));
       });
-      var qp = q.mode === 'map' ? U.$('.qprompt', top) : null, shop = qp && U.$('.shop-sign', qp);     // numarada kod işaretlenir ve cevabın üstünde kalır
-      if (qp) qp.remove();
-
       var show = q.show && q.show.length ? q.show : q.accept, fit = show.slice(), lbl = show.length <= 7 ? show.slice() : [q.primary || show[0]];
       map.clearHighlight(); map.clearOverlays(); map.setHint(null);
       map.setMesh(Object.assign({ 'in': true, co: true }, spec.mesh || {}, { rg: false }));
@@ -318,27 +312,50 @@
       map.setLocatorTarget(show[0]);
 
       var given = x.tapped ? spec.tapInfo(x.tapped) : x.chosen ? x.chosen.label : null;
-      fbEl.hidden = false;
-      fbEl.className = 'feedback fb-' + res;
-      if (shop) { shop.classList.add('is-done'); fbEl.appendChild(shop); }
-      fbEl.appendChild(h('div', { 'class': 'fb-box' },
+      el.box = h('div', { 'class': 'fb-box' },
         h('div', { 'class': 'fb-title' }, res === 'skip' ? null : UI.icon(res === 'ok' ? 'check' : 'x', 20), res === 'ok' ? 'Doğru' : res === 'skip' ? 'Cevap' : 'Yanlış'),
         h('p', { 'class': 'fb-ans' }, h('b', {}, q.answer)),
         res === 'bad' && given ? h('p', { 'class': 'fb-given' }, 'Senin cevabın: ' + given) : null,
         x.tapped && q.near && q.near.indexOf(x.tapped) >= 0 ? h('p', { 'class': 'fb-given' }, q.nearText) : null,
         q.note ? h('p', { 'class': 'fb-note' }, q.note) : null,
-        hinted ? h('p', { 'class': 'micro' }, 'İpucuyla bildin; soru birazdan ipucusuz yine gelecek.') : null));
-      var card = spec.card(q, { onSelect: openMap });
-      if (card) fbEl.appendChild(h('div', { 'class': 'compact' }, card));
-      var nb = btn('btn-primary', 'q-next', null, sess.done ? 'Sonucu gör' : 'Sonraki soru', next);
-      nb.appendChild(UI.icon('arrow', 18));
-      L.foot([nb]);
-      sheet.snap('fit', { max: 0.62 });
+        res === 'ok' && hints > 0 ? h('p', { 'class': 'micro' }, 'İpucuyla bildin; soru birazdan ipucusuz yine gelecek.') : null);
+      el.res = res;
+      el.card = spec.card(q, { onSelect: openMap });
+      el.next = btn('btn-primary', 'q-next', null, sess.done ? 'Sonucu gör' : 'Sonraki soru', next);
+      el.next.appendChild(UI.icon('arrow', 18));
+      reveal();
       map.fitTo(fit, { pad: 56, maxK: near(map, spec) });
-      nb.focus({ preventScroll: true });
-      U.toPanel(fbEl, true);
+      el.next.focus({ preventScroll: true });
+    }
+    /* cevabın yerleşimi (ekran biçimi değişirse yeniden kurulur) */
+    function reveal() {
+      var wide = onMap(), shop = q.mode === 'map' ? U.$('.shop-sign', el.prompt) : null, photo = el.card && el.card.classList.contains('pc');
+      if (el.fb && el.fb.parentNode) el.fb.parentNode.removeChild(el.fb);
+      if (el.prompt.parentNode && q.mode === 'map') el.prompt.parentNode.removeChild(el.prompt);
+      if (shop) shop.classList.add('is-done');                      // numarada kod işaretlenir, cevabın yanında kalır
+      if (wide) {
+        /* sorunun kendisi kartta kalır: fotoğrafta işaretler ve açıklama açılır, levhanın altına yer bilgisi gelir */
+        el.fb = h('div', { 'class': 'feedback' }, photo ? h('div', { 'class': 'qprompt' }, h('div', { 'class': 'qtitle' }, q.title || q.ask), h('div', { 'class': 'prompt-vis' }, el.card))
+          : [el.prompt, el.card ? h('div', { 'class': 'compact' }, el.card) : null]);
+        body.insertBefore(el.fb, body.firstChild);
+        L.foot([]);
+        L.bar(h('div', { 'class': 'mb-card fb-' + el.res }, el.box, el.next));
+        U.toPanel(null);
+        return;
+      }
+      el.fb = h('div', { 'class': 'feedback fb-' + el.res }, shop, el.box, el.card ? h('div', { 'class': 'compact' }, el.card) : null);
+      body.appendChild(el.fb);
+      L.bar(null); L.foot([el.next]);
+      sheet.snap('fit', { max: 0.62 });
+      U.toPanel(el.fb, true);
     }
     function openMap(id) { app.launch = { select: id }; app.go('kesfet'); }
+    /* ekran biçimi değişti (pencere küçüldü, telefon döndü): soru ve cevap yeni düzene taşınır */
+    function onMode() {
+      if (phase === 'asking') { promptTo(); sheet.reflow(); }
+      else if (phase === 'revealed') reveal();
+    }
+    g.addEventListener('vnmode', onMode);
 
     /* ---------- özet ---------- */
     function exit() {
@@ -356,7 +373,7 @@
         Store.data.stats.bestRun = Math.max(Store.data.stats.bestRun || 0, sess.bestRun);
         Store.flush();
       }
-      U.clear(top); U.clear(body); U.toPanel(null); clearMap();
+      U.clear(top); U.clear(body); U.toPanel(null); L.bar(null); L.size('stat'); clearMap();
       log.forEach(function (l) { l.ids.forEach(function (id) { res[id] = res[id] === 'bad' || l.res !== 'ok' ? 'bad' : 'ok'; }); });
       map.setMesh(Object.assign({ 'in': true, co: true }, spec.mesh || {}, { rg: false }));
       map.setFill(function (id) { return res[id] ? 's' + res[id] : 'qn'; });
@@ -408,7 +425,7 @@
     if (pre) { setup(true); startPreset(pre); }
     else if (go && go.keys && go.keys.length) { setup(true); start({ keys: go.keys }); }
     else setup();
-    return { destroy: function () { document.removeEventListener('keydown', onKey); map.destroy(); } };
+    return { destroy: function () { document.removeEventListener('keydown', onKey); g.removeEventListener('vnmode', onMode); map.destroy(); } };
   }
 
   /* ================================================================================================
@@ -425,7 +442,7 @@
   }
 
   function Game(app, L, top, body, o) {
-    var self = this, sheet = L.sheet, game = null, rd = null, phase = 'idle', map = null, mapSpec = null, hb = null;
+    var self = this, sheet = L.sheet, game = null, rd = null, phase = 'idle', map = null, mapSpec = null, hb = null, el = {};
     this.phase = function () { return phase; };
     this.map = function (spec) {
       if (map && mapSpec === spec) return map;
@@ -448,30 +465,39 @@
 
     this.start = function () { game = { rounds: [], score: 0, t0: Date.now() }; nextRound(); };
     this.game = function () { return game; };
-    this.stop = function () { phase = 'idle'; };
+    this.stop = function () { phase = 'idle'; L.bar(null); };
+    function wide() { return app.mode === 'wide'; }
 
     function nextRound() {
-      if (game.rounds.length >= o.total) { phase = 'final'; o.onEnd(game); return; }
+      if (game.rounds.length >= o.total) { phase = 'final'; L.bar(null); L.size('stat'); o.onEnd(game); return; }
       rd = o.round(game.rounds.length, game);
       rd.accept = rd.clue.accept && rd.clue.accept.length ? rd.clue.accept : [rd.id];
-      phase = 'guessing'; rd.pt = null;
+      phase = 'guessing'; rd.pt = null; el = {};
       var spec = rd.spec;
       U.clear(top); U.clear(body); U.toPanel(null);
       top.appendChild(qhead(quit, game.rounds.length / o.total, 'Tur ' + (game.rounds.length + 1) + ' / ' + o.total, h('div', { 'class': 'qscore sim-score' }, h('b', {}, U.fmtInt(game.score)), ' puan')));
       if (o.country) top.appendChild(h('div', { 'class': 'rd-co' }, h('i', { 'class': 'rbadge tone-' + g.Regions.byId[spec.rid].tone }, g.Regions.byId[spec.rid].code), h('b', {}, g.Regions.byId[spec.rid].name)));
-      top.appendChild(h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu' }, h('div', { 'class': 'qtitle' }, rd.clue.ask || 'Burası nerede?'), rd.clue.el));
+      el.clue = h('div', { 'class': 'clue', role: 'group', 'aria-label': 'İpucu' }, h('div', { 'class': 'qtitle' }, rd.clue.ask || 'Burası nerede?'), rd.clue.el);
       hb = hinter(rd.clue.hints, function () { return map; }, sheet, function () { return phase === 'guessing'; }, body, function () { return spec; });
-      body.appendChild(h('p', { 'class': 'micro', id: 'sim-hint' }, 'Haritaya dokunup iğneyi bırak. Yerini değiştirmek için yeniden dokun.'));
+      el.tip = h('p', { 'class': 'micro', id: 'sim-hint' }, 'Haritaya dokunup iğneyi bırak. Yerini değiştirmek için yeniden dokun.');
+      if (!wide()) body.appendChild(el.tip);
       if (hb) body.appendChild(hb.box);
-      body.appendChild(h('div', { 'class': 'feedback', id: 'sim-fb', hidden: true }));
-      var gb = btn('btn-primary', 'sim-guess', 'pin', 'Tahmin et', submit);
-      gb.disabled = true;
-      L.foot([hb ? hb.bar : null, gb]);
+      el.go = btn('btn-primary', 'sim-guess', 'pin', 'Tahmin et', submit);
+      el.go.disabled = true;
+      place();
+      L.size(U.$('.prompt-vis', el.clue) ? 'photo' : 'sign');
       sheet.snap('peek');
       self.map(spec); self.wipe(); self.look(o.diff());
       map.fitAll(!!game.rounds.length && !o.country);
       map.setHint('İğneyi bırakmak için dokun');
       if (o.onRound) o.onRound(rd);
+    }
+    /* geniş ekranda ipucu kartta, "Tahmin et" haritanın altında durur; telefonda ikisi de panelde */
+    function place() {
+      var w = wide();
+      if (app.mode === 'sheet') top.appendChild(el.clue); else body.insertBefore(el.clue, body.firstChild);
+      L.foot([hb ? hb.bar : null, w ? null : el.go]);
+      L.bar(w ? el.go : null);
     }
 
     function onTap(hit) {
@@ -480,8 +506,7 @@
       map.clearOverlays('guess');
       map.addPin(hit.x, hit.y, 'guess');
       map.setHint(null);
-      var b = document.getElementById('sim-guess');
-      if (b) { b.disabled = false; b.focus({ preventScroll: true }); }
+      el.go.disabled = false; el.go.focus({ preventScroll: true });
     }
 
     /* sonucu haritaya çiz (oyunda ve sonuç listesinden geri bakarken) */
@@ -520,33 +545,41 @@
       game.score += rd.score; game.rounds.push(rd);
       if (rd.clue.key) SRS.answer(rd.clue.key, rd.ok, rd.ok && rd.hints > 0);
 
-      var ce = U.$('.clue', top), shop = ce && U.$('.shop-sign', ce); if (ce) ce.remove();
-      U.$('#sim-hint', body).hidden = true;
-      var fb = U.$('#sim-fb', body), pts = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(rd.score));
-      fb.hidden = false; fb.className = 'feedback fb-' + (rd.ok ? 'ok' : 'bad');
-      if (shop) { shop.classList.add('is-done'); fb.appendChild(shop); }
-      fb.appendChild(h('div', { 'class': 'fb-box' },
-        h('div', { 'class': 'sim-res' }, pts, h('div', { 'class': 'sim-km' }, rd.ok ? 'Tam yerinde' : U.fmtKm(rd.km) + ' uzakta')),
+      el.pts = h('div', { 'class': 'sim-pts' }, '+' + U.fmtInt(rd.score));
+      el.box = h('div', { 'class': 'fb-box' },
+        h('div', { 'class': 'sim-res' }, el.pts, h('div', { 'class': 'sim-km' }, rd.ok ? 'Tam yerinde' : U.fmtKm(rd.km) + ' uzakta')),
         h('p', { 'class': 'fb-ans' }, h('b', {}, ansText(rd))),
         rd.guessed && !rd.ok ? h('p', { 'class': 'fb-given' }, 'İğnen: ' + spec.tapInfo(rd.guessed)) : null,
-        rd.clue.meaning ? h('p', { 'class': 'fb-note' }, rd.clue.meaning) : null));
-      var card = rd.accept.length === 1 ? spec.card(rd.best, { onSelect: function (id) { app.launch = { select: id }; app.go('kesfet', spec.rid); } }) : null;
-      if (card) fb.appendChild(h('div', { 'class': 'compact' }, card));
-      UI.countUp(pts, 0, rd.score, 650, function (v) { return '+' + U.fmtInt(v); });
+        rd.clue.meaning ? h('p', { 'class': 'fb-note' }, rd.clue.meaning) : null);
+      el.card = rd.accept.length === 1 ? spec.card(rd.best, { onSelect: function (id) { app.launch = { select: id }; app.go('kesfet', spec.rid); } }) : null;
+      el.next = btn('btn-primary', 'sim-next', null, game.rounds.length >= o.total ? 'Sonucu gör' : 'Sonraki tur', nextRound);
+      el.next.appendChild(UI.icon('arrow', 18));
+      reveal();
+      UI.countUp(el.pts, 0, rd.score, 650, function (v) { return '+' + U.fmtInt(v); });
       var sc = U.$('.sim-score b', top); if (sc) UI.countUp(sc, prev, game.score, 650);
-      var nb = btn('btn-primary', 'sim-next', null, game.rounds.length >= o.total ? 'Sonucu gör' : 'Sonraki tur', nextRound);
-      nb.appendChild(UI.icon('arrow', 18));
-      L.foot([nb]);
-      sheet.snap('fit', { max: 0.62 });
-      self.draw(rd);                               // panel boyu belli olduktan sonra: görünür alana sığdırılır
-      nb.focus({ preventScroll: true });
-      U.toPanel(fb, true);
+      self.draw(rd);                               // kart ve şerit yerleştikten sonra: görünür alana sığdırılır
+      el.next.focus({ preventScroll: true });
     }
+    /* sonucun yerleşimi: geniş ekranda haritanın altında, telefonda panelde */
+    function reveal() {
+      var w = wide(), shop = U.$('.shop-sign', el.clue), cls = 'fb-' + (rd.ok ? 'ok' : 'bad');
+      if (el.fb && el.fb.parentNode) el.fb.parentNode.removeChild(el.fb);
+      if (el.clue.parentNode) el.clue.parentNode.removeChild(el.clue);
+      if (shop) shop.classList.add('is-done');
+      el.tip.hidden = true;
+      el.fb = h('div', { 'class': 'feedback' + (w ? '' : ' ' + cls), id: 'sim-fb' }, w ? el.clue : [shop, el.box], el.card ? h('div', { 'class': 'compact' }, el.card) : null);
+      body.insertBefore(el.fb, body.firstChild);
+      L.foot(w ? [] : [el.next]);
+      L.bar(w ? h('div', { 'class': 'mb-card ' + cls }, el.box, el.next) : null);
+      if (w) U.toPanel(null); else { sheet.snap('fit', { max: 0.62 }); U.toPanel(el.fb, true); }
+    }
+    function onMode() { if (phase === 'guessing') { place(); sheet.reflow(); } else if (phase === 'revealed') reveal(); }
+    g.addEventListener('vnmode', onMode);
 
     function quit() {
       if (!game.rounds.length) { phase = 'idle'; o.onQuit(null); return; }
       UI.modal({ title: 'Oyundan çıkılsın mı?', body: h('p', {}, o.quitText || 'Şu ana kadar ' + U.fmtInt(game.score) + ' puan topladın.'),
-        actions: [{ label: 'Devam et', value: false }, { label: 'Çık', primary: true, value: true }] }).then(function (v) { if (v) { phase = 'idle'; o.onQuit(game); } });
+        actions: [{ label: 'Devam et', value: false }, { label: 'Çık', primary: true, value: true }] }).then(function (v) { if (v) { phase = 'idle'; L.bar(null); L.size('stat'); o.onQuit(game); } });
     }
     function onKey(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || typing()) return;
@@ -557,7 +590,7 @@
       if (phase === 'guessing' && rd.pt) { e.preventDefault(); submit(); } else if (phase === 'revealed') { e.preventDefault(); nextRound(); }
     }
     document.addEventListener('keydown', onKey);
-    this.destroy = function () { document.removeEventListener('keydown', onKey); if (map) map.destroy(); map = null; };
+    this.destroy = function () { document.removeEventListener('keydown', onKey); g.removeEventListener('vnmode', onMode); if (map) map.destroy(); map = null; };
   }
   Play.Game = Game;
 
@@ -585,7 +618,7 @@
     easy: 'Sınırlar, bölge renkleri ve adlar açık.', mid: 'Yalnızca sınırlar görünür.', hard: 'Sınırlar da kapalı, yalnızca kıyı çizgisi kalır.'
   };
   function sim(root, app) {
-    var spec = Play.spec(app.region.id), L = app.layout(root), sheet = L.sheet, P = head(L), top = P.top, body = P.body, store = spec.store();
+    var spec = Play.spec(app.region.id), L = app.layout(root, { w: 'menu' }), sheet = L.sheet, P = head(L), top = P.top, body = P.body, store = spec.store();
     var st = prefs(spec.rid, 'sim', { rounds: 5, diff: 'mid', types: [], scope: [] }), used = {};
     st.types = (st.types || []).filter(function (t) { return spec.types.some(function (x) { return x.v === t; }); });
     if (!st.types.length) st.types = spec.types.map(function (t) { return t.v; });
@@ -608,17 +641,16 @@
 
     function setup() {
       gm.stop();
-      U.clear(top); U.clear(body); U.toPanel(null);
+      U.clear(top); U.clear(body); L.size('menu'); U.toPanel(null);
       gm.wipe();
       top.appendChild(title('Simülasyon', store.best ? 'En iyi puanın ' + U.fmtInt(store.best) : null));
       body.appendChild(h('p', { 'class': 'lead' }, 'Bir ipucu görürsün, yerini haritada tahmin edersin. Doğru ' + spec.unit + ' 5.000 puan; uzaklaştıkça puan düşer.'));
       var note = h('p', { 'class': 'micro' }, DIFF[st.diff]);
-      body.appendChild(field('Zorluk', UI.seg([{ v: 'easy', label: 'Kolay' }, { v: 'mid', label: 'Orta' }, { v: 'hard', label: 'Zor' }], st.diff, function (v) { st.diff = v; Store.save(); note.textContent = DIFF[v]; gm.look(v); }, { label: 'Zorluk' }), note));
-      body.appendChild(field('Tur sayısı', UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(st.rounds), function (v) { st.rounds = +v; Store.save(); }, { label: 'Tur sayısı' })));
-      var more = [];
-      if (spec.types.length > 1) more.push(field('İpucu türü', UI.multi(spec.types, st.types, function (v) { st.types = v; Store.save(); }, { min: 1, label: 'İpucu türü' })));
-      more.push(field(spec.scopeLabel, scopeChips(spec, st.scope, function (v) { st.scope = v; Store.save(); }), h('p', { 'class': 'micro' }, 'Hiçbiri seçili değilse hepsinden gelir.')));
-      body.appendChild(h('details', { 'class': 'fold' }, h('summary', {}, 'İpucu türü ve bölge'), h('div', { 'class': 'fold-body' }, more)));
+      body.appendChild(h('div', { 'class': 'duo' },
+        field('Zorluk', UI.seg([{ v: 'easy', label: 'Kolay' }, { v: 'mid', label: 'Orta' }, { v: 'hard', label: 'Zor' }], st.diff, function (v) { st.diff = v; Store.save(); note.textContent = DIFF[v]; gm.look(v); }, { label: 'Zorluk' }), note),
+        field('Tur sayısı', UI.seg([{ v: '5', label: '5 tur' }, { v: '10', label: '10 tur' }], String(st.rounds), function (v) { st.rounds = +v; Store.save(); }, { label: 'Tur sayısı' })),
+        spec.types.length > 1 ? field('İpucu türü', UI.multi(spec.types, st.types, function (v) { st.types = v; Store.save(); }, { min: 1, label: 'İpucu türü' })) : null,
+        field(spec.scopeLabel, scopeChips(spec, st.scope, function (v) { st.scope = v; Store.save(); }), h('p', { 'class': 'micro' }, 'Seçmezsen hepsinden gelir.'))));
       var hist = (store.history || []).slice(-4).reverse();
       if (hist.length) {
         body.appendChild(UI.sec('Son oyunların', h('ul', { 'class': 'plain-list hist' }, hist.map(function (x) {
@@ -682,7 +714,7 @@
     function lvl(id) { return SRS.mean(spec.unitKeys(id)); }
     var map = makeMap(spec, L, {
       tip: function (id) { return spec.name(id) + ', %' + Math.round(lvl(id) * 100); },
-      onClick: function (hit) { sel = (spec.tap ? spec.tap(map, hit) : hit.id) || null; map.clearHighlight('hl-sel'); if (sel) map.highlight([sel], 'hl-sel'); paintSel(); if (sel) { sheet.ensure('half'); U.toPanel(selBox); } }
+      onClick: function (hit) { sel = (spec.tap ? spec.tap(map, hit) : hit.id) || null; map.clearHighlight('hl-sel'); if (sel) map.highlight([sel], 'hl-sel'); paintSel(); if (sel) { L.size('stat'); sheet.ensure('half'); U.toPanel(selBox); } }
     });
     map.setFill(function (id) { return levelCls(lvl(id)); });
     function labels() { map.setLabels(lbl === 'name' ? spec.short : null, { size: 10.5, fit: 1.6 }); }

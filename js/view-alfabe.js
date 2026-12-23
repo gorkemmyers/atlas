@@ -58,6 +58,7 @@
       h('header', { 'class': 'pc-head' }, h('div', { 'class': 'pc-title' }, h('h3', {}, p.en), h('div', { 'class': 'pc-sub' }, B.kindTR(p.kind) + ', merkezi ' + p.cap))),
       h('div', { 'class': 'asigns' }, signEl(nat[0], nat[1], m0 === 'latn' ? null : nat[2])),
       h('p', { 'class': 'cue' }, p.note),
+      o.compact || m0 === 'latn' ? null : photos(m0),
       h('dl', { 'class': 'facts' }, UI.fact('Dil', p.lang),
         UI.fact('Yazı', p.main.map(function (i) { return S[i].tr; }).join(', ')),
         p.also.length ? UI.fact('Ayrıca', p.also.map(function (i) { return S[i].tr; }).join(', ')) : null),
@@ -71,15 +72,15 @@
     app.launch = null;
     var G = g.Guide.open(root, app, { title: 'Alfabeler', color: 'script', label: 'script', drill: 'yer',
       lead: 'Adlarını ezberlemen gerekmez. Yazının biçimini tanı, haritada nereye denk geldiğini öğren.' });
-    function goScript(sid) { var el = U.$('.vcard[data-key="' + sid + '"]', G.body); if (el) { if (!el.classList.contains('on')) el.click(); U.toPanel(el); } }
-    D.GROUPS.forEach(function (gr) {
-      G.sec(gr.t, G.photos(gr.ids.map(function (sid) {
+    function goScript(sid) { G.go(sid); }
+    G.add(G.photos(D.GROUPS.reduce(function (all, gr) {
+      return all.concat(gr.ids.map(function (sid) {
         var s = S[sid], main = D.statesOf(sid, true), ids = main.length ? main : D.statesOf(sid, false);
-        return { key: sid, set: 'as-' + sid, sign: signEl(sid, sample(sid)[0]), title: s.yer, text: s.gist, ids: ids, more: function () {
-          return [tells(sid), confs(sid, 3, goScript), h('p', { 'class': 'micro' }, s.tr + ' yazısı. ' + s.langs + '.')];
+        return { key: sid, group: gr.t, set: 'as-' + sid, sign: signEl(sid, sample(sid)[0]), title: s.yer, text: s.gist, ids: ids, side: function () { return tells(sid); }, more: function () {
+          return [confs(sid, 3, goScript), h('p', { 'class': 'micro' }, s.tr + ' yazısı. ' + s.langs + '.')];
         } };
-      })));
-    });
+      }));
+    }, [])));
     if (g.Kit.setKeys('in-yon').length) G.sec('Yol levhasında', G.figure('in-yon', 'Hindistan yön levhaları'));
     var inst = G.done();
     if (want) goScript(want);

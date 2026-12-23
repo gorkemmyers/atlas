@@ -79,13 +79,13 @@ js/
   photos photos-local           fotoğraf kayıt defteri; isteğe bağlı yerel önbellek
   places                        levhada okunan ilçe, şehir ve kasaba adından ile (yalnız arama); listeler places-<ülke>.js, ülke açılınca arkadan iner
   plates                        Japon direk levhası çizimleri (§9b)
-  map geom sheet relief-index world-geo     harita motoru (MapView), geometri, telefondaki alt panel, kabartma pencereleri, dünya karası
+  map geom sheet relief-index world-geo     harita motoru (MapView; fotoğraf iğneleri ve bilgi balonu da burada), geometri, bilgi kartının yerleşimi (telefonda alt panel), kabartma pencereleri, dünya karası
   play                          Pratik + Simülasyon + İlerleme, bütün ülkelerde ortak; oyun turu (Play.Game), soru görselleri (Play.sign)
   play-vn play-as               Vietnam ve Güney Asya'nın oyun kartı (spec)
   daily                         Günün turu (#gunluk): herkese aynı beş ipucu
   view-hub view-overview        ana sayfa; ülkenin Genel sayfası
   view-map                      Harita bölümü (bütün ülkeler)
-  guide                         konu sayfasının iskeleti (Guide.open)
+  guide                         konu sayfasının iskeleti (Guide.open), fotoğraf görüntüleyici
   view-guide view-alfabe        Vietnam ve Güney Asya konu sayfaları
   country-engine                ülke paketlerinin motoru: paketi denetler, konu sayfasını ve oyun kartını kurar
   geo-<ülke> routes-<ülke> packs/<ülke>    sınırlar, yol çizgileri (Rusya, Türkiye), ülke verisi
@@ -94,7 +94,7 @@ js/
   regions                       ülke kaydı, adres çözümü, eski adres eşlemesi
   pages-data view-pages static  Hakkımızda, Gizlilik, Koşullar, Kaynaklar, İletişim: metin, uygulama görünümü, statik sayfa yardımcısı
   site-config ads               site adresi, iletişim, reklam ayarı (kapalı)
-  app                           kabuk, yönlendirme, düzen (app.layout), klavye, tema
+  app                           kabuk, yönlendirme, düzen (app.layout), klavye
   _arsiv/                       yüklenmeyen eski ülkeler
 assets/relief fonts icons       kabartma görselleri (webp), yazı tipleri (woff2), uygulama simgeleri
 rehber/*.html, *.html           arama motorları ve JavaScript'siz ziyaretçi için okunur sayfalar (üretilir)
@@ -112,21 +112,31 @@ tools/                          denetleyiciler ve üreticiler (§11)
 ### 4.1 Harita
 - Her harita `new g.MapView(L.stage, …)` ile kurulur; ayar penceresi (tek `#map-settings-btn`: Zemin, Etiketler, Renk, Renklerin anlamı) kendiliğinden gelir.
   Ekran yalnızca satırları doldurur: `map.cfg.labels / colors / legend / routes / lock`. Kendi harita düğmeni yapma. Değişmeyen satır gizlenmez, `lock` ile nedeni yazılır.
-- Zemin üç türdür: Kabartma (varsayılan), Bitki örtüsü, Sade. Görseller `assets/relief/<ülke>-{c,r,n,p}.webp` (§10). Harici harita karosu ya da API anahtarı kullanılmaz.
+- Zemin üç türdür: Renkli (varsayılan: bölge renkleri kabartmanın üstünde), Doğa (arazinin kendi rengi), Düz. Görseller `assets/relief/<ülke>-{f,c,r,n,p}.webp` (§10). Harici harita karosu ya da API anahtarı kullanılmaz.
+  Genel ve Görünüm sayfaları `base: 'doga'` ile açılır: ana sayfanın devamı gibi dururlar, bitki örtüsü fotoğrafla birlikte okunur.
+- **Fotoğraf iğneleri:** `map.setPhotos([{ key, photo, title, x, y }], seçilince)`. Ülkenin tamamı görünürken küçük resimler karayı kapatmadan çevresine dizilir ve ince çizgiyle yerine bağlanır; yakınlaşınca yerinin üstüne çekilir. Dizilimi motor bulur (toplam çizgi en kısa, çizgiler kesişmez), elle yer verilmez.
+- **Bilgi balonu:** `map.showPop(x, y, öğe)`: geniş ekranda haritada dokunulan birimin adı, kodu ve orada görülenler.
+- Aynı ülkede bölüm değişince harita kaybolmaz: görseller ve kamera saklanır, yeni yerine kayar.
 
-### 4.2 Sayfa
-- Üst sekmeler her ülkede aynı: **Genel, Öğren, Pratik, Simülasyon, İlerleme.** Harita ve konular Öğren altında, panelin üstündeki konu şeridindedir (`app.topics`).
-- `app.layout(root)` → `L.stage`, `L.panel` (`.p-top` + `.p-body`), `L.foot([...])` (altta sabit düğmeler), `L.sheet`, `L.bind(map)`.
-- Konu sayfası hep aynı sıradadır: tabela örneği, arama, **gerçek fotoğraflar**, kural ve satırlar, nasıl bakılır, dikkat et, bütün liste. "Bu konuyu alıştır" geniş ekranda altta, telefonda başlığın yanındadır.
-- Telefonda konu paneli yarım açılır (harita üstte görünür); yukarı kaydırınca tam ekran olur, karta dokununca yarıya iner ve yeri haritada yanar.
-- `<html data-mode>`: `sheet` (≤ 860 px, panel alttan açılır), `rail` (yan yatmış telefon), `wide`. Yatay taşma olmaz; dokunma hedefi ≥ 44 px (fareyle 40).
+### 4.2 Sayfa: harita sayfanın kendisidir, bilgi onun üstünde durur
+- Üst sekmeler her ülkede aynı: **Genel, Öğren, Pratik, Simülasyon, İlerleme.** Harita ve konular Öğren altında, kartın üst kenarından çıkan atlas sekmelerindedir (`app.topics`; telefonda kayan şerit).
+- `app.layout(root, { w })` → `L.stage` (haritanın yeri, sayfanın tamamı), `L.panel` (bilgi kartı: `.p-top` + `.p-body`), `L.size(w)`, `L.bar(öğe)`, `L.foot([...])`, `L.sheet`, `L.bind(map)`.
+  - `w` kartın enidir (css › `[data-w]`): `home` (Genel, kart zemini yok), `read` (konu), `unit` (Harita), `menu` (Pratik ve Simülasyon başlangıcı), `photo` / `sign` / `mc` (soru), `stat` (sonuç, İlerleme). Yeni en eklemeden önce bunlardan birini kullan.
+  - Kartın boyu içeriği kadardır; altında boş sütun kalmaz, harita görünür. Kart haritanın solunu kapatır, `sheet.side()` haritayı kalan yere sığdırır (`map.setInsets`). Kenarındaki kulp kartı gizler.
+  - `L.bar`: haritanın altındaki şerit. Soru haritada cevaplandığı için "Tahmin et", cevap ve "Sonraki soru" geniş ekranda oradadır; sorunun fotoğrafı kartta kalır. Telefonda aynı içerik panele girer.
+- **Genel:** ülke adı, iki cümle, Pratik ve Simülasyon düğmesi, konu kutuları (fotoğraf + köşede levha örneği), ülke bilgisi. Kutunun resmi `TopicPicture`'dan gelir; Pratik listesinde de aynı resim durur.
+- **Konu sayfası:** başlık ve "Bu konuyu alıştır", bir iki cümle, **gerçek fotoğraflar**, arama, satırlar, nasıl bakılır, dikkat et, bütün liste. Dört ve üstü fotoğraf kartı görüntüleyicide gösterilir: büyük fotoğraf, yanında adı, yeri, açıklaması, altta bütün kartlar; aynı fotoğraflar haritada iğnedir. Daha az kart varsa önce tabela örneği ile arama yan yana gelir.
+- Listeler geniş kartta iki sütundur; genişliği kutu kendisi seçer (`repeat(auto-fill, minmax(300px, 1fr))`), ekran genişliğine göre ayrı kural yazma.
+- Telefonda konu paneli yarım açılır (harita ve iğneler üstte görünür, panelde büyük fotoğraf); yukarı kaydırınca tam ekran olur.
+- `<html data-mode>`: `sheet` (≤ 860 px, panel alttan açılır), `rail` (yan yatmış telefon, kart yan sütun), `wide`. Ekran dönünce (`vnmode`) soru ve cevap yeni düzene taşınır. Yatay taşma olmaz; dokunma hedefi ≥ 44 px (fareyle 40).
 
 ### 4.3 Görünüm: "okul atlası + yol levhası"
 - Rengi ve dokuyu **harita** taşır; arayüz sakindir. Ayrım çizgiyle değil ton ve boşlukla yapılır. Sert siyah çizgi, nokta doku, çerçeve içinde çerçeve yok (kullanıcı: "göz yoruyor").
   Öbür uçta gölgeli kart yığını, degrade, hap rozet kalabalığı da yok ("çok yumuşak olunca çok AI oluyor").
 - Yazı: Overpass (karayolu levhası yazısı) her yerde; yalnız su adları serif italik. Ölçek 12, 13, 14, 16, 18, 22, 28 ve büyük başlıklar.
-- Renkler `css/style.css` başındaki değişkenlerden gelir; koyu tema aynı adları yeniden tanımlar. Yeni renk kodu yazmadan önce var olan değişkeni kullan.
-- Gerçek nesneler kendi renginde ve iki temada aynı durur: yol levhası, dükkân tabelası, kilometre taşı rozeti, yazı örneği.
+- **Tek tema vardır, açık.** Gece modu kullanıcı isteğiyle kaldırıldı (23 Aralık 2026); geri ekleme. `color-scheme: only light` tarayıcının sayfayı kendiliğinden karartmasını da önler.
+- Renkler `css/style.css` başındaki değişkenlerden gelir. Yeni renk kodu yazmadan önce var olan değişkeni kullan.
+- Gerçek nesneler kendi renginde durur: yol levhası, dükkân tabelası, kilometre taşı rozeti, yazı örneği.
 - Satır rengi haritadaki renkle aynıdır; motor kodun başından ya da bölgeden kendisi bulur.
 - Hareket yalnız kullanıcının yaptığına cevap verir (panel, vurgu, puan sayacı). `prefers-reduced-motion` altında kapalıdır.
 
@@ -242,8 +252,7 @@ Belgelenmemiş bir levha düzenini tahminle çizme. Eski 46 şema (`figures.js`,
 
 ## 10. Harita verisi
 - `window.<KOD>_GEO = { v, K, lon0, yTop, bbox, fit, p: { id: { d, bb, lp, c, ar, nb } }, m }`. Natural Earth admin-1, Mercator, sadeleştirilmiş. Vietnam: `tools/build-geo.mjs`, Güney Asya: `tools/build-geo-asia.mjs`.
-- Kabartma: Natural Earth arazi örtüsü ve gölgeli kabartma. `-c` çevre (soluk), `-r` ülke nötr kabartma, `-n` ülke doğal renk, `-p` ana sayfa levhası, `world.webp` dünya. Pencereler `js/relief-index.js`.
-  Koyu temada üstüne deniz rengi iner (`--dim`); ayrı koyu görsel yok.
+- Kabartma: Natural Earth arazi örtüsü ve gölgeli kabartma. `-f` uzak çevre (geniş ekranda kartın altında ve yanında görünen yerler; yalnız orada iner), `-c` çevre (soluk), `-r` ülke nötr kabartma, `-n` ülke doğal renk, `-p` ülke levhası (ana sayfa ve Genel'deki Harita kutusu), `world.webp` dünya. Pencereler `js/relief-index.js`.
 - Çok yakında görsel bulanıklaşacağı için düz renge geçilir (`--deep`).
 
 ## 11. Sınama ve yayın
@@ -253,7 +262,7 @@ node tools/verify-packs.cjs        paket şeması, kimlikler, fotoğraf kaydı, 
 node tools/test-play.cjs           bütün ülkelerde her soru ve ipucu üretilir, cevap ve metin denetlenir
 node tools/verify-data.cjs  verify-names.cjs  verify-scripts.cjs  test-geom.cjs     Vietnam ve Güney Asya verisi, geometri
 node tools/route-regions.cjs       yol çizgisi ↔ paket (Rusya); Türkiye için: route-regions.cjs turkiye
-python3 tools/qa_contract.py       her ülke × her bölüm × 2 boyut: hata, tek ayar düğmesi, taşma (Playwright + Chrome)
+python3 tools/qa_contract.py       her ülke × her bölüm × 2 boyut: hata, tek ayar düğmesi, taşma, kesilen yazı, kartın ekrana sığması, üst üste binen iğne (Playwright + Chrome)
 python3 tools/shot.py 390x844 a.png "#mexico-yerel"     ekran görüntüsü; GÖZLE bak
 node tools/verify-photos.mjs       fotoğraf eklediysen (internet ister)
 node tools/build-pages.cjs         EN SON: statik sayfalar, 404, sitemap, index.html SSR ve ?v= damgaları
@@ -261,7 +270,7 @@ python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek
 ```
 
 - **css ya da js değiştiyse `build-pages.cjs` çalışmadan yayınlama:** dosyalar bir gün önbellekte kalır, yeni sürüm `?v=` damgasıyla gelir.
-- Ekran görüntüsü: 1280, 390, 320 ve yan yatmış telefon (740×360); açık ve koyu tema. Taşma, kesik yazı, boş kart, kırık harf ara.
+- Ekran görüntüsü: 1440×790, 1280×640, 1024×768, 390, 320 ve yan yatmış telefon (740×360). Taşma, kesik yazı, boş kart, kırık harf ara.
 - Yayın: `git push origin main`. Alan adı ve reklam: `tools/set_domain.py`, `REKLAM-REHBERI.md`.
 - Üreticiler (yalnız gerektiğinde): `build-places.cjs` (yer adları; kaynak paketler başında), `build-relief.py` + `dump-relief-geo.cjs`, `build-fonts.py`, `build-script-fonts.py` (Güney Asya'ya yeni sözcük eklenince), `build-icons.py` (simgeler, og-image).
 
@@ -278,7 +287,9 @@ python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek
 | Yol anahtarında Latin M yazmak (Kiril М yerine) | §9c |
 | css/js değiştirip `build-pages.cjs` çalıştırmamak | Kullanıcı eski sürümü görür |
 | Boş laf, ok, orta nokta, uzun çizgi, ünlem | §4.5, §7 |
-| Yalnızca masaüstünde denemek | §11: 390 px, 320 px, yan yatmış, koyu tema |
+| Yalnızca masaüstünde denemek | §11: 390 px, 320 px, yan yatmış |
+| Bilgiyi dar bir yan sütuna sıkıştırmak, haritanın yanında boş beyaz sütun bırakmak | §4.2: kart, fotoğraf ve harita üstü şerit |
+| Haritanın karasını kutuyla kapatmak | §4.1: iğneler çevreye dizilir, balon yalnız dokununca |
 
 ## 13. Vietnam ve Güney Asya
 Bu iki bölgenin verisi paket biçiminde değildir ama ekranları ortaktır: `view-map.js`, `guide.js`, `play.js`. Kendilerine özel olan yalnızca konu sayfaları (`view-guide.js`, `view-alfabe.js`) ve oyun kartlarıdır (`play-vn.js`, `play-as.js`).
@@ -330,5 +341,13 @@ Türkiye'ye belediye adı ve bölgesel görünüm; konu sınırı 3 (Türkiye 4)
   Yön levhasında en çok görünen şey şehir adıdır; adın ilini bilmek oyunda doğrudan cevaptır. Yalnız aramada çalışır, soru olmaz, haritada yazmaz: "az ve keskin" bozulmaz.
 - Hindistan posta kodu tablosu 164.912 postanelik açık dizinle (npm `india-pincode`) karşılaştırıldı (sapma on binde beş); iki eyalete bölünen aralıklar üçüncü haneyle ayrıldı.
 - Rehber sayfalarına (`rehber/*.html`) uygulamadaki fotoğraflar eklendi; künye her birinin altında.
+
+**23 Aralık 2026: ülke sayfaları haritanın üstüne taşındı, gece modu kalktı** (kullanıcı: "anasayfa aşırı güzel olmuş; ama ülkeye girdiğimizde bilgiler çok sıkışık bir köşede kalıyor, haritayı da kaldırmamamız lazım; haritanın üzerinde görebileceğimiz şekilde bir şey mi yapsak; gece modunu da kaldırabiliriz").
+- Harita bütün ülke sayfalarında sayfanın tamamını kaplar; solda sabit sütun yok, bilgi haritanın üstünde duran geniş kartta (§4.2). Ana sayfanın görünümüne dokunulmadı; Genel sayfası onun devamı oldu.
+- Fotoğraf büyüdü: konu sayfasında görüntüleyici, soruda kartın eni kadar. Fotoğraflar haritada da var: her kartın iğnesi, çevrede dizili (§4.1).
+- Haritada bir ile dokununca balonda adı, kodu ve orada görülenler çıkar; düğmesi o fotoğrafı açar.
+- Cevap ve "Sonraki soru" haritanın altına, "Tahmin et" de oraya alındı (GeoGuessr'daki yeri).
+- Harita bölümünde her bölgenin yanında ne görüldüğü yazar; il kartında önce fotoğraf.
+- Gece modu, düğmesi, renkleri ve kaydı silindi. Eski kayıttaki `set.theme` okunmaz, zararı yoktur.
 
 **Öneriler (karar değil).** Türkiye'nin alan kodu sayfasına gerçek dükkân tabelası; Japonya'da diğer şirketlerin direk levhası; Brezilya'nın merdiven direği için yuvaları görünen bir fotoğraf. Liste: `FOTOGRAF-LISTESI.md`.

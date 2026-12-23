@@ -15,4 +15,4 @@ Canlı: https://atlas.gorkemugurguler.workers.dev (GitHub `main` gönderilince C
 - **Uydurma yok.** Fotoğraf yalnız Wikimedia Commons; yazar ve lisans satırı kaldırılmaz. Belgelenmemiş levha düzeni çizilmez.
 - Metin kısa ve açık. Ekranda ok, orta nokta, uzun çizgi, ünlem ve boş laf yok.
 - `vietatlas.v1`, SRS anahtarları, birim kimlikleri ve adresler değişmez. Geometri dosyalarını `grep`/`cat` ile açma.
-- Bitirmeden önce: `node tools/verify-packs.cjs`, `node tools/test-play.cjs`, `python3 tools/qa_contract.py`; masaüstü, 390 px ve koyu tema ekran görüntüsü; **en son `node tools/build-pages.cjs`** (css/js sürüm damgası).
+- Bitirmeden önce: `node tools/verify-packs.cjs`, `node tools/test-play.cjs`, `python3 tools/qa_contract.py`; masaüstü (1440×790) ve 390 px ekran görüntüsü; **en son `node tools/build-pages.cjs`** (css/js sürüm damgası).

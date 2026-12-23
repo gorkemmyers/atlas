@@ -6,13 +6,12 @@
 @font-face { font-family: "Atlas Overpass"; font-weight: 400 800; font-display: swap; src: url(../assets/fonts/overpass-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
+  color-scheme: only light;
   --bg: #edf2f1; --surface: #fbfcfb; --surface-2: #e2eae9; --ink: #17323a; --ink-2: #41595f; --ink-3: #5c7279; --line: rgba(23, 50, 58, .12); --sea: #c6dce3;
   --accent: #c2402f; --sign: #1d62a3; --mark: #ffd95e;
   --q0: #45a595; --q1: #8a7bcb; --q2: #e2ab3e; --q3: #d07aa8; --q4: #5596d3; --q5: #78b65c; --q6: #df7a58; --q7: #bcc243; --q8: #7f9fae; --q9: #d3906b; --q10: #ab925b; --q11: #57b7c3;
   --tone-blue: #1d62a3; --tone-green: #1d7449; --tone-red: #bd3a2f; --tone-amber: #a0660c; --tone-violet: #7b4a97; --tone-teal: #147478; --tone-indigo: #4552a3; --tone-rose: #ad3a63; --tone-olive: #667320; --tone: #17323a;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0f1d22; --surface: #15272d; --surface-2: #1d333a; --ink: #e7eeed; --ink-2: #b4c5c8; --ink-3: #8ea3a8; --line: rgba(231, 238, 237, .14); --sea: #0e232b; --accent: #f0806c; --sign: #7fb7ea; --tone-blue: #2f77b8; --tone-green: #2a8759; --tone-red: #c84d41; --tone-amber: #b0761d; --tone-violet: #8d5cab; --tone-teal: #21868b; --tone-indigo: #5a68bb; --tone-rose: #bd4c74; --tone-olive: #7a8830; --tone: #35525b; } }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #0f1d22; --surface: #15272d; --surface-2: #1d333a; --ink: #e7eeed; --ink-2: #b4c5c8; --ink-3: #8ea3a8; --line: rgba(231, 238, 237, .14); --sea: #0e232b; --accent: #f0806c; --sign: #7fb7ea; --tone-blue: #2f77b8; --tone-green: #2a8759; --tone-red: #c84d41; --tone-amber: #b0761d; --tone-violet: #8d5cab; --tone-teal: #21868b; --tone-indigo: #5a68bb; --tone-rose: #bd4c74; --tone-olive: #7a8830; --tone: #35525b; }
 .tone-blue { --tone: var(--tone-blue); } .tone-green { --tone: var(--tone-green); } .tone-red { --tone: var(--tone-red); } .tone-amber { --tone: var(--tone-amber); } .tone-violet { --tone: var(--tone-violet); } .tone-teal { --tone: var(--tone-teal); } .tone-indigo { --tone: var(--tone-indigo); } .tone-rose { --tone: var(--tone-rose); } .tone-olive { --tone: var(--tone-olive); }
 
 *, *::before, *::after { box-sizing: border-box; }

@@ -27,18 +27,18 @@
   var KINDS = { reg: 'Yazıdan yer', foto: 'Fotoğraf', pair: 'Benzer yazılar', loc: 'Yer adı', pin: 'Posta kodu' };
   var ALL_KINDS = ['reg', 'foto', 'pair', 'loc', 'pin'];
   var CATS = [
-    { id: 'yer', label: 'Yazıdan yer', kinds: ['reg', 'foto'] },
-    { id: 'cift', label: 'Benzer yazılar', kinds: ['pair'] },
-    { id: 'harita', label: 'Yer adı', kinds: ['loc'] },
+    { id: 'yer', label: 'Yazıdan yer', photo: 'as-taml-1', kinds: ['reg', 'foto'] },
+    { id: 'cift', label: 'Benzer yazılar', photo: 'as-telu-2', kinds: ['pair'] },
+    { id: 'harita', label: 'Yer adı', photo: 'in-delhi-1', kinds: ['loc'] },
     { id: 'pin', label: 'Posta kodu', kinds: ['pin'] }
   ];
   var PRESETS = [
     { id: 'karisik', title: 'Karma tekrar', sub: 'Hepsinden, unutmaya başladıkların önce', main: true, kinds: ALL_KINDS },
-    { id: 'foto', title: 'Fotoğraftaki tabela', sub: 'Gerçek tabelaya bak, haritada yerine dokun', kinds: ['foto'] },
+    { id: 'foto', title: 'Fotoğraftaki tabela', sub: 'Gerçek tabelaya bak, haritada yerine dokun', photo: 'as-beng-4', kinds: ['foto'] },
     { id: 'yer', title: 'Yazıdan yer bul', sub: 'Yazının biçimini tanı, haritada yerine dokun', kinds: ['reg', 'foto'] },
     { id: 'cift', title: 'Benzer yazıları ayır', sub: 'İki tabeladan hangisi sorulan eyaletin?', kinds: ['pair'] },
-    { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil', kinds: ['reg', 'foto', 'pair'], scope: ['south'] },
-    { id: 'pin', title: 'Posta kodu', sub: 'Altı haneli kodun ilk iki hanesinden eyaleti bul', kinds: ['pin'] },
+    { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil', photo: 'in-dir-ta-1', kinds: ['reg', 'foto', 'pair'], scope: ['south'] },
+    { id: 'pin', title: 'Posta kodu', sub: 'Altı haneli kodun ilk iki hanesinden eyaleti bul', photo: 'in-pin-1', kinds: ['pin'] },
     { id: 'harita', title: 'Eyalet ve başkent adı', sub: 'Latin harfli tabeladaki adı haritada bul', kinds: ['loc'] }
   ];
 

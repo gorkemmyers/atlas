@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kabartma zeminleri: Natural Earth (kamu malı) arazi örtüsü ve gölgeli kabartma, her ülkenin kendi izdüşümünde webp.
-   Çıktı: <id>-c.webp (çevre, soluk), <id>-n.webp (ülke, doğal renk), <id>-r.webp (ülke, nötr kabartma), <id>-p.webp (ülke sayfası levhası), world.webp, relief-index.js
+   Çıktı: <id>-c.webp (çevre, soluk), <id>-f.webp (uzak çevre: geniş ekranda bilgi kartının altı), <id>-n.webp (ülke, doğal renk), <id>-r.webp (ülke, nötr kabartma), <id>-p.webp (ülke sayfası levhası), world.webp, relief-index.js
    Yeni ülke eklerken:
      1. Kaynak (bir kez): Natural Earth 10m "Natural Earth I with Shaded Relief" (NE1_HR_LC) ve "Gray Earth/Shaded Relief" (SR_HR), 21600x10800.
         naturalearthdata.com'dan ya da PyPI basemap-data-hires / naturalearth raster paketlerinden. numpy dizisi olarak kaydet: $RELIEF/lc.npy (BGR, uint8), $RELIEF/sr.npy (uint8).
@@ -68,6 +68,8 @@ def fill(rings_list, win, w, h, ss=3):
         if len(cs)>1: np.maximum(m,t,out=m)
     return cv2.resize(m,(w,h),interpolation=cv2.INTER_AREA)
 
+PAPER=np.array([240,239,232],np.float32)/255
+SEA=np.array([244,250,250],np.float32)/255
 LAND=json.load(open(D+'json/world.json'))
 def land_units(G, win):
     out=[]
@@ -84,22 +86,33 @@ def save(path, rgb, a=None, q=70):
     if a is not None: im=np.dstack([im,a])
     cv2.imwrite(path, im, [cv2.IMWRITE_WEBP_QUALITY,q]); return os.path.getsize(path)
 
-def region(id, out, win, pxc, ppu, q=(58,70,62)):
-    G=json.load(open(D+'json/'+id+'.json')); units=list(G['u'].values())
-    # --- çevre
-    a,b,upp=sample(G,win,pxc); h,w=b.shape
-    lm=fill(land_units(G,win),win,w,h); cm=fill(units,win,w,h); lm=np.maximum(lm,cm)
+def around(G, units, win, px, R):
+    """ülkenin çevresi: soluk kara, kıyısı ışıklı saydam deniz. R: kıyı ışığının genişliği (harita birimi)"""
+    a,b,upp=sample(G,win,px); h,w=b.shape
+    lm=np.maximum(fill(land_units(G,win),win,w,h),fill(units,win,w,h))
     col=grade(a)*np.clip(shade(b,.85),.45,1.1)[...,None]
-    paper=np.array([240,239,232],np.float32)/255
-    col=col*.50+paper*.50
-    # kıyı ışığı: denizde kıyıya yakın açık ton
+    col=col*.50+PAPER*.50
     dist=cv2.distanceTransform(glowmask(lm,60),cv2.DIST_L2,5)*upp       # birim (~km)
-    R=max(26, (win[2]-win[0])*.012)
     glow=np.clip(1-dist/R,0,1)**1.5*.46
     A=np.where(lm>=128, lm, np.maximum(lm, (glow*255))).astype(np.uint8)
     lw=(lm.astype(np.float32)/255)[...,None]
-    sea=np.array([244,250,250],np.float32)/255
-    rgb=col*lw+sea*(1-lw)
+    return col*lw+SEA*(1-lw), A, w, h
+
+def far(id, out, win, px, R, q=46):
+    """uzak çevre: geniş ekranda bilgi kartının altında ve yanında kalan yerler; düşük çözünürlük, kenarları denize karışır"""
+    G=json.load(open(D+'json/'+id+'.json')); units=list(G['u'].values())
+    rgb,A,w,h=around(G,units,win,px,R)
+    top=(G['yTop']-179.)*G['K']; ys=(np.arange(h)+.5)/h*(win[3]-win[1])+win[1]      # 85. enlemin ötesi yok
+    m=int(w*.035); ex=np.minimum(np.arange(w),np.arange(w)[::-1])/m; ey=np.minimum(np.arange(h),np.arange(h)[::-1])/m
+    f=np.clip(np.minimum(ex[None,:],ey[:,None]),0,1)*np.clip((ys-top)/(m*(win[2]-win[0])/w),0,1)[:,None]
+    A=(A*f).astype(np.uint8)
+    print('uzak',id,(w,h),save(out+id+'-f.webp',rgb,A,q)//1024,'KB'); sys.stdout.flush()
+    return [round(v,1) for v in win]
+
+def region(id, out, win, pxc, ppu, q=(58,70,62)):
+    G=json.load(open(D+'json/'+id+'.json')); units=list(G['u'].values())
+    # --- çevre
+    rgb,A,w,h=around(G,units,win,pxc,max(26,(win[2]-win[0])*.012))
     sz=[save(out+id+'-c.webp',rgb,A,q[0])]
     # --- ülke
     bb=G['bbox']; m=6; cw=[bb[0]-m,bb[1]-m,bb[2]+m,bb[3]+m]; px=int(round((cw[2]-cw[0])*ppu))
@@ -113,8 +126,6 @@ def region(id, out, win, pxc, ppu, q=(58,70,62)):
     print(id,'c',(w,h),'ülke',(w2,h2),'KB',[round(x/1024) for x in sz], 'win',[round(v) for v in win],'cw',[round(v,1) for v in cw]); sys.stdout.flush()
     return {'c':[round(v,1) for v in win],'n':[round(v,1) for v in cw]}
 
-PAPER=np.array([240,239,232],np.float32)/255
-SEA=np.array([244,250,250],np.float32)/255
 def plate(id, out, win, px, q=74, fade=.60):
     """ana sayfa levhası: ülke doğal renkte, çevre soluk, deniz saydam (kıyı ışığı alfa)"""
     G=json.load(open(D+'json/'+id+'.json')); units=list(G['u'].values())
@@ -178,17 +189,30 @@ CFG={ # çevre genişlik, yükseklik (birim), çevre px, ülke px/birim, levha p
  'brazil':   (10500,8800,2000,.48,[-500,-250,4500,4650],850),
  'mexico':   (7200,7000,2000,.65,[-250,-60,3450,2540],900),
  'guneykore':(2200,2000,1500,1.7,[-60,20,1020,900],850) }
+FAR={ # uzak çevre penceresi (birim) ve genişlik (px)
+ 'vietnam':  ([-3000,-700,2600,2300],1300),
+ 'guneyasya':([-4700,-1500,6400,5200],1400),
+ 'russia':   ([-25500,-5200,21300,19600],1700),
+ 'turkiye':  ([-3500,-1500,3000,2500],1400),
+ 'japan':    ([-4300,-1700,5200,4600],1300),
+ 'indonesia':([-7600,-3900,6600,5800],1600),
+ 'brazil':   ([-6700,-2300,7500,6600],1400),
+ 'mexico':   ([-5600,-2500,5400,4700],1400),
+ 'guneykore':([-1200,-600,1600,1500],1200) }
 VAR={'vietnam':'VN_GEO','guneyasya':'AS_GEO','russia':'RU_GEO','turkiye':'TR_GEO','japan':'JP_GEO','indonesia':'ID_GEO','brazil':'BR_GEO','mexico':'MX_GEO','guneykore':'KR_GEO'}
 if __name__=='__main__':
     out=sys.argv[1].rstrip('/')+'/'; os.makedirs(out,exist_ok=True); what=sys.argv[2:] or ['all']
-    ids=list(CFG) if 'all' in what else [x for x in what if x in CFG]; meta={}
+    ids=list(CFG) if 'all' in what or not [x for x in what if x in CFG] else [x for x in what if x in CFG]; meta={}
     for id in ids:
         G=json.load(open(D+'json/'+id+'.json')); bb=G['fit']; cx,cy=(bb[0]+bb[2])/2,(bb[1]+bb[3])/2
         ww,hh,pxc,ppu,pw,ppx=CFG[id]; win=[cx-ww/2,cy-hh/2,cx+ww/2,cy+hh/2]
         if id=='russia': win=[-3800,-2600,21200,13900]
-        m=region(id,out,win,pxc,ppu); meta[id]=dict(geo=VAR[id],**m)
+        if '--uzak' in what:
+            fw,fpx=FAR[id]; far(id,out,fw,fpx,max(26,(win[2]-win[0])*.012)); continue
+        m=region(id,out,win,pxc,ppu); fw,fpx=FAR[id]
+        meta[id]=dict(geo=VAR[id],f=far(id,out,fw,fpx,max(26,(win[2]-win[0])*.012)),**m)
         plate(id,out,pw,ppx)
-    if 'all' in what or 'world' in what: world(out)
-    if 'all' in what:
+    if ('all' in what or 'world' in what) and '--uzak' not in what: world(out)
+    if 'all' in what and '--uzak' not in what:
         js='/* relief-index.js — kabartma görsellerinin harita penceresi (harita birimi). tools/build-relief.py üretir; elle değiştirme. */\n(function (g) { g.ATLAS_RELIEF = '+json.dumps(meta,separators=(',',':'))+'; })(typeof window !== \'undefined\' ? window : globalThis);\n'
         open(out+'relief-index.js','w',encoding='utf8').write(js)

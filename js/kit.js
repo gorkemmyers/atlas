@@ -327,9 +327,11 @@
     lightbox = { close: close };
   }
   Kit.lightbox = openLightbox;
+  Kit.closeLightbox = function () { if (lightbox) lightbox.close(); };
 
   /* set: kümeId (PHOTO_SETS) ya da anahtar dizisi.
-     opts: { compact, label, quiz: açıklama ve işaretler gizli (cevabı sızdırmasın), plain: açıklama yalnızca büyütünce }
+     opts: { compact, label, quiz: açıklama ve işaretler gizli (cevabı sızdırmasın), plain: açıklama yalnızca büyütünce,
+             loop: sondan başa döner, count(n): sayaç yazısı, onChange(n): görünen fotoğraf değişti } · fig.go(n): o fotoğrafa geç
      Fotoğraflar görünür olunca yüklenir; yalnızca soru fotoğrafı hemen istenir. */
   Kit.carousel = function (set, opts) {
     opts = opts || {};
@@ -345,22 +347,21 @@
     var count = h('span', { 'class': 'pc-count', 'aria-live': 'polite' });
     var capEl = h('p', { 'class': 'pc-cap' });
     var legendBox = h('div', { 'class': 'pc-legend-wrap' });
-    var cur = 0;
+    var cur = 0, hold = 0, tick = 0;
     var slides = keys.map(function (k, idx) {
       var p = Kit.photo(k);
       var c = cropOf(p), w = p.crop ? stdWidth(380 / c.w * 1.4, p.d ? p.d[0] : 0) : 960;
       var im = h('img', { 'class': 'pc-img', alt: opts.quiz ? 'Fotoğraf' : (p.cap || ''), loading: idx === 0 && opts.quiz ? 'eager' : 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(k, w) });
       var art = im;
       if (p.d) {     // çerçeveli gösterim (kırpma / işaretler): çerçeve, kırpılmış bölgenin en-boy oranında ve kutuya sığar
-        var ar = (c.w * p.d[0]) / (c.h * p.d[1]), sa = opts.compact ? 1.6 : 4 / 3;
-        art = h('div', { 'class': 'pc-frame', style: 'width:' + (Math.min(1, ar / sa) * 100) + '%;height:' + (Math.min(1, sa / ar) * 100) + '%' }, im);
+        art = h('div', { 'class': 'pc-frame', style: '--ar:' + ((c.w * p.d[0]) / (c.h * p.d[1])).toFixed(4) }, im);
         im.className = 'pc-img pc-img-f';
         im.style.cssText = 'width:' + (100 / c.w) + '%;height:' + (100 / c.h) + '%;left:' + (-c.x / c.w * 100) + '%;top:' + (-c.y / c.h * 100) + '%';
         if (!opts.quiz) markEls(p, c, opts.plain).forEach(function (m) { art.appendChild(m); });
       }
       var btn = h('button', { type: 'button', 'class': 'pc-open', 'aria-label': 'Fotoğrafı büyüt', onclick: function (e) { e.stopPropagation(); openLightbox(keys, idx, { quiz: !!opts.quiz }); } }, art);
-      /* yatay fotoğraf kutuyu doldurur, dikey fotoğraf kırpılmadan sığar */
-      if (!p.d) im.addEventListener('load', function () { if (im.naturalWidth / im.naturalHeight < 1.15) im.classList.add('pc-img-tall'); });
+      /* biçimi kutuya yakın fotoğraf kutuyu doldurur; dikey ya da çok geniş fotoğraf kırpılmadan sığar */
+      if (!p.d) im.addEventListener('load', function () { var q = im.naturalWidth / im.naturalHeight / ((s.clientWidth / s.clientHeight) || 4 / 3); if (q < .8 || q > 1.45) im.classList.add('pc-img-tall'); });
       im.addEventListener('error', function () {
         var ph = h('div', { 'class': 'pc-ph' }, 'Fotoğraf yüklenemedi', opts.quiz ? null : h('a', { href: Kit.photoPage(k), target: '_blank', rel: 'noopener' }, 'Commons’ta aç'));
         if (art.parentNode) art.parentNode.replaceChild(ph, art);
@@ -370,6 +371,7 @@
       return s;
     });
     function paint(n) {
+      var was = cur;
       cur = Math.max(0, Math.min(keys.length - 1, n));
       var p = Kit.photo(keys[cur]);
       capEl.textContent = opts.quiz || opts.plain ? '' : (p.cap || '');
@@ -377,24 +379,28 @@
       U.clear(legendBox);
       if (!opts.quiz && !opts.plain && p.d) { var lg = legendEl(p); if (lg) legendBox.appendChild(lg); }
       Kit.fillCredit(credit, keys[cur], { quiz: !!opts.quiz });
-      count.textContent = (cur + 1) + ' / ' + keys.length;
+      count.textContent = opts.count ? opts.count(cur) : (cur + 1) + ' / ' + keys.length;
+      count.hidden = !count.textContent;
       fig.setAttribute('data-cur', String(cur));
+      if (opts.onChange && was !== cur) opts.onChange(cur);
     }
     function go(n) {
-      n = Math.max(0, Math.min(keys.length - 1, n));
-      var s = slides[n];
-      if (track.scrollTo) track.scrollTo({ left: s.offsetLeft - track.offsetLeft, behavior: U.reducedMotion() ? 'auto' : 'smooth' });
+      n = opts.loop ? (n + keys.length) % keys.length : Math.max(0, Math.min(keys.length - 1, n));
+      var s = slides[n], far = Math.abs(n - cur) > 1;
+      hold = far || U.reducedMotion() ? 0 : Date.now() + 700;      // yumuşak kayarken aradaki konum sayılmasın
+      if (track.scrollTo) track.scrollTo({ left: s.offsetLeft - track.offsetLeft, behavior: far || U.reducedMotion() ? 'auto' : 'smooth' });
       else track.scrollLeft = s.offsetLeft - track.offsetLeft;
       paint(n);
     }
-    var tick = 0;
+    fig.go = go; fig.step = function (d) { go(cur + d); };
+    track.addEventListener('pointerdown', function () { hold = 0; });
     track.addEventListener('scroll', function () {
       if (tick) return;
       tick = requestAnimationFrame(function () {
         tick = 0;
         var w = track.clientWidth || 1;
         var n = Math.round(track.scrollLeft / w);
-        if (n !== cur) paint(n);
+        if (n === cur) hold = 0; else if (Date.now() > hold) paint(n);
       });
     }, { passive: true });
     track.addEventListener('keydown', function (e) {
@@ -416,12 +422,14 @@
     return fig;
   };
 
-  /* galeri küçük resmi: 4:3 kutu, levhaya kırpılmış (crop yoksa kutuyu doldurur). Düğme değildir; kart dokununca açılır. */
-  Kit.thumb = function (key) {
-    var p = Kit.photo(key), c = cropOf(p), box = h('span', { 'class': 'pg-im', 'aria-hidden': 'true' });
-    var im = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(key, p.crop ? stdWidth(180 / c.w, p.d ? p.d[0] : 0) : 500) });
+  /* küçük resim: levhaya kırpılmış (crop yoksa kutuyu doldurur). Düğme değildir; kart dokununca açılır.
+     o: { ratio: kutunun eni / boyu (4/3), w: ekrandaki eni (150; yoğun ekran için iki katına yakın görsel iner), cls } */
+  Kit.thumb = function (key, o) {
+    o = o || {};
+    var p = Kit.photo(key), c = cropOf(p), R = o.ratio || 4 / 3, w = o.w || 150, box = h('span', { 'class': 'pg-im' + (o.cls ? ' ' + o.cls : ''), 'aria-hidden': 'true' });
+    var im = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(key, p.crop ? stdWidth(w / c.w, p.d ? p.d[0] : 0) : w > 260 ? 960 : w > 165 ? 500 : 330) });
     if (p.crop && p.d) {     // kırpılan bölge kutuyu tam örter
-      var ar = (c.w * p.d[0]) / (c.h * p.d[1]), k = ar > 4 / 3 ? ar / (4 / 3) : 1, m = ar > 4 / 3 ? 1 : (4 / 3) / ar;
+      var ar = (c.w * p.d[0]) / (c.h * p.d[1]), k = ar > R ? ar / R : 1, m = ar > R ? 1 : R / ar;
       im.style.cssText = 'position:absolute;max-width:none;width:' + (100 / c.w * k) + '%;height:' + (100 / c.h * m) + '%;left:' + (-c.x / c.w * 100 * k - (k - 1) * 50) + '%;top:' + (-c.y / c.h * 100 * m - (m - 1) * 50) + '%';
     }
     im.addEventListener('error', function () { im.hidden = true; });

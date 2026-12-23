@@ -57,7 +57,7 @@
       groups: function () {
         return ORDER.map(function (sid) {
           var ids = D.statesOf(sid, true);
-          return { key: sid, label: S[sid].yer, el: function () { return A.sp(sid, sid === 'latn' ? 'Abc' : A.sample(sid)[0]); }, sub: S[sid].yer, cls: 's' + S[sid].cls, ids: ids,
+          return { key: sid, label: S[sid].yer, el: function () { return A.sp(sid, sid === 'latn' ? 'Abc' : A.sample(sid)[0]); }, cue: S[sid].gist, cls: 's' + S[sid].cls, ids: ids,
             card: function (o) { return A.scriptCard(sid, { onPlace: o.onSelect, onScript: o.onGroup }); } };
         });
       },

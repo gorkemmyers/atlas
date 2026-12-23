@@ -51,11 +51,11 @@
   ];
   const ALL_KINDS = CATS.reduce((a, c) => a.concat(c.kinds), []);
   const PRESETS = [
-    { id: 'karma', title: 'Karma tekrar',        sub: 'Hepsinden, unutmaya başladıkların önce', main: true, kinds: ALL_KINDS },
+    { id: 'karma', title: 'Karma tekrar',        sub: 'Hepsinden, unutmaya başladıkların önce', main: true, photo: 'vn-alan-2', photo: 'vn-ad-3', photo: 'vn-ad-2', photo: 'vn-nw-2', kinds: ALL_KINDS },
     { id: 'alan',  title: 'Telefon numarası',    sub: 'Tabeladaki 02xx kodundan ili bul',       kinds: ['a2p'] },
     { id: 'tur',   title: 'İl adı',              sub: 'Adres satırındaki ili haritada bul',     kinds: ['loc'] },
     { id: 'yer',   title: 'Yol tabelası',        sub: 'Şehir ve kasaba adından ili bul',        kinds: ['cap', 'plc'] },
-    { id: 'ad',    title: 'Ad kalıbı',           sub: 'Bình, Quảng, Hà: ad hangi yöne işaret eder', kinds: ['syl', 'nm2m'] },
+    { id: 'ad',    title: 'Ad kalıbı',           sub: 'Bình, Quảng, Hà: ad hangi yöne işaret eder', photo: 'vn-ad-1', kinds: ['syl', 'nm2m'] },
     { id: 'bolge', title: 'Manzara',             sub: 'Fotoğraftaki araziden bölgeyi bul',      kinds: ['regloc'] }
   ];
   /* tabelada geçmeyecek Türkçe açıklamalı adlar ve birden çok ilde bulunan adlar sorulmaz */

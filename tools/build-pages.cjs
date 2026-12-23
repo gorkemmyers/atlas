@@ -31,8 +31,8 @@ function shell(o) {     // o: { file, title, desc, body, tone, noindex, ld }
 <title>${e(o.title)}</title>
 <meta name="description" content="${e(o.desc)}">
 ${o.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${url}">`}
-<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15272d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfcfb">
+<meta name="color-scheme" content="only light">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Atlas">
 <meta property="og:title" content="${e(o.title)}">
@@ -150,7 +150,7 @@ W('404.html', shell({ file: '404.html', title: 'Sayfa bulunamadı | Atlas', desc
 let ix = R('index.html');
 const DESC = 'GeoGuessr’da ülkeyi bildikten sonra bölgeyi bulmayı çalıştıran ücretsiz Türkçe site: alan kodu, yol numarası, tabeladaki yazı ve manzara; haritalı pratik ve simülasyon.';
 ix = ix.replace(/<title>[\s\S]*?<\/title>/, '<title>Atlas: GeoGuessr bölge tahmin rehberi</title>').replace(/(<meta name="description" content=")[^"]*/, '$1' + DESC).replace(/(<meta property="og:title" content=")[^"]*/, '$1Atlas: GeoGuessr bölge tahmin rehberi').replace(/(<meta property="og:description" content=")[^"]*/, '$1' + DESC)
-  .replace(/<meta name="theme-color"[^>]*>(\n<meta name="theme-color"[^>]*>)?/, '<meta name="theme-color" content="#fbfcfb" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#15272d" media="(prefers-color-scheme: dark)">')
+  .replace(/<meta name="theme-color"[^>]*>(\n<meta name="(?:theme-color|color-scheme)"[^>]*>)?/, '<meta name="theme-color" content="#fbfcfb">\n<meta name="color-scheme" content="only light">')
   .replace(/<!-- META:SEO:START -->[\s\S]*?<!-- META:SEO:END -->/, `<!-- META:SEO:START -->
 <link rel="canonical" href="${SITE}/">
 <meta property="og:url" content="${SITE}/">

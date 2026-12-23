@@ -37,7 +37,7 @@
   };
 
   function mount(root, app) {
-    var day = U.today(), L = app.layout(root), sheet = L.sheet, st = state(), counted = !(st.last && st.last.d === day);
+    var day = U.today(), L = app.layout(root, { w: 'photo' }), sheet = L.sheet, st = state(), counted = !(st.last && st.last.d === day);
     var top = h('div', { 'class': 'p-top' }), body = h('div', { 'class': 'p-body' });
     L.panel.appendChild(top); L.panel.appendChild(body);
     var gm = new Play.Game(app, L, top, body, {
@@ -79,7 +79,7 @@
     }
     function result(game) {
       var ok = game.rounds.filter(function (r) { return r.ok; }).length, days = streak(), max = N * 5000;
-      U.clear(top); U.clear(body); U.toPanel(null);
+      U.clear(top); U.clear(body); L.size('stat'); U.toPanel(null);
       top.appendChild(h('div', { 'class': 'p-title' }, h('h2', {}, 'Günün turu'), h('div', { 'class': 'p-meta' }, trDate(day))));
       var tot = h('b', {}, U.fmtInt(game.score));
       body.appendChild(h('div', { 'class': 'sum-head' }, UI.ring(game.score / max, 104, 'Puan oranı'),

@@ -31,7 +31,7 @@ node tools/test-play.cjs               # her soru ve ipucu üretilir
 node tools/verify-data.cjs ; node tools/verify-names.cjs ; node tools/verify-scripts.cjs ; node tools/test-geom.cjs
 node tools/route-regions.cjs ; node tools/route-regions.cjs turkiye     # yola dokunduysan
 python3 tools/qa_contract.py           # her ülke × her bölüm × 2 ekran boyu
-python3 tools/shot.py 390x844 /tmp/a.png "#mexico-yerel"                # gözle bak; 1280, 390, 320, 740×360, koyu tema
+python3 tools/shot.py 390x844 /tmp/a.png "#mexico-yerel"                # gözle bak; 1440x790, 1024x768, 390, 320, 740x360
 node tools/verify-photos.mjs           # fotoğraf eklediysen (internet ister)
 node tools/build-pages.cjs             # EN SON: statik sayfalar + css/js sürüm damgası. Çalıştırmazsan kullanıcı eski sürümü görür
 ```

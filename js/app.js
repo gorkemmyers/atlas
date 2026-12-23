@@ -1,4 +1,4 @@
-/* app.js — kabuk: tek üst çubuk (marka, ülke seçici, ülkenin sekmeleri, araçlar), yönlendirme, tema.
+/* app.js — kabuk: tek üst çubuk (marka, ülke seçici, ülkenin sekmeleri, arama), yönlendirme.
    Adresler: #ana · #gunluk (günün turu) · #<ülke> (ülke sayfası) · #<ülke>-<alan> (ör. #vietnam-pratik). Ülkeler regions.js'te. */
 (function (g) {
   'use strict';
@@ -12,18 +12,42 @@
     inst: null,
     sheet: null,
     mode: 'wide',      // 'sheet' (telefon dikey) · 'rail' (telefon yan) · 'wide' (geniş ekran)
-    /* her ekran: harita sahnesi + panel. Dar dikey ekranda panel haritanın üstündeki alt panel olur. */
+    /* her ekran: harita sahnesi + onun üstünde bilgi kartı. Telefonda kart alttan açılan panel olur (js/sheet.js).
+       o.w = kartın eni (css › [data-w]): home (Genel) · read (konu) · list, unit (Harita) · menu · photo, sign, mc (soru) · stat */
     layout: function (root, o) {
       var stage = h('section', { 'class': 'stage', 'aria-label': 'Harita' });
-      var panel = h('aside', { 'class': 'panel' + (o && o.wide ? ' panel-wide' : '') });
-      var lay = h('div', { 'class': 'layout' + (o && o.wide ? ' layout-wide' : '') }, stage, panel);
+      var panel = h('aside', { 'class': 'panel' });
+      var lay = h('div', { 'class': 'layout', 'data-w': (o && o.w) || 'stat' }, stage, panel);
       root.appendChild(lay);
-      var sheet = new g.Sheet(lay, panel);
+      var sheet = new g.Sheet(lay, panel), foot = null, bar = null;
       app.sheet = sheet;
-      var foot = null;
+      /* geniş ekran: kartı gizle, haritanın tamamını gör */
+      var tg = h('button', { type: 'button', 'class': 'side-tg', onclick: function () { side(lay.classList.contains('is-closed')); } }, UI.icon('chev', 18));
+      function side(open) {
+        lay.classList.toggle('is-closed', !open);
+        tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+        tg.title = open ? 'Kartı gizle, haritanın tamamını gör' : 'Kartı aç'; tg.setAttribute('aria-label', tg.title);
+        sheet.side(true);
+      }
+      side(true);
+      panel.appendChild(tg);
       return {
-        stage: stage, panel: panel, sheet: sheet,
+        lay: lay, stage: stage, panel: panel, sheet: sheet,
         bind: function (map) { sheet.bind(map); },
+        /* kartın eni değişir, harita kalan yere yeniden sığar */
+        size: function (w) {
+          if (lay.classList.contains('is-closed')) side(true);
+          if (lay.getAttribute('data-w') === w) return;
+          lay.setAttribute('data-w', w); sheet.side();
+        },
+        /* geniş ekran: haritanın altındaki şerit ("Tahmin et", cevap, "Sonraki soru"). Soru haritada cevaplanır, göz oradadır.
+           Telefonda kullanılmaz, aynı içerik panele girer. */
+        bar: function (node) {
+          if (bar) lay.removeChild(bar);
+          bar = node ? h('div', { 'class': 'map-bar' }, node) : null;
+          if (bar) lay.appendChild(bar);
+          sheet.bar = bar; sheet.side(true);
+        },
         /* sabit alt şerit: İpucu, Sonraki gibi her an erişilecek eylemler · boş verilirse gizlenir */
         foot: function (nodes) {
           if (!foot) { foot = h('div', { 'class': 'p-foot', hidden: true }); panel.appendChild(foot); }
@@ -98,7 +122,7 @@
     applyMode();
   }
 
-  var appEl, brandEl, viewEl, switchBtn, tabsEl, themeBtn, pickEl = null, mounted = null, builtFor = undefined;
+  var appEl, brandEl, viewEl, switchBtn, tabsEl, pickEl = null, mounted = null, builtFor = undefined;
 
   /* ---- ülke seçici ---- */
   function badge(r) { return h('i', { 'class': 'rbadge tone-' + r.tone }, r.code); }
@@ -308,7 +332,7 @@
     var region = hub ? null : p.region, sec = hub ? null : p.section;
     /* eski adresleri (#rehber) yeni adrese çevir: geri tuşu bozulmaz, hashchange tetiklenmez */
     if (!hub && p.canon !== raw) { try { history.replaceState(null, '', '#' + p.canon); } catch (e) { /* kısıtlı çerçeve */ } }
-    closePicker();
+    closePicker(); g.Kit.closeLightbox();      // telefonda geri tuşu: büyütülmüş fotoğraf yeni sayfanın üstünde kalmasın
     if (mounted) { try { mounted.destroy(); } catch (e) { /* yok say */ } mounted = null; }
     if (app.sheet) { app.sheet.destroy(); app.sheet = null; }
     U.clear(viewEl);
@@ -346,26 +370,6 @@
     });
   }
 
-  /* ---- tema ---- */
-  function systemDark() { try { return g.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } }
-  function isDark() {
-    var t = document.documentElement.getAttribute('data-theme');
-    return t ? t === 'dark' : systemDark();
-  }
-  function applyTheme(t) {
-    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-    else document.documentElement.removeAttribute('data-theme');
-    paintThemeBtn();
-  }
-  function paintThemeBtn() {
-    if (!themeBtn) return;
-    U.clear(themeBtn);
-    var dark = isDark();
-    themeBtn.appendChild(UI.icon(dark ? 'sun' : 'moon', 20));
-    themeBtn.setAttribute('aria-label', dark ? 'Açık temaya geç' : 'Koyu temaya geç');
-    themeBtn.title = dark ? 'Açık tema' : 'Koyu tema';
-  }
-
   /* marka işareti: kilometre taşı (A harfi Overpass 800'den çizim) */
   var MARK_A = 'M8.34 28 12.86 16.4H15.13L19.66 28H17.07L16.18 25.67H11.8L10.93 28ZM12.6 23.48H15.38L14.33 20.77Q14.28 20.64 14.21 20.48Q14.14 20.32 14.09 20.15Q14.03 19.99 13.99 19.86Q13.95 19.99 13.89 20.15Q13.83 20.32 13.76 20.48Q13.7 20.64 13.65 20.77Z';
   function brandMark() {
@@ -388,10 +392,7 @@
     watchStrip(tabsEl);
     appEl.appendChild(tabsEl);
     var findBtn = h('button', { type: 'button', 'class': 'icon-btn', id: 'btn-region-search', 'aria-label': 'Ülke ara', title: 'Ülke ara', onclick: function () { openPicker({ focusSearch: true }); } }, UI.icon('search', 20));
-    themeBtn = h('button', { type: 'button', 'class': 'icon-btn', id: 'theme-btn', onclick: function () {
-      var t = isDark() ? 'light' : 'dark'; Store.data.set.theme = t; Store.save(); applyTheme(t);
-    } });
-    appEl.appendChild(h('div', { 'class': 'tools' }, findBtn, themeBtn));
+    appEl.appendChild(h('div', { 'class': 'tools' }, findBtn));
     viewEl = h('main', { 'class': 'view', id: 'view', tabindex: '-1' });
     appEl.appendChild(viewEl);
 
@@ -405,8 +406,6 @@
       }
     });
 
-    applyTheme(Store.data.set.theme);
-    try { g.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintThemeBtn); } catch (e) { /* eski tarayıcı */ }
     g.addEventListener('hashchange', route);
     ['pointerover', 'touchstart', 'focusin'].forEach(function (t) { document.addEventListener(t, warm, { passive: true }); });
     window.addEventListener('beforeunload', function () { Store.flush(); });

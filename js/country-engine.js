@@ -98,19 +98,32 @@
   }
 
   /* birim kartı: yalnızca pakette gerçekten var olan bilgi gösterilir. o: { compact, onSelect(id) } */
-  function unitFinds(pack, u) {
-    var out = [];
+  /* o birimin fotoğrafları tek galeride (az yerde görülenler önce); açıklama görünen fotoğrafa göre değişir */
+  function unitPhotos(pack, u) {
+    var vis = [], shots = [], tx = h('p', { 'class': 'cue' });
     (pack.topics || []).forEach(function (t) {
-      var ents = ((t.decoder && t.decoder.entries) || []).filter(function (e) { return !e.extra && e.ids.indexOf(u.id) >= 0 && !(e.main === u.local && e.ids.length === 1); });
-      var vis = ((t.gallery && t.gallery.items) || []).filter(function (x) { return x.photo && x.ids[0] === u.id; }).map(function (x) { return { set: x.set, title: x.label, sub: '' }; })
-        .concat((t.visuals || []).filter(function (v) { return v.ids.indexOf(u.id) >= 0; }));
-      if (!ents.length && !vis.length) return;
-      out.push(h('div', { 'class': 'chips-sec' }, h('h4', {}, t.navLabel),
-        ents.length ? h('ul', { 'class': 'uf-list' }, ents.slice(0, 8).map(function (e) { return h('li', {}, e.art ? h('span', { 'class': 'uf-art' }, g.Plates.el(e.art)) : h('b', { lang: U.langOf(e.main) }, e.main), h('span', {}, e.short || (e.ids.length === 1 ? e.sub : e.label) || '')); })) : null,
-        ents.length > 8 ? h('p', { 'class': 'micro' }, 've ' + (ents.length - 8) + ' tane daha; ' + t.navLabel + ' sayfasında.') : null,
-        vis.slice(0, 2).map(function (v) { return h('div', { 'class': 'uf-vis' }, g.Kit.carousel(v.set, { compact: true, plain: true, label: v.title }), v.sub ? h('p', { 'class': 'cue' }, h('b', {}, v.title + '. '), v.sub) : null); })));
+      ((t.gallery && t.gallery.items) || []).forEach(function (x) { if (x.photo && x.ids[0] === u.id) vis.push({ set: x.set, title: x.label, sub: '', n: 0 }); });
+      (t.visuals || []).forEach(function (v) { if (v.ids.indexOf(u.id) >= 0) vis.push({ set: v.set, title: v.title === u.name ? '' : v.title, sub: v.sub || '', n: v.ids.length }); });
     });
-    return out;
+    vis.sort(function (a, b) { return a.n - b.n; }).forEach(function (v) { g.Kit.setKeys(v.set).forEach(function (k) { shots.push({ k: k, v: v }); }); });
+    if (!shots.length) return null;
+    function say(n) { var v = shots[n].v; U.clear(tx); if (v.title) tx.appendChild(h('b', {}, v.title + (v.sub ? '. ' : ''))); tx.appendChild(document.createTextNode(v.sub)); tx.hidden = !tx.textContent; }
+    say(0);
+    return h('div', { 'class': 'uf-vis' }, g.Kit.carousel(shots.map(function (q) { return q.k; }), { compact: true, plain: true, loop: true, label: u.name, onChange: say }), tx);
+  }
+  /* konu konu levhada okunanlar (yol numarası, belediye adı, yerel yazı); kartta zaten yazan alan kodu yinelenmez */
+  function unitFinds(pack, u) {
+    return (pack.topics || []).map(function (t) {
+      var ents = ((t.decoder && t.decoder.entries) || []).filter(function (e) {
+        if (e.extra || e.ids.indexOf(u.id) < 0) return false;
+        var say = e.short || (e.ids.length === 1 ? e.sub : e.label) || '';
+        return !(e.ids.length === 1 && (e.main === u.local || say === u.name));
+      });
+      if (!ents.length) return null;
+      return h('div', { 'class': 'chips-sec' }, h('h4', {}, t.navLabel),
+        h('ul', { 'class': 'uf-list' }, ents.slice(0, 8).map(function (e) { return h('li', {}, e.art ? h('span', { 'class': 'uf-art' }, g.Plates.el(e.art)) : h('b', { lang: U.langOf(e.main) }, e.main), h('span', {}, e.short || (e.ids.length === 1 ? e.sub : e.label) || '')); })),
+        ents.length > 8 ? h('p', { 'class': 'micro' }, 've ' + (ents.length - 8) + ' tane daha; ' + t.navLabel + ' sayfasında.') : null);
+    }).filter(Boolean);
   }
   function unitCardEl(pack, u, o) {
     o = o || {};
@@ -124,6 +137,7 @@
       u.cue ? h('p', { 'class': 'cue' }, u.cue) : null,
       u.trap ? h('p', { 'class': 'cue' }, h('b', {}, 'Karıştırma: '), u.trap) : null,
       same.length ? h('p', { 'class': 'cue' }, 'Bu kodu ' + same.slice(0, 6).map(function (x) { return x.name; }).join(', ') + ' ile paylaşır.') : null,
+      o.compact ? null : unitPhotos(pack, u),
       o.compact ? null : unitFinds(pack, u),
       !o.compact && nbs.length && o.onSelect ? h('div', { 'class': 'chips-sec' }, h('h4', {}, 'Komşuları'), h('div', { 'class': 'chips' }, nbs.map(function (n) {
         return UI.navChip(pack.uById[n].name, function () { o.onSelect(n); }, pack.uById[n].codes[0] || '');
@@ -396,7 +410,7 @@
   function mountGuide(root, app) {
     var pack = activePack(app), gm = pack.geom(), key = app.section.tab || app.section.id;
     var topic = pack.topics.filter(function (t) { return t.key === key; })[0] || pack.topics[0], map;
-    var G = g.Guide.open(root, app, { title: topic.title, lead: topic.lead, color: topic.mapMode, label: topic.labelMode, drill: topic.key });
+    var G = g.Guide.open(root, app, { title: topic.title, lead: topic.lead, color: topic.mapMode, label: topic.labelMode, drill: topic.key, base: topic.key === 'yerel' ? 'doga' : '' });
     map = G.map;
 
     /* yol çizgileri: topic.routesVar = pencere değişkeni; r[anahtar] = [[lon0,lat0,dlon,dlat,…], …] (1/u derece, ilk iki sayı mutlak, sonrası fark) */
@@ -434,13 +448,12 @@
     }
 
     var dec = topic.decoder;
-    if (topic.phones) G.add(G.phones(topic.phones));
-    if (dec && dec.resolve && dec.search !== false) {
-      G.add(G.lookup({ placeholder: dec.placeholder, hint: dec.hint, pads: dec.pads, run: function (q) {
-        var hits = dec.resolve(q);
-        return hits.length ? hits.map(function (x) { return { plate: x.code, title: x.label, text: x.sub, ids: x.ids, route: RT && RT.r[x.route] ? x.route : null, set: x.set }; }) : (dec.noHit || 'Bununla başlayan bir kayıt yok.');
-      } }));
-    }
+    /* önce gerçek fotoğraf: görüntüleyici olan sayfada (4 ve üstü kart) arama onun altında, ötekilerde en üstte tabela örneğiyle yan yana */
+    var search = dec && dec.resolve && dec.search !== false ? G.lookup({ placeholder: dec.placeholder, hint: dec.hint, pads: dec.pads, run: function (q) {
+      var hits = dec.resolve(q);
+      return hits.length ? hits.map(function (x) { return { plate: x.code, title: x.label, text: x.sub, ids: x.ids, route: RT && RT.r[x.route] ? x.route : null, set: x.set }; }) : (dec.noHit || 'Bununla başlayan bir kayıt yok.');
+    } }) : null, big = topic.visuals.length > 3;
+    if (!big) G.add(topic.phones && search ? h('div', { 'class': 'duo' }, G.phones(topic.phones), search) : topic.phones ? G.phones(topic.phones) : search);
     /* satır: { key: levhadaki yazı, cls: harita rengi, title, sub, ids, chips } · plate: 'road' mavi, 'green' yeşil, 'white' beyaz levha */
     /* satırın rengi haritadakiyle aynı: verilmemişse kodun başından ya da ilk biriminden gelir */
     function autoCls(b) {
@@ -459,8 +472,9 @@
     /* önce gerçek fotoğraf, sonra kural ve liste */
     if (topic.visuals.length) {
       var grid = G.photos(topic.visuals.map(function (v) { return { set: v.set, plate: v.plate, cls: v.plate ? 'ck-' + (v.plateCls || 'white') : '', title: v.title, text: v.sub, ids: v.ids }; }));
-      if (topic.visualsTitle === '') G.add(grid); else G.sec(topic.visualsTitle || 'Gerçek görüntüde', grid);
+      if (topic.visualsTitle === '' || big) G.add(grid); else G.sec(topic.visualsTitle || 'Gerçek görüntüde', grid);
     }
+    if (big) G.add(search);
     if (topic.gallery) {
       G.sec(topic.bandsTitle, topic.gallery.note ? h('p', {}, topic.gallery.note) : null, G.gallery(topic.bands.map(function (b) {
         return { title: b.title, text: b.sub, ids: b.ids, items: topic.gallery.items.filter(function (x) { return b.ids.indexOf(x.ids[0]) >= 0; }) };
@@ -593,7 +607,7 @@
       groups: function () {
         return pack.regions.map(function (r) {
           var ids = regSet[r.id];
-          return { key: r.id, label: r.lbl, sub: ids.length + ' ' + pack.unitLabel, cls: 'q' + r.color, ids: ids, card: function (o) {
+          return { key: r.id, label: r.lbl, cue: r.cue, n: ids.length + ' ' + pack.unitLabel, cls: 'q' + r.color, ids: ids, card: function (o) {
             return h('article', { 'class': 'pcard' }, h('header', { 'class': 'pc-head' }, h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr))),
               r.cue ? h('p', { 'class': 'cue' }, r.cue) : null,
               h('div', { 'class': 'chips-sec' }, h('h4', {}, ids.length + ' ' + pack.unitLabel), h('div', { 'class': 'chips' }, ids.map(function (id) { var u = pack.uById[id]; return UI.navChip(u.name, function () { o.onSelect(id); }, u.codes[0] || ''); }))));

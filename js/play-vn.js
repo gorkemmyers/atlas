@@ -66,7 +66,7 @@
       groups: function () {
         return D.regions.map(function (r, i) {
           var ids = D.provinces.filter(function (p) { return p.region === r.id; }).map(function (p) { return p.id; });
-          return { key: r.id, label: r.tr, sub: ids.length + ' il', cls: 'q' + i, ids: ids, card: function (o) { return UI.regionCard(r.id, o); } };
+          return { key: r.id, label: r.tr, cue: r.cue, n: ids.length + ' il', cls: 'q' + i, ids: ids, card: function (o) { return UI.regionCard(r.id, o); } };
         });
       },
       search: function (q) { return B.search(q).map(function (r) { return { id: r.id, label: r.label, sub: r.sub }; }); },
