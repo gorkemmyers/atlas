@@ -42,7 +42,7 @@ Alan adı ve reklam için `REKLAM-REHBERI.md`.
 
 ```
 git checkout main
-git revert --no-edit <yeni tasarım commit'i>     # eski görünüme dönmek için
+git revert --no-edit c3675f1..HEAD     # eski görünüme dönmek için
 git push
 ```
 
