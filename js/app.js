@@ -286,6 +286,21 @@
   };
   g.PAGES_ORDER.forEach(function (id) { STATIC_VIEWS[id] = { view: 'page:' + id, title: g.PAGES[id].title + ' | Atlas' }; });
 
+  /* adresin gerektirdiği harita verisi (js/lazy.js) */
+  function needs(region, raw) { return region ? [region.id] : raw === 'gunluk' ? g.Daily.today().regions : []; }
+  function warm(e) {      // bağlantının üstüne gelince ya da dokununca indirme başlar
+    var a = e.target.closest && e.target.closest('a[href^="#"]'), p, ids;
+    if (!a) return;
+    p = R.parse(a.getAttribute('href').slice(1)); ids = needs(p && p.region, a.getAttribute('href').slice(1));
+    if (ids.length && !g.Lazy.ready(ids)) g.Lazy.load(ids).catch(function () { /* sayfa açılınca yeniden denenir */ });
+  }
+
+  function message(title, text, label, fn) {
+    U.clear(viewEl);
+    viewEl.appendChild(h('div', { 'class': 'view-wait view-msg' }, UI.empty(title, text, [h('button', { type: 'button', 'class': 'btn btn-primary', onclick: function () { fn(); } }, label)])));
+  }
+
+  var turn = 0;
   function route() {
     var raw = location.hash.replace(/^#/, '');
     var staticRec = STATIC_VIEWS[raw] || null;
@@ -312,13 +327,23 @@
     }
     document.title = region ? (sec.id === 'genel' ? region.name : region.short + ', ' + sec.label) + ' | Atlas' : (staticRec ? staticRec.title : 'Atlas | GeoGuessr bölge tahmini');
     remember(region, sec);
-    try {
-      mounted = g.Views[vname].mount(viewEl, app);
-    } catch (e) {
-      console.error(e);
-      viewEl.appendChild(UI.empty('Bu sayfa açılamadı', 'Sayfayı yenile; düzelmezse iletişim sayfasından haber ver. (' + String(e && e.message || e) + ')', [h('button', { type: 'button', 'class': 'btn', onclick: function () { location.reload(); } }, 'Yeniden yükle')]));
+    app.inst = null;
+    var ids = needs(region, raw), me = ++turn;
+    function show() {
+      U.clear(viewEl);
+      try {
+        mounted = g.Views[vname].mount(viewEl, app);
+      } catch (e) {
+        console.error(e);
+        message('Bu sayfa açılamadı', 'Sayfayı yenile; düzelmezse iletişim sayfasından haber ver. (' + String(e && e.message || e) + ')', 'Yeniden yükle', function () { location.reload(); });
+      }
+      app.inst = mounted;
     }
-    app.inst = mounted;
+    if (g.Lazy.ready(ids)) return show();
+    viewEl.appendChild(h('div', { 'class': 'view-wait', role: 'status' }, h('span', {}, 'Harita yükleniyor')));
+    g.Lazy.load(ids).then(function () { if (me === turn) show(); }, function () {
+      if (me === turn) message('Harita inemedi', 'İnternet bağlantını kontrol edip yeniden dene.', 'Yeniden dene', route);
+    });
   }
 
   /* ---- tema ---- */
@@ -383,6 +408,7 @@
     applyTheme(Store.data.set.theme);
     try { g.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintThemeBtn); } catch (e) { /* eski tarayıcı */ }
     g.addEventListener('hashchange', route);
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (t) { document.addEventListener(t, warm, { passive: true }); });
     window.addEventListener('beforeunload', function () { Store.flush(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) Store.flush(); });
     route();

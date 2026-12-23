@@ -62,9 +62,9 @@
 
   /* Bir sınır verisine (VN_GEO / AS_GEO) bağlı izdüşüm + sorgu yardımcıları üretir */
   function make(G) {
-    var K = G.K, LON0 = G.lon0, YTOP = G.yTop, cache = {};
-    function toLL(x, y) { return { lon: LON0 + x / K, lat: unmerc(YTOP - y / K) }; }
-    function toXY(lon, lat) { return { x: (lon - LON0) * K, y: (YTOP - merc(lat)) * K }; }
+    var cache = {};      // G sonradan dolabilir (js/lazy.js): değerler çağrı anında okunur
+    function toLL(x, y) { return { lon: G.lon0 + x / G.K, lat: unmerc(G.yTop - y / G.K) }; }
+    function toXY(lon, lat) { return { x: (lon - G.lon0) * G.K, y: (G.yTop - merc(lat)) * G.K }; }
     function table() { return G.p; }
     function ringsOf(id) {
       if (!cache[id]) cache[id] = parse(G.p[id].d);
@@ -94,7 +94,7 @@
       return b;
     }
     return {
-      G: G, K: K, merc: merc, unmerc: unmerc, toLL: toLL, toXY: toXY, hav: hav, parse: parse,
+      G: G, merc: merc, unmerc: unmerc, toLL: toLL, toXY: toXY, hav: hav, parse: parse,
       ringsOf: ringsOf, pip: pip, featureAt: featureAt, nearestPoint: nearestPoint,
       distToFeature: distToFeature, bboxOf: bboxOf, table: table
     };

@@ -5,7 +5,7 @@
    Kaynak: uygulamanın kendi verisi (js/packs, js/data.js, js/names.js, js/scripts-data.js, js/pages-data.js). Site adresi robots.txt'teki Sitemap satırından okunur.
    İletişim adresi sayfalara yazılmaz: tarayıcıda js/static.js, js/site-config.js'ten doldurur. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const { load } = require('./lib-dom.cjs');
+const { load, lazyFiles } = require('./lib-dom.cjs');
 const ROOT = path.join(__dirname, '..'), R = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), W = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 const w = load(ROOT, { skip: /site-config|ads\.js/ });
 const SITE = /Sitemap:\s*(https?:\/\/[^/\s]+)/.exec(R('robots.txt'))[1], TODAY = new Date().toISOString().slice(0, 10);
@@ -16,7 +16,7 @@ const order = w.Regions.order();
 const ADS = (/<!-- ADSENSE:HEAD:START -->\n([\s\S]*?)<!-- ADSENSE:HEAD:END -->/.exec(R('index.html')) || ['', ''])[1];      // tools/set_domain.py yazar
 
 /* ---- sürüm damgası: css ve js içeriği değişince adres değişir, tarayıcı eski dosyayı kullanamaz ---- */
-const files = [...R('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map(m => m[1]).concat('css/pages.css', 'js/static.js');
+const files = [...R('index.html').matchAll(/(?:src|href)="((?:js|css)\/[^"?]+)/g)].map(m => m[1]).concat('css/pages.css', 'js/static.js', lazyFiles(ROOT));
 const V = crypto.createHash('sha1').update(files.map(f => R(f)).join('\n')).digest('hex').slice(0, 8);
 
 const MARK = '<svg class="mark" viewBox="0 0 28 32" aria-hidden="true"><path fill="var(--surface)" d="M1 14A13 13 0 0 1 27 14V29a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z"/><path fill="var(--accent)" d="M1 14A13 13 0 0 1 27 14Z"/><path fill="none" stroke="var(--ink)" stroke-width="1.8" d="M1 14A13 13 0 0 1 27 14V29a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z"/><path fill="var(--ink)" d="M8.34 28 12.86 16.4H15.13L19.66 28H17.07L16.18 25.67H11.8L10.93 28ZM12.6 23.48H15.38L14.33 20.77Q14.28 20.64 14.21 20.48Q14.14 20.32 14.09 20.15Q14.03 19.99 13.99 19.86Q13.95 19.99 13.89 20.15Q13.83 20.32 13.76 20.48Q13.7 20.64 13.65 20.77Z"/></svg>';

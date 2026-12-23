@@ -25,6 +25,7 @@ def main():
     if not scripts:
         print("index.html içinde betik bulunamadı", file=sys.stderr)
         return 1
+    scripts = [f"js/{x}" for x in re.findall(r"'((?:geo|world-geo|routes-)[\w-]*\.js)'", read("js/lazy.js"))] + scripts    # harita verisi önce: lazy.js bir şey indirmez
     assets = {p.relative_to(ROOT).as_posix(): uri(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT / "assets" / "relief").glob("*.webp"))}
     # </script> dizisi satır içi betiği erken bitirmesin
     js = "\n".join(f"/* {x} */\n" + read(x).replace("</script", "<\\/script") for x in scripts)

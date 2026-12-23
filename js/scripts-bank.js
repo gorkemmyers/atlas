@@ -15,8 +15,11 @@
   });
   /* haritada parmakla seçilmesi zor yerler: küçük alan ya da dağınık adalar */
   var SCATTERED = { 'andaman-nicobar': 1, 'lakshadweep': 1 };
-  var TINY = {};
-  D.PLACES.forEach(function (p) { if (SCATTERED[p.id] || (G.p[p.id] && G.p[p.id].ar < 4000)) TINY[p.id] = true; });
+  var TINY = null;
+  function tiny() {
+    if (!TINY) { TINY = {}; D.PLACES.forEach(function (p) { if (SCATTERED[p.id] || (G.p[p.id] && G.p[p.id].ar < 4000)) TINY[p.id] = true; }); }
+    return TINY;
+  }
 
   var KINDS = { reg: 'Yazıdan yer', pair: 'Benzer yazılar', loc: 'Yer adı' };
   var ALL_KINDS = ['reg', 'pair', 'loc'];
@@ -162,8 +165,8 @@
      dokunma noktasına yeterince yakın küçük yer varsa o seçilir. */
   function resolveTap(map, hit) {
     var tolPx = hit && hit.id ? 9 : 18, tol = tolPx / map.cam.k, best = null, bd = Infinity;
-    if (hit && hit.id && TINY[hit.id]) return hit.id;
-    Object.keys(TINY).forEach(function (id) {
+    if (hit && hit.id && tiny()[hit.id]) return hit.id;
+    Object.keys(tiny()).forEach(function (id) {
       var rings = map.Geom.ringsOf(id), d;
       if (map.Geom.pip(rings, hit.x, hit.y)) d = 0;
       else d = Math.sqrt(map.Geom.nearestPoint(rings, hit.x, hit.y).d2);

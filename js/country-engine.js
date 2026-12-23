@@ -166,7 +166,7 @@
       if (seenId[o.id]) problem(pack, 'yinelenen birim kimliği: ' + o.id);
       seenId[o.id] = 1;
       if (!regMap[o.reg]) problem(pack, 'birimin kuşağı yok: ' + o.id + ' → ' + o.reg);
-      if (g[pack.geoVar] && g[pack.geoVar].p && !g[pack.geoVar].p[o.id]) problem(pack, 'birim haritada yok: ' + o.id);
+      if (g[pack.geoVar] && g[pack.geoVar].K && !g[pack.geoVar].p[o.id]) problem(pack, 'birim haritada yok: ' + o.id);
       return o;
     });
 

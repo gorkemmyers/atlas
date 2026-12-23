@@ -73,6 +73,7 @@ css/style.css           uygulamanın bütün stili (renk, yazı, ölçü değiş
 css/fonts.css           Güney Asya yazı tipleri (üretilir, elle değiştirme)
 css/pages.css           statik okuma sayfaları (rehber/, hakkimizda.html …)
 js/
+  lazy                          büyük harita dosyalarını (geo-*, routes-*, world-geo) ülke açılınca indirir; hangi ülke hangi dosya burada yazar
   util store srs ui kit         temel: U.h (DOM), Store (localStorage), SRS (Leitner), UI parçaları, Kit (harita ayarları, fotoğraf galerisi)
   photos photos-local           fotoğraf kayıt defteri; isteğe bağlı yerel önbellek
   plates                        Japon direk levhası çizimleri (§9b)
@@ -101,7 +102,8 @@ tools/                          denetleyiciler ve üreticiler (§11)
 - **Adres:** `#<ülke>` (Genel), `#<ülke>-<bölüm>`; bölümler `kesfet` (Harita), konu anahtarları, `pratik`, `simulasyon`, `ilerleme`. `#ana`, `#gunluk`, `#hakkimizda`, `#kaynaklar` …
   Eski adresler `regions.js` içindeki `ALIAS`/`RALIAS` ile çalışır; tanınmayan bölüm ülkenin Genel sayfasına düşer.
 - **Ekranlar arası istek:** `app.launch = { preset | keys | filterUnit | select }` yazıp `app.go('pratik')`.
-- **Yükleme sırası:** index.html'deki sırayı bozma. Yeni ülkede `geo-X`, varsa `routes-X`, sonra `packs/X`; hepsi `country-engine.js`'ten sonra, `app.js`'ten önce.
+- **Yükleme sırası:** index.html'deki sırayı bozma. Yeni ülkede yalnız `packs/X` satırı eklenir (`country-engine.js`'ten sonra, `app.js`'ten önce); `geo-X` ve `routes-X` index.html'e değil **`js/lazy.js` tablosuna** yazılır.
+- **Harita verisi sonradan gelir:** dosya yüklenirken `VN_GEO.p[...]` gibi okuma yapma; değerleri işlev çağrılınca oku. Ekranlar açıldığında veri hazırdır (yönlendirici bekler).
 
 ## 4. Tek çatı ve tasarım
 
@@ -183,7 +185,7 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
 1. Karar (§2.1, §2.3) ve kaynaklar.
 2. Geometri: Natural Earth admin-1 → `tools/build_countries_geo.py` → `js/geo-<ülke>.js`. **Bu dosyaları `grep`/`cat` ile açma** (tek satırlık dev JSON); `node -e` ile oku.
 3. Paket: en yakın örneği kopyala (`turkiye.js` kod + yol + ad, `japan.js` yazı), **her bilgiyi yeniden doğrula**.
-4. `index.html`'e iki satır; `js/view-hub.js` `PIN` tablosuna konum; `css/style.css` `.pl-<ülke>` levha boyutu; `js/regions.js` `ORDER`; `js/site-config.js` `guideSlugs`.
+4. `index.html`'e paket satırı, `js/lazy.js`'e harita dosyaları; `js/view-hub.js` `PIN` tablosuna konum; `css/style.css` `.pl-<ülke>` levha boyutu; `js/regions.js` `ORDER`; `js/site-config.js` `guideSlugs`.
 5. Kabartma: `tools/build-relief.py` (başındaki yönerge) → `assets/relief/<ülke>-*.webp` ve `js/relief-index.js`.
 6. Sına (§11), `node tools/build-pages.cjs`, README tablosu, Kaynaklar sayfası (`js/pages-data.js`), §15.
 
@@ -303,6 +305,7 @@ Türkiye'ye belediye adı ve bölgesel görünüm; konu sınırı 3 (Türkiye 4)
   Rusya için denendi ve aynı gün geri çıkarıldı (kullanıcının eski kararı).
 - 46 şema çizimi kaldırıldı; yerlerine HTML levhalar ve on Japon direk levhası.
 - Bütün metinler baştan yazıldı; terimler birleştirildi ("alan kodu").
+- İlk açılışta inen betik 780 KB'den 245 KB'ye indi (sıkıştırılmış): sınırlar ve yol çizgileri ülke açılınca iner (`js/lazy.js`), bağlantıya dokununca önceden başlar.
 - `dist/` depodan çıktı; statik sayfaları `build-pages.cjs` üretir. Eski sürüm GitHub'da `yedek-7-aralik` dalında.
 
 **Öneriler (karar değil).** Güney Asya'nın kalan yazılarına gerçek tabela fotoğrafı; Japonya'da diğer şirketlerin direk levhası fotoğrafı; `FOTOGRAF-LISTESI.md`.

@@ -170,6 +170,9 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .tab.on { color: #fff; background: var(--rg-c); }
 .tools { grid-area: tools; display: flex; align-items: center; gap: 4px; padding: 0 calc(var(--gutter-r) - 6px) 0 8px; }
 .view { grid-area: view; position: relative; min-height: 0; min-width: 0; outline: none; overflow: hidden; }
+/* ülkenin harita verisi inerken: deniz rengi; yazı ancak gecikirse görünür */
+.view-wait { position: absolute; inset: 0; display: grid; place-items: center; background: var(--map-bg); color: var(--ink-2); font-weight: 600; } .view-wait > span { animation: wait-in .2s .5s both; } .view-msg { padding: 24px; background: var(--bg); font-weight: 400; }
+@keyframes wait-in { from { opacity: 0; } }
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); border: 0; background: transparent; color: var(--ink-2); flex: none; padding: 0; transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .icon-btn:hover { color: var(--ink); background: var(--surface-2); }
 .icon-btn:active { transform: scale(.95); }

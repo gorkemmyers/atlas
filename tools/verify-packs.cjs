@@ -17,12 +17,13 @@ vm.createContext(sandbox);
 
 function run(rel) { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), sandbox, { filename: rel }); }
 
-/* yalnızca index.html'in yüklediği geo ve paket dosyaları */
+/* index.html'in yüklediği paketler ve js/lazy.js'in ülke açılınca indirdiği harita verisi */
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script src="(js\/[^"?]+)[^"]*"><\/script>/g)].map((m) => m[1]);
-scripts.filter((s) => /^js\/geo-/.test(s)).forEach(run);
+const lazy = require('./lib-dom.cjs').lazyFiles(ROOT);
+lazy.filter((s) => /^js\/geo-/.test(s)).forEach(run);
 run('js/photos.js');
-scripts.filter((s) => /^js\/routes-/.test(s)).forEach(run);
+lazy.filter((s) => /^js\/routes-/.test(s)).forEach(run);
 /* çizilmiş levhalar (js/plates.js): yalnız kimlik listesi gerekir */
 const plateIds = new Set([...fs.readFileSync(path.join(ROOT, 'js/plates.js'), 'utf8').matchAll(/'(jp-[a-z]+)'/g)].map((m) => m[1]));
 const packFiles = scripts.filter((s) => /^js\/packs\//.test(s));
