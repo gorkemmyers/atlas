@@ -517,7 +517,7 @@
       } else if (type === 'vis') {
         var v = vById[id];
         q = { kind: 'v:' + v.topicKey, ask: v.ids.length > 1 ? 'Burası nerede olabilir?' : 'Burası nerede?', el: function () { return sign.photo(v.set, 'Soru fotoğrafı'); }, mini: function () { return v.title; },
-          accept: v.ids.slice(), title: v.title, extra: true, answer: namesOf(v.ids), note: v.title + '. ' + (v.sub || ''), hints: [v.hint ? { k: 'Bak', t: v.hint } : null, regHint(v.ids)], primary: v.ids[0], card: { k: 'photo', set: v.set, title: v.title } };
+          accept: v.ids.slice(), title: v.title, extra: true, answer: namesOf(v.ids), note: (v.title === namesOf(v.ids) ? '' : v.title + '. ') + (v.sub || ''), hints: [v.hint ? { k: 'Bak', t: v.hint } : null, regHint(v.ids)], primary: v.ids[0], card: { k: 'photo', set: v.set, title: v.title } };
       } else {
         u = pack.uById[id];
         q = { kind: 'loc', ask: 'Burası nerede?', el: function () { return sign.road(u.local || u.name); }, mini: function () { return u.name; }, accept: [id], answer: u.name, note: u.cue || '', hints: [regHint([id]), nbHint(id)], primary: id, card: { k: 'unit', id: id } };
