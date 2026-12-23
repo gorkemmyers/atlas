@@ -2,7 +2,8 @@
    Yalnızca dar dikey ekranda ("sheet" kipi) etkindir: panel haritanın üstünde üç yüksekliğe oturur
    (peek: yalnızca başlık · half: yarım · full: tam) ve tutamaçtan ya da başlıktan sürüklenir.
    Diğer kiplerde panel yan sütundur; bu sınıf yalnızca kaydırma gölgesini yönetir.
-   Harita panelin kapattığı kısmı bilir (MapView.setInsets), odaklama görünür alana yapılır. */
+   Harita panelin kapattığı kısmı bilir (MapView.setInsets), odaklama görünür alana yapılır.
+   read = true (konu sayfaları, js/guide.js): yarım yükseklik daha uzundur, içerik yukarı kaydırılınca panel kendiliğinden tam açılır. */
 (function (g) {
   'use strict';
   var U = g.U, h = U.h;
@@ -15,6 +16,7 @@
     this.state = null; this.last = 'half'; this.h = 0; this.fitOpts = {};
     this.first = true; this.drag = null; this.swallow = false; this.dead = false;
     this.watched = []; this.ro = null; this.mo = null; this._edgeRaf = 0;
+    this.read = false;
 
     this.grip = h('button', { type: 'button', 'class': 'grip', 'aria-label': 'Paneli büyüt veya küçült', 'aria-expanded': 'true' }, h('i'));
     panel.insertBefore(this.grip, panel.firstChild);
@@ -69,12 +71,24 @@
       var t = e.target;
       if (t && t.classList && t.classList.contains('p-body')) { panel.classList.toggle('is-scrolled', t.scrollTop > 2); self.edge(); }
     };
+    /* okuma sayfası: parmak ya da tekerlek içeriği yukarı itince yarım panel tam açılır */
+    this._ts = function (e) { self.ty = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    this._grow = function (e) {
+      if (!self.read || !self.enabled || self.state !== 'half' || !e.target.closest || !e.target.closest('.p-body')) return;
+      var up = 0, side = 0;
+      if (e.type === 'wheel') up = e.deltaY;
+      else if (self.ty && e.touches.length) { up = self.ty.y - e.touches[0].clientY; side = Math.abs(self.ty.x - e.touches[0].clientX); }
+      if (up > 24 && up > side) self.snap('full');
+    };
     this._resize = U.frame(function () { if (!self.dead) self.reflow(); });
     this._mode = function () { self.refresh(); };
 
     panel.addEventListener('pointerdown', this._down);
     panel.addEventListener('click', this._clk, true);
     panel.addEventListener('scroll', this._scroll, true);
+    panel.addEventListener('touchstart', this._ts, { passive: true });
+    panel.addEventListener('touchmove', this._grow, { passive: true });
+    panel.addEventListener('wheel', this._grow, { passive: true });
     g.addEventListener('resize', this._resize);
     g.addEventListener('vnmode', this._mode);
     if (g.document && g.document.fonts && g.document.fonts.ready) g.document.fonts.ready.then(function () { if (!self.dead) self.reflow(); });
@@ -107,7 +121,7 @@
     var Hh = this.H(), pk = this.peekH(), fl = Math.max(pk, Hh - GAP);
     if (name === 'peek') return pk;
     if (name === 'full') return fl;
-    var half = U.clamp(Math.round(Hh * 0.46), Math.min(pk + 120, fl), fl);
+    var half = U.clamp(Math.round(Hh * (this.read ? 0.56 : 0.46)), Math.min(pk + 120, fl), fl);
     if (name === 'half') return half;
     var t = this.q('.p-top'), f = this.q('.p-foot');
     var nat = this.grip.offsetHeight + (t ? t.offsetHeight : 0) + this.contentH() + (f ? f.offsetHeight : 0) + 2;
@@ -158,7 +172,8 @@
   };
   P.toggle = function () {
     if (!this.enabled) return;
-    if (this.state === 'peek') this.snap(this.last || 'half'); else this.snap('peek');
+    if (this.read) this.snap(this.state === 'half' ? 'full' : 'half');
+    else if (this.state === 'peek') this.snap(this.last || 'half'); else this.snap('peek');
   };
   P.bind = function (map) {
     this.map = map;

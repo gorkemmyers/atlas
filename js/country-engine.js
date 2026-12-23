@@ -99,13 +99,14 @@
   function unitFinds(pack, u) {
     var out = [];
     (pack.topics || []).forEach(function (t) {
-      var ents = ((t.decoder && t.decoder.entries) || []).filter(function (e) { return e.ids.indexOf(u.id) >= 0 && !(e.main === u.local && e.ids.length === 1); });
-      var vis = (t.visuals || []).filter(function (v) { return v.ids.indexOf(u.id) >= 0 ; });
+      var ents = ((t.decoder && t.decoder.entries) || []).filter(function (e) { return !e.extra && e.ids.indexOf(u.id) >= 0 && !(e.main === u.local && e.ids.length === 1); });
+      var vis = ((t.gallery && t.gallery.items) || []).filter(function (x) { return x.photo && x.ids[0] === u.id; }).map(function (x) { return { set: x.set, title: x.label, sub: '' }; })
+        .concat((t.visuals || []).filter(function (v) { return v.ids.indexOf(u.id) >= 0; }));
       if (!ents.length && !vis.length) return;
       out.push(h('div', { 'class': 'chips-sec' }, h('h4', {}, t.navLabel),
         ents.length ? h('ul', { 'class': 'uf-list' }, ents.slice(0, 8).map(function (e) { return h('li', {}, e.art ? h('span', { 'class': 'uf-art' }, g.Plates.el(e.art)) : h('b', { lang: U.langOf(e.main) }, e.main), h('span', {}, e.short || (e.ids.length === 1 ? e.sub : e.label) || '')); })) : null,
         ents.length > 8 ? h('p', { 'class': 'micro' }, 've ' + (ents.length - 8) + ' tane daha; ' + t.navLabel + ' sayfasında.') : null,
-        vis.slice(0, 2).map(function (v) { return h('div', { 'class': 'uf-vis' }, g.Kit.carousel(v.set, { compact: true, plain: true, label: v.title }), h('p', { 'class': 'cue' }, h('b', {}, v.title + '. '), v.sub)); })));
+        vis.slice(0, 2).map(function (v) { return h('div', { 'class': 'uf-vis' }, g.Kit.carousel(v.set, { compact: true, plain: true, label: v.title }), v.sub ? h('p', { 'class': 'cue' }, h('b', {}, v.title + '. '), v.sub) : null); })));
     });
     return out;
   }
@@ -203,6 +204,15 @@
       t.visuals.forEach(function (v) {
         v.ids = (v.ids || []).filter(function (id) { return !!seenId[id]; });
       });
+      /* levha galerisi: { note, set: 'jp-il-', noquiz: [birim…] } → bantların altında her birimin 'jp-il-<birim>' fotoğrafı.
+         Fotoğrafı olmayan birim yazılı levhayla görünür; noquiz: aynı karede iki ilin adı okunan fotoğraflar soru olmaz. */
+      if (t.gallery) {
+        t.gallery.items = pack.units.map(function (u) {
+          var ks = g.Kit ? g.Kit.setKeys(t.gallery.set + u.id) : [];
+          return { photo: ks[0] || null, set: ks.length ? t.gallery.set + u.id : null, label: String(u.local || u.short).replace(/[県府都]$/, ''), sign: u.local || u.short, sub: u.short, ids: [u.id], quiz: (t.gallery.noquiz || []).indexOf(u.id) < 0 };
+        });
+        (t.decoder && t.decoder.entries || []).forEach(function (e) { if (!e.set && e.ids && e.ids.length === 1 && g.Kit && g.Kit.setKeys(t.gallery.set + e.ids[0]).length && pack.units.some(function (u) { return u.id === e.ids[0] && u.local === e.key; })) e.set = t.gallery.set + e.ids[0]; });
+      }
       [t.bands, t.rules, t.flows].concat((t.lists || []).map(function (l) { return l.rows; })).forEach(function (arr) {
         (arr || []).forEach(function (it) {
           if (it.ids) it.ids = it.ids.filter(function (id) { return !!seenId[id]; });
@@ -217,6 +227,19 @@
     pack.topics.forEach(function (t) {
       if (t.decoder && typeof t.decoder === 'object' && t.decoder.entries) {
         var dd = t.decoder;
+        /* more: { birim: 'yazı Latin, yazı Latin…' } → yalnızca aramada çıkan ek yer adları (iki birimde de geçen ad tek kayıtta birleşir) */
+        if (dd.more) {
+          var seen = {};
+          Object.keys(dd.more).forEach(function (id) {
+            var un = pack.units.filter(function (u) { return u.id === id; })[0];
+            if (!un) { problem(pack, 'more: birim yok → ' + id); return; }
+            dd.more[id].split(', ').forEach(function (x) {
+              var i = x.indexOf(' '), loc = i < 0 ? x : x.slice(0, i), lat = i < 0 ? '' : x.slice(i + 1), old = seen[x], num = /^\d+$/.test(loc);   // '238 Tehuacán' → alan kodu
+              if (old) { old.ids.push(id); old.label += ', ' + un.name; if (!num) old.sub = (lat || loc) + ' adında iki yer var: ' + old.label + '.'; return; }
+              dd.entries.push(seen[x] = { key: loc, main: num ? '(' + loc + ')' : loc, label: un.name, sub: num ? lat + '.' : (lat || loc) + ', ' + un.name + ' ilinde.', keys: lat ? [lat] : [], ids: [id], quiz: false, extra: true });
+            });
+          });
+        }
         dd.entries.forEach(function (e) {
           e.ids = (e.ids || []).filter(function (id) { return !!seenId[id]; });
           e.main = e.main || e.key;
@@ -247,13 +270,14 @@
             });
             return hit.sort(function (a, b) { return b.s - a.s; }).map(function (y) { return y.e; });
           }
-          var res = find(raw, nq), m = /^([a-zçğıöşü]{1,3})[\s-]*\d+/.exec(raw), d = /\d[\d\s()-]*/.exec(raw);
+          var res = find(raw, nq), m = /^([a-zçğıöşü]{1,5})[\s-]*\d+/.exec(raw), d = /\d[\d\s()-]*/.exec(raw);
           if (!res.length && m) res = find(m[1], m[1]);                                                        // SP-310 → SP
           if (!res.length && d) {                                                                              // (19) 98765 → 19 · +7 343 … → 343
             var n = phoneDigits(raw);
             for (var i = Math.min(4, n.length); i > 1 && !res.length; i--) res = dd.entries.filter(function (e) { return [e.key].concat(e.keys || []).some(function (k) { return String(k).replace(/\D/g, '') === n.slice(0, i); }); });
           }
-          return res.map(function (e) { return { code: e.main || e.key, label: e.label, sub: e.sub || '', ids: e.ids, route: e.key, set: e.set }; });
+          if (!res.length) { var dg = raw.replace(/\D/g, ''); res = dd.entries.filter(function (e) { return /^\d+x+$/.test(e.key) && dg.length === e.key.length && dg.indexOf(e.key.replace(/x+$/, '')) === 0; }); }     // 1022 → 10xx
+          return res.map(function (e) { return { code: e.main || e.key, label: e.label, sub: e.sub || '', ids: e.ids, route: e.route || e.key, set: e.set }; });
         };
       }
     });
@@ -347,7 +371,7 @@
 
   /* konunun ilk gerçek fotoğrafı (ülke sayfasındaki küçük resim) */
   function firstPhoto(t) {
-    var v = t.visuals || [], i, k;
+    var v = ((t.gallery && t.gallery.items) || []).concat(t.visuals || []), i;
     for (i = 0; i < v.length; i++) {
       var ks = g.Kit && v[i].set ? g.Kit.setKeys(v[i].set) : [];
       if (ks.length) return ks[0];
@@ -419,21 +443,24 @@
     function rows(list, plate, cols) {
       var box = G.clues(list.map(function (b) {
         var pl = b.plate || plate;
-        return { art: b.art, plate: RT ? routeName(b.key) : b.key, cls: pl ? 'ck-' + pl : b.cls || autoCls(b), title: b.title, text: b.sub, ids: b.ids, route: RT && RT.r[b.key] ? b.key : null,
+        return { art: b.art, plate: RT ? routeName(b.key) : b.key, cls: pl ? 'ck-' + pl : b.cls || autoCls(b), title: b.title, text: b.sub, ids: b.ids, route: RT && RT.r[b.route || b.key] ? b.route || b.key : null,
           chips: b.chips ? b.ids.map(function (id) { var u = pack.uById[id]; return u.local ? G.chip(id, u.short, u.local) : G.chip(id, u.codes[0]); }) : null };
       }));
       if (cols === 2) box.classList.add('cks-2');
       return box;
     }
-    if (topic.bands && topic.bands.length) G.sec(topic.bandsTitle, rows(topic.bands, topic.plate), topic.bandsNote ? h('p', { 'class': 'micro' }, topic.bandsNote) : null);
+    /* önce gerçek fotoğraf, sonra kural ve liste */
+    if (topic.visuals.length) {
+      var grid = G.photos(topic.visuals.map(function (v) { return { set: v.set, plate: v.plate, cls: v.plate ? 'ck-' + (v.plateCls || 'white') : '', title: v.title, text: v.sub, ids: v.ids }; }));
+      if (topic.visualsTitle === '') G.add(grid); else G.sec(topic.visualsTitle || 'Gerçek görüntüde', grid);
+    }
+    if (topic.gallery) {
+      G.sec(topic.bandsTitle, topic.gallery.note ? h('p', {}, topic.gallery.note) : null, G.gallery(topic.bands.map(function (b) {
+        return { title: b.title, text: b.sub, ids: b.ids, items: topic.gallery.items.filter(function (x) { return b.ids.indexOf(x.ids[0]) >= 0; }) };
+      })));
+    } else if (topic.bands && topic.bands.length) G.sec(topic.bandsTitle, rows(topic.bands, topic.plate), topic.bandsNote ? h('p', { 'class': 'micro' }, topic.bandsNote) : null);
     (topic.lists || []).forEach(function (l) { G.sec(l.title, l.note ? h('p', {}, l.note) : null, rows(l.rows, l.plate, l.cols)); });
     if (RT && topic.routesNote) G.add(h('p', { 'class': 'micro' }, topic.routesNote));
-    if (topic.visuals.length) {
-      var grid = h('div', { 'class': 'vgrid' }, topic.visuals.map(function (v) {
-        return G.bind(h('section', { 'class': 'vcard' }, g.Kit.carousel(v.set, { label: v.title, plain: true }), h('div', {}, h('h4', {}, v.title), v.sub ? h('p', { 'class': 'cue' }, v.sub) : null)), v.ids);
-      }));
-      if (topic.visualsTitle === '') G.add(grid); else G.sec(topic.visualsTitle || 'Fotoğraflarla', grid);
-    }
     if (topic.flows && topic.flows.length) G.sec(topic.flowsTitle || 'Nasıl bakılır', G.steps(topic.flows.map(function (f) { return { t: f.title, b: f.body, ids: f.ids }; })));
     if (topic.rules && topic.rules.length) {
       G.sec(topic.rulesTitle || 'Dikkat et', h('div', { 'class': 'notes' }, topic.rules.map(function (r) {
@@ -474,7 +501,7 @@
         pack.facts.forEach(function (f) { if (f.topic === t.key) add('f:' + t.key, pre + 'fact:' + f.id, f.ids); });
         if (kinds['f:' + t.key]) ks.push('f:' + t.key);
       }
-      (t.visuals || []).filter(visualQuizable).forEach(function (v) { vById[v.id] = Object.assign({ topicKey: t.key }, v); add('v:' + t.key, pre + 'vis:' + v.id, v.ids); });
+      ((t.gallery && t.gallery.items) || []).map(function (x) { return { id: 'g-' + x.ids[0], set: x.set, ids: x.ids, quiz: x.quiz, title: pack.uById[x.ids[0]].name, sub: '' }; }).concat(t.visuals || []).filter(visualQuizable).forEach(function (v) { vById[v.id] = Object.assign({ topicKey: t.key }, v); add('v:' + t.key, pre + 'vis:' + v.id, v.ids); });
       if (kinds['v:' + t.key]) ks.push('v:' + t.key);
       if (ks.length) cats.push({ id: t.key, label: t.navLabel, kinds: ks, sub: t.desc || '' });
     });

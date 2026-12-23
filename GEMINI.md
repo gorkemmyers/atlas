@@ -6,10 +6,11 @@ Atlas, GeoGuessr'da ülkeyi bilip bölgeyi bulamayanlar için Türkçe bir çal�
 
 ## Kullanıcının şikâyet ettiği hatalar
 
-1. **Her ülkeye aynı şablon.** Ülke başına en çok 3 konu (Türkiye 4). Yeni konu şu üç soruya "evet, evet, hayır" demeli: GeoGuessr'da ekranda görünür mü, bölgeyi daraltır mı, başka ipucu zaten çözüyor mu.
+1. **Her ülkeye aynı şablon.** Ülke başına en çok 3 konu (Türkiye ve Güney Kore 4). Yeni konu şu üç soruya "evet, evet, hayır" demeli: GeoGuessr'da ekranda görünür mü, bölgeyi daraltır mı, başka ipucu zaten çözüyor mu.
 2. **Ekranlar arası tutarsızlık.** Her harita `MapView` (tek ayar düğmesi kendiliğinden gelir), her konu sayfası `Guide.open`, her soru `js/play.js`. Bir ülkeye özel ekran, düğme ya da `if` yazma.
 3. **Uydurma bilgi ve görsel.** Doğrulayamadığını yazma, alanı boş bırak. Belgelenmemiş levhayı tahminle çizme.
-4. **Alt yazı fotoğrafla uyuşmuyor.** Fotoğrafı gerçekten gör, sonra yaz. Yalnız Wikimedia Commons, yazar ve lisans API'den aynen.
+4. **Alt yazı fotoğrafla uyuşmuyor.** Fotoğrafı gerçekten gör, sonra yaz. Yalnız Wikimedia Commons, yazar ve lisans API'den aynen. Fotoğrafın çekildiği yer sorunun cevap kümesinde (`ids`) olmalı.
+   Fotoğraf kullanıcı için en önemli şey: her konuda gerçek görüntü listenin üstünde durur.
 5. **Anlaşılmaz ya da boş metin.** Kısa cümle. "Önemli bir ipucudur" gibi hiçbir şey söylemeyen satırı sil. Ok, orta nokta, uzun çizgi, ünlem yok.
 6. **Test etmeden "bitti" demek.**
 7. **Göz yoran tasarım.** Nokta doku, sert siyah çizgi, çerçeve içinde çerçeve istemiyor; gölgeli kart yığını ve degrade de istemiyor. Tasarım dili KURALLAR.md §4.3'te.

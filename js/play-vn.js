@@ -24,7 +24,7 @@
 
     function promptEl(pr) {
       if (pr.t === 'phone') return shopSign(pr.area);
-      if (pr.t === 'scene') return h('blockquote', { 'class': 'note-card' }, pr.main);
+      if (pr.t === 'photo') return Play.sign.photo(pr.set, 'Soru fotoğrafı');
       return h('div', { 'class': 'pr' }, Play.sign.road(pr.main), pr.sub ? h('div', { 'class': 'pr-sub' }, pr.sub) : null);
     }
     function build(key) {
@@ -72,10 +72,14 @@
       search: function (q) { return B.search(q).map(function (r) { return { id: r.id, label: r.label, sub: r.sub }; }); },
       full: function (id, o) { return UI.provCard(id, o); },
 
-      types: [{ v: 'phone', label: 'Telefon numarası' }, { v: 'sign', label: 'Yol tabelası' }, { v: 'addr', label: 'Adres' }],
+      types: [{ v: 'phone', label: 'Telefon numarası' }, { v: 'sign', label: 'Yol tabelası' }, { v: 'addr', label: 'Adres' }, { v: 'photo', label: 'Fotoğraf' }],
       hasClue: function () { return true; },
       clue: function (type, id) {
         var p = D.pById[id];
+        if (type === 'photo') {
+          var r = D.regionById[p.region], q = B.build('regloc:' + r.id);
+          return { key: q.key, ask: 'Burası nerede olabilir?', el: promptEl(q.prompt), accept: q.accept, title: r.tr, meaning: q.note, hints: g.Hints.forQuestion({ key: q.key }) };
+        }
         if (type === 'phone') return { key: 'a2p:' + id, ask: 'Bu dükkân nerede?', el: shopSign(B.A0(p.area)), meaning: '', hints: g.Hints.forQuestion({ key: 'a2p:' + id }) };
         if (type === 'addr') return { key: 'loc:' + id, ask: 'Bu il nerede?', el: Play.sign.road((p.type === 'city' ? 'TP. ' : 'Tỉnh ') + B.shortName(p)), meaning: '', hints: g.Hints.forQuestion({ key: 'loc:' + id }) };
         /* yol tabelası: hedef ilin merkezi ya da tanınan bir yeri + komşu bir ilin şehri */

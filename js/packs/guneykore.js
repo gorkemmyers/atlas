@@ -24,8 +24,8 @@
     codePrefix: 2,
     codeModeLabel: 'Kodun ilk iki hanesi',
     localLabel: 'Hangul',
-    line: 'Hangul şehir adı ve alan kodu',
-    blurb: 'Tabeladaki şehir adını Hangul’dan okuyabilirsen ili bulursun. Okuyamazsan telefon numarasının başındaki kod yeter.',
+    line: 'Hangul şehir adı, alan kodu, yol numarası',
+    blurb: 'Tabeladaki şehir adını Hangul’dan okuyabilirsen ili bulursun. Okuyamazsan telefon numarasının başı ya da sarı kutudaki yol numarası yeter.',
     note: { title: 'Gwangju ve Güney Jeolla birleşti', text: '1 Temmuz 2026’dan beri ikisi tek idari birim. Görüntülerdeki tabelalar eski adları taşıdığı için haritada ayrı duruyorlar.' },
     regions: [
       { id: 'sudogwon', tr: 'Seul çevresi', lbl: 'Seul çevresi', key: 'SDG', color: 0, cue: 'Seul, İncheon ve ikisini çevreleyen Gyeonggi.' },
@@ -69,7 +69,7 @@
         decoder: {
           placeholder: 'Hangul ya da Latin harfli ad',
           hint: 'Örnek: 수원, Jeonju, 충북',
-          noHit: 'Bu ad listede yok; 17 il ve büyük şehirler var.',
+          noHit: 'Bu ad listede yok. İller, şehirler ve ilçeler (군) var; mahalle adları yok.',
           entries: [
             { key: '서울', label: 'Seul', sub: 'Büyükşehir.', keys: ['서울특별시', 'seul'], ids: ['11'], main: '서울' },
             { key: '인천', label: 'İncheon', sub: 'Büyükşehir.', keys: ['인천광역시', 'incheon'], ids: ['28'], main: '인천' },
@@ -138,7 +138,19 @@
             { key: '거제', label: 'Güney Gyeongsang', sub: 'Geoje, Güney Gyeongsang ilinde.', keys: ['geoje'], ids: ['48'], main: '거제' },
             { key: '통영', label: 'Güney Gyeongsang', sub: 'Tongyeong, Güney Gyeongsang ilinde.', keys: ['tongyeong'], ids: ['48'], main: '통영' },
             { key: '서귀포', label: 'Jeju', sub: 'Seogwipo, Jeju ilinde.', keys: ['seogwipo'], ids: ['49'], main: '서귀포' }
-          ]
+          ],
+          /* geri kalan bütün şehir (시) ve ilçeler (군): yalnızca arama kutusu için, soru olmaz */
+          more: {
+            '41': '광명 Gwangmyeong, 동두천 Dongducheon, 과천 Gwacheon, 구리 Guri, 오산 Osan, 시흥 Siheung, 군포 Gunpo, 의왕 Uiwang, 하남 Hanam, 이천 Icheon, 안성 Anseong, 양주 Yangju, 포천 Pocheon, 여주 Yeoju, 연천 Yeoncheon, 가평 Gapyeong, 양평 Yangpyeong',
+            '42': '태백 Taebaek, 삼척 Samcheok, 홍천 Hongcheon, 횡성 Hoengseong, 영월 Yeongwol, 정선 Jeongseon, 철원 Cheorwon, 화천 Hwacheon, 양구 Yanggu, 인제 Inje, 고성 Goseong, 양양 Yangyang',
+            '43': '보은 Boeun, 옥천 Okcheon, 영동 Yeongdong, 증평 Jeungpyeong, 진천 Jincheon, 괴산 Goesan, 음성 Eumseong, 단양 Danyang',
+            '44': '보령 Boryeong, 논산 Nonsan, 계룡 Gyeryong, 금산 Geumsan, 부여 Buyeo, 서천 Seocheon, 청양 Cheongyang, 홍성 Hongseong, 예산 Yesan, 태안 Taean',
+            '45': '정읍 Jeongeup, 김제 Gimje, 완주 Wanju, 진안 Jinan, 무주 Muju, 장수 Jangsu, 임실 Imsil, 순창 Sunchang, 고창 Gochang, 부안 Buan',
+            '46': '담양 Damyang, 곡성 Gokseong, 구례 Gurye, 고흥 Goheung, 보성 Boseong, 화순 Hwasun, 장흥 Jangheung, 강진 Gangjin, 해남 Haenam, 영암 Yeongam, 함평 Hampyeong, 영광 Yeonggwang, 장성 Jangseong, 완도 Wando, 진도 Jindo, 신안 Sinan',
+            '47': '김천 Gimcheon, 영주 Yeongju, 영천 Yeongcheon, 상주 Sangju, 문경 Mungyeong, 의성 Uiseong, 청송 Cheongsong, 영양 Yeongyang, 영덕 Yeongdeok, 청도 Cheongdo, 고령 Goryeong, 성주 Seongju, 칠곡 Chilgok, 예천 Yecheon, 봉화 Bonghwa, 울진 Uljin, 울릉 Ulleung',
+            '27': '군위 Gunwi',
+            '48': '사천 Sacheon, 밀양 Miryang, 의령 Uiryeong, 함안 Haman, 창녕 Changnyeong, 고성 Goseong, 남해 Namhae, 하동 Hadong, 산청 Sancheong, 함양 Hamyang, 거창 Geochang, 합천 Hapcheon'
+          }
         },
         bandsTitle: 'Heceyi çöz',
         bands: [
@@ -178,13 +190,15 @@
             ids: ['11', '28', '41', '42', '30', '50', '43', '44', '29', '45', '46', '26', '27', '31', '47', '48', '49'],
             quiz: false
           },
-          { id: 'kr-sinir', title: 'İl sınırı', set: 'kr-border', ids: ['11', '41', '42'], sub: 'Sınırı geçerken yeni ilin adı büyük yazar; alttaki küçük panel ilçeyi söyler.', quiz: false }
+          { id: 'kr-sinir', title: 'İl sınırı', set: 'kr-border', ids: ['11', '41', '42'], sub: 'Sınırı geçerken yeni ilin adı büyük yazar; alttaki küçük panel ilçeyi söyler.', quiz: false },
+          { id: 'kr-gb', title: 'Şehir adından il', set: 'kr-gb', ids: ['47'], sub: '김천, 상주 ve 문경 aynı levhada: üçü de Kuzey Gyeongsang’da. Uzaktaki 충주 komşu ildedir.' }
         ],
         visualsTitle: 'Yol levhasında',
         ask: 'Burası hangi ilde?',
         lists: [
           {
             title: 'İller ve büyük şehirleri',
+            note: 'Daha küçük yerleri üstteki arama kutusu bilir.',
             plate: 'green',
             rows: [
               {
@@ -280,7 +294,62 @@
             { rest: '010-1234-5678', note: 'cep, yer göstermez', dim: true },
             { rest: '734-6622', note: 'kodsuz yerel numara', dim: true }
           ]
-        }
+        },
+        visuals: [
+          { id: 'kr-033', title: 'Dükkân tabelasında', set: 'kr-033', ids: ['42'], sub: '033 Gangwon’dur. Aynı tabelada kodsuz bir yerel numara ve 010 ile başlayan bir cep numarası da olabilir.' }
+        ]
+      },
+      {
+        key: 'yollar',
+        sample: '1022',
+        navLabel: 'Yol numarası',
+        icon: 'road',
+        drillPreset: 'yollar',
+        mapMode: 'reg',
+        labelMode: 'short',
+        title: 'Yerel yol numaraları',
+        lead: 'Sarı kutudaki sayı yerel yoldur (지방도) ve başı ili verir. 514 yazıyorsa Kuzey Chungcheong, 1022 yazıyorsa Güney Gyeongsang.',
+        desc: 'Sarı kutudaki sayının başından il: 514, 1022.',
+        decoder: {
+          placeholder: 'Sarı kutudaki sayı',
+          hint: 'Örnek: 514, 1022',
+          noHit: 'Bu sayı ili göstermez. Üç haneliler 3–9, dört haneliler 10 ya da 11 ile başlar; iki haneliler birden çok ilden geçer.',
+          entries: [
+            { key: '3xx', label: 'Gyeonggi', sub: 'Üç haneli, 3 ile başlar.', ids: ['41'] },
+            { key: '4xx', label: 'Gangwon', sub: 'Üç haneli, 4 ile başlar.', ids: ['42'] },
+            { key: '5xx', label: 'Kuzey Chungcheong', sub: 'Üç haneli, 5 ile başlar.', ids: ['43'] },
+            { key: '6xx', label: 'Güney Chungcheong', sub: 'Üç haneli, 6 ile başlar.', ids: ['44'] },
+            { key: '7xx', label: 'Kuzey Jeolla', sub: 'Üç haneli, 7 ile başlar.', ids: ['45'] },
+            { key: '8xx', label: 'Güney Jeolla', sub: 'Üç haneli, 8 ile başlar.', ids: ['46'] },
+            { key: '9xx', label: 'Kuzey Gyeongsang', sub: 'Üç haneli, 9 ile başlar.', ids: ['47'] },
+            { key: '10xx', label: 'Güney Gyeongsang', sub: 'Dört haneli, 10 ile başlar.', ids: ['48'] },
+            { key: '11xx', label: 'Jeju', sub: 'Dört haneli, 11 ile başlar.', ids: ['49'] }
+          ]
+        },
+        visuals: [
+          { id: 'kr-1022', title: '1022', set: 'kr-1022', ids: ['48'], sub: '10 ile başlar: Güney Gyeongsang. Yeşil levhada sarı kutu yerel yol demektir.' },
+          { id: 'kr-514', title: '514', set: 'kr-514', ids: ['43'], sub: '5 ile başlar: Kuzey Chungcheong.' }
+        ],
+        bandsTitle: 'Sayının başı',
+        plate: 'yellow',
+        bands: [
+          { key: '3', title: 'Gyeonggi', sub: '', ids: ['41'] },
+          { key: '4', title: 'Gangwon', sub: '', ids: ['42'] },
+          { key: '5', title: 'Kuzey Chungcheong', sub: '', ids: ['43'] },
+          { key: '6', title: 'Güney Chungcheong', sub: '', ids: ['44'] },
+          { key: '7', title: 'Kuzey Jeolla', sub: '', ids: ['45'] },
+          { key: '8', title: 'Güney Jeolla', sub: '', ids: ['46'] },
+          { key: '9', title: 'Kuzey Gyeongsang', sub: '', ids: ['47'] },
+          { key: '10', title: 'Güney Gyeongsang', sub: '', ids: ['48'] },
+          { key: '11', title: 'Jeju', sub: '', ids: ['49'] }
+        ],
+        bandsNote: 'Numaralar kuzeyden güneye büyür.',
+        rulesTitle: 'Her numara ili vermez',
+        rules: [
+          { title: 'Sarı kutuda iki hane', body: 'Devletin desteklediği yerel yollardır, birden çok ilden geçerler.' },
+          { title: 'Mavi oval ve kırmızı-mavi kalkan', body: 'Mavi oval ulusal yol, kalkan otoyoldur. İkisi de ülkeyi boydan boya geçer.' }
+        ],
+        ask: 'Bu yol hangi ilde?'
       },
       {
         key: 'yerel',
@@ -295,6 +364,7 @@
         visualsTitle: '',
         visuals: [
           { id: 'kr-batdam', title: 'Siyah taş duvar', set: 'kr-batdam', ids: ['49'], sub: 'Tarlayı çeviren harçsız bazalt duvar: Jeju.' },
+          { id: 'kr-hare', title: 'Şapkalı taş heykel', set: 'kr-hare', ids: ['49'], sub: 'İri gözlü, elleri karnında bazalt heykel (돌하르방): Jeju’da köy girişinde ve kapı önünde.' },
           { id: 'kr-gam', title: 'Mandalina bahçesi', set: 'kr-gam', ids: ['49'], sub: 'Yol kenarında ağaçlar ve seralar: Jeju.' },
           { id: 'kr-oreum', title: 'Otlu küçük volkanlar', set: 'kr-oreum', ids: ['49'], sub: 'Düzlükten tek tek yükselen yumuşak koniler: Jeju.' },
           { id: 'kr-daegwal', title: 'Ağaçsız yayla', set: 'kr-daegwal', ids: ['42'], sub: 'Yüksek otlak, çit, koyun ve sırtta rüzgâr türbinleri: Gangwon.' },

@@ -141,8 +141,8 @@
     ['maharashtra', 'Maharashtra', 'Maharashtra', 'state', 'Mumbai', ['deva'], ['latn', 'gujr', 'arab'], 'Marathi', 'Hintçeyle aynı yazı ama dil Marathi: आहे sözcüğünü ve ळ harfini ara. Mumbai’de Gujarat yazısı ve İngilizce de çok.', 'west'],
     ['manipur', 'Manipur', 'Manipur', 'state', 'Imphal', ['mtei'], ['beng', 'latn', 'deva'], 'Meitei', 'Yeni tabelalarda kendi yazısı, eskilerde Bengal yazısı.', 'ne'],
     ['meghalaya', 'Meghalaya', 'Meghalaya', 'state', 'Shillong', ['latn'], ['beng', 'deva'], 'İngilizce, Khasi, Garo', 'Yerel diller Latin harfiyle yazılır; tabelada başka yazı neredeyse yok.', 'ne'],
-    ['mizoram', 'Mizoram', 'Mizoram', 'state', 'Aizawl', ['latn'], ['deva'], 'Mizo, İngilizce', 'Yalnız Latin harfi. Kilise ve “Baptist” tabelaları çok.', 'ne'],
-    ['nagaland', 'Nagaland', 'Nagaland', 'state', 'Kohima', ['latn'], ['deva'], 'İngilizce, Nagamese', 'Yalnız Latin harfi. Kilise ve “Baptist” tabelaları çok.', 'ne'],
+    ['mizoram', 'Mizoram', 'Mizoram', 'state', 'Aizawl', ['latn'], ['deva'], 'Mizo, İngilizce', 'Yalnız Latin harfi. Kilise tabelalarında en sık geçen ad “Presbyterian”.', 'ne'],
+    ['nagaland', 'Nagaland', 'Nagaland', 'state', 'Kohima', ['latn'], ['deva'], 'İngilizce, Nagamese', 'Yalnız Latin harfi. Kilise tabelalarında en sık geçen ad “Baptist”.', 'ne'],
     ['odisha', 'Odisha', 'Odisha', 'state', 'Bhubaneswar', ['orya'], ['deva', 'latn', 'olck'], 'Odia', 'Üstte yerel yazı, altta İngilizce. Kuzeyinde Ol Chiki görülebilir.', 'east'],
     ['punjab', 'Punjab', 'Punjab', 'state', 'Chandigarh', ['guru'], ['deva', 'latn'], 'Pencapça', 'Üstte yerel yazı, altında Hintçe ve İngilizce. Sih tapınağı tabelaları.', 'north'],
     ['rajasthan', 'Rajasthan', 'Rajasthan', 'state', 'Jaipur', ['deva'], ['latn', 'arab', 'gujr'], 'Hintçe, Rajasthani', 'Hintçe ve İngilizce; çöl bölgesinde İngilizce artar.', 'north'],
@@ -156,7 +156,7 @@
     ['andaman-nicobar', 'Andaman ve Nicobar', 'Andaman', 'ut', 'Port Blair', ['latn'], ['deva', 'beng'], 'Hintçe, İngilizce', 'İngilizce ve Hintçe; Bengal yazısı da çıkar.', 'islands'],
     ['chandigarh', 'Chandigarh', 'Chandigarh', 'ut', 'Chandigarh', ['deva', 'latn'], ['guru'], 'İngilizce, Hintçe, Pencapça', 'Üç yazı yan yana: Latin, Hintçe ve Punjab yazısı.', 'north'],
     ['dnhdd', 'Dadra, Nagar Haveli, Daman ve Diu', 'Dadra, Daman', 'ut', 'Daman', ['gujr'], ['deva', 'latn'], 'Gujarati, Hintçe, Marathi', 'Gujarat yazısı ağırlıklı. Daman ve Diu’da Portekiz döneminden kalma Latin harfli adlar.', 'west'],
-    ['delhi', 'Delhi', 'Delhi', 'ut', 'Yeni Delhi', ['deva', 'latn'], ['guru', 'arab'], 'Hintçe, İngilizce', 'Hintçe ve İngilizce. Punjab yazısı ve Urdu da resmî ama tabelada seyrek.', 'north'],
+    ['delhi', 'Delhi', 'Delhi', 'ut', 'Yeni Delhi', ['deva', 'latn'], ['guru', 'arab'], 'Hintçe, İngilizce', 'Yol levhasında Hintçe ve İngilizce. Sokak adı levhalarına Punjab yazısı ve Urdu da eklenir: dört yazı bir aradaysa Delhi.', 'north'],
     ['jammu-kashmir', 'Jammu ve Keşmir', 'Keşmir', 'ut', 'Srinagar / Jammu', ['arab', 'deva'], ['latn'], 'Urdu, Keşmirce, Dogri, Hintçe', 'Srinagar vadisinde Urdu, Jammu’da Hintçeyle aynı yazı.', 'hima'],
     ['ladakh', 'Ladakh', 'Ladakh', 'ut', 'Leh', ['tibt', 'latn'], ['arab', 'deva'], 'Ladakhi, İngilizce, Urdu', 'Tibet yazısı ve İngilizce; Kargil çevresinde Urdu.', 'hima'],
     ['lakshadweep', 'Lakshadweep', 'Lakshadweep', 'ut', 'Kavaratti', ['mlym'], ['latn', 'arab'], 'Malayalam, Mahl', 'Kerala yazısı ve İngilizce.', 'islands'],
@@ -237,7 +237,7 @@
   var LINES = [
     { t: 'Üç satır olağan', b: 'Hindistan’da yol levhası çoğunlukla üç satırdır: eyaletin yazısı, Hintçe, İngilizce. Hintçe satıra bakıp kuzeydeyim deme; yerel yazıyı ara.' },
     { t: 'Hintçe satır yoksa', b: 'Tamil Nadu, Kerala, Tripura ya da kuzeydoğunun Latin harfli eyaletleri. Bengal yazısı varsa Bangladeş.', ids: ['tamil-nadu', 'kerala', 'tripura', 'nagaland', 'mizoram', 'meghalaya', 'bangladesh'] },
-    { t: 'Yalnız Latin harfi', b: 'Nagaland, Mizoram, Meghalaya. Kilise ve “Baptist” tabelaları çoktur.', ids: ['nagaland', 'mizoram', 'meghalaya'] },
+    { t: 'Yalnız Latin harfi', b: 'Nagaland, Mizoram, Meghalaya. Kilise tabelaları çoktur; “Baptist” en çok Nagaland’da, “Presbyterian” en çok Mizoram’da geçer.', ids: ['nagaland', 'mizoram', 'meghalaya'] },
     { t: 'Arap harfli ikinci yazı', b: 'Hyderabad, Lucknow, Bhopal ve Delhi’nin eski mahalleleri.', ids: ['telangana', 'uttar-pradesh', 'madhya-pradesh', 'delhi'] }
   ];
 
@@ -287,6 +287,54 @@
     'sri-lanka': ['sinh', 'ශ්‍රී ලංකාව', 'Śrī Laṅkāva']
   };
 
+  /* Hindistan posta kodu (PIN), altı hane: [ilk haneler, yerler]. Uzun önek önce aranır (403 Goa, 40 Maharashtra).
+     Kaynak: India Post bölge tablosu (js/pages-data.js > Kaynaklar) */
+  var PIN = [
+    ['11', ['delhi']], ['12', ['haryana']], ['13', ['haryana']], ['14', ['punjab']], ['15', ['punjab']], ['16', ['punjab', 'chandigarh']], ['17', ['himachal-pradesh']],
+    ['18', ['jammu-kashmir']], ['19', ['jammu-kashmir']], ['194', ['ladakh']],
+    ['20', ['uttar-pradesh']], ['21', ['uttar-pradesh']], ['22', ['uttar-pradesh']], ['23', ['uttar-pradesh']], ['24', ['uttar-pradesh', 'uttarakhand']], ['26', ['uttar-pradesh', 'uttarakhand']], ['25', ['uttar-pradesh']], ['27', ['uttar-pradesh']], ['28', ['uttar-pradesh']],
+    ['30', ['rajasthan']], ['31', ['rajasthan']], ['32', ['rajasthan']], ['33', ['rajasthan']], ['34', ['rajasthan']],
+    ['36', ['gujarat', 'dnhdd']], ['37', ['gujarat']], ['38', ['gujarat']], ['39', ['gujarat', 'dnhdd']],
+    ['40', ['maharashtra']], ['403', ['goa']], ['41', ['maharashtra']], ['42', ['maharashtra']], ['43', ['maharashtra']], ['44', ['maharashtra']],
+    ['45', ['madhya-pradesh']], ['46', ['madhya-pradesh']], ['47', ['madhya-pradesh']], ['48', ['madhya-pradesh']], ['49', ['chhattisgarh']],
+    ['50', ['telangana']], ['51', ['andhra-pradesh']], ['52', ['andhra-pradesh']], ['53', ['andhra-pradesh']],
+    ['56', ['karnataka']], ['57', ['karnataka']], ['58', ['karnataka']], ['59', ['karnataka']],
+    ['60', ['tamil-nadu']], ['605', ['tamil-nadu', 'puducherry']], ['61', ['tamil-nadu']], ['62', ['tamil-nadu']], ['63', ['tamil-nadu']], ['64', ['tamil-nadu']],
+    ['67', ['kerala']], ['68', ['kerala']], ['682', ['kerala', 'lakshadweep']], ['69', ['kerala']],
+    ['70', ['west-bengal']], ['71', ['west-bengal']], ['72', ['west-bengal']], ['73', ['west-bengal']], ['737', ['sikkim']], ['74', ['west-bengal']], ['744', ['andaman-nicobar']],
+    ['75', ['odisha']], ['76', ['odisha']], ['77', ['odisha']], ['78', ['assam']],
+    ['790', ['arunachal-pradesh']], ['791', ['arunachal-pradesh']], ['792', ['arunachal-pradesh']], ['793', ['meghalaya']], ['794', ['meghalaya']], ['795', ['manipur']], ['796', ['mizoram']], ['797', ['nagaland']], ['798', ['nagaland']], ['799', ['tripura']],
+    ['80', ['bihar']], ['81', ['bihar', 'jharkhand']], ['82', ['bihar', 'jharkhand']], ['83', ['jharkhand']], ['84', ['bihar']], ['85', ['bihar']]
+  ];
+  /* Eyaletler sayfasındaki satırlar: [levhadaki haneler, başlık, açıklama] */
+  var PIN_ROWS = [
+    ['1', 'Kuzeybatı', '11 Delhi, 12–13 Haryana, 14–16 Punjab, 17 Himachal Pradesh, 18–19 Keşmir, 194 Ladakh.'],
+    ['2', 'Uttar Pradesh, Uttarakhand', '20–28 arası Uttar Pradesh. Uttarakhand 24 ve 26’nın içinde.'],
+    ['3', 'Rajasthan, Gujarat', '30–34 Rajasthan, 36–39 Gujarat.'],
+    ['4', 'Orta Hindistan', '40–44 Maharashtra, 45–48 Madhya Pradesh, 49 Chhattisgarh. 403 Goa.'],
+    ['5', 'Güney', '50 Telangana, 51–53 Andhra Pradesh, 56–59 Karnataka.'],
+    ['6', 'En güney', '60–64 Tamil Nadu, 67–69 Kerala. 605 Puducherry.'],
+    ['7', 'Doğu', '70–74 West Bengal, 75–77 Odisha, 78 Assam. 737 Sikkim, 744 Andaman.'],
+    ['79', 'Kuzeydoğu', '790–792 Arunachal Pradesh, 793–794 Meghalaya, 795 Manipur, 796 Mizoram, 797–798 Nagaland, 799 Tripura.'],
+    ['8', 'Bihar, Jharkhand', '80, 84, 85 Bihar; 83 Jharkhand. 81 ve 82 ikisinde de var.']
+  ];
+  /* ilk hanenin yönü (soru ipucu; eyalet adı geçmez) */
+  var PIN_DIR = { 1: 'kuzeybatı', 2: 'kuzey', 3: 'batı', 4: 'orta', 5: 'güney', 6: 'en güney', 7: 'doğu ve kuzeydoğu', 8: 'doğu, Ganj ovası' };
+  /* yazı kümesinin dışındaki fotoğraf soruları: { küme, yerler, açıklama } */
+  var FOTO = {
+    delhi: { set: 'in-delhi', ids: ['delhi'], note: 'Hintçe, İngilizce, Pencapça ve Urduca aynı levhada: Delhi.' },
+    latin: { set: 'as-latn', ids: ['nagaland', 'mizoram', 'meghalaya', 'arunachal-pradesh'], note: 'Yalnızca Latin harfi: kuzeydoğu eyaletleri.' }
+  };
+  /* yazılan haneler → yerler. Tam eşleşme yoksa o hanelerle başlayan bütün kodlar */
+  function pinOf(digits) {
+    var d = String(digits).replace(/\D/g, ''), hit = null, ids = [];
+    if (!d) return ids;
+    PIN.forEach(function (x) { if (d.indexOf(x[0]) === 0 && (!hit || x[0].length > hit[0].length)) hit = x; });
+    if (hit && d.length >= 2 && !(d.length === 2 && d === '79')) return hit[1].slice();
+    PIN.forEach(function (x) { if (x[0].indexOf(d) === 0) x[1].forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); });
+    return ids;
+  }
+
   /* arama için ek yazılışlar: İngilizce kent adları ve eski adlar */
   var ALIAS = {
     'andhra-pradesh': ['Amaravati', 'Vijayawada', 'Visakhapatnam'], 'arunachal-pradesh': ['Itanagar'], 'assam': ['Dispur', 'Guwahati'], 'bihar': ['Patna'],
@@ -325,7 +373,7 @@
   function pairTell(a, b) { return PAIRS[pairKey(a, b)] || null; }
 
   g.AS_DATA = {
-    FAMS: FAMS, SCRIPTS: SCRIPTS, PLACES: PLACES, ZONES: ZONES, PAIRS: PAIRS, GROUPS: GROUPS, FEATURED: FEATURED, TWINS: TWINS, LINES: LINES, NATIVE: NATIVE, ALIAS: ALIAS, CITIES: CITIES,
+    FAMS: FAMS, SCRIPTS: SCRIPTS, PLACES: PLACES, ZONES: ZONES, PAIRS: PAIRS, GROUPS: GROUPS, FEATURED: FEATURED, TWINS: TWINS, LINES: LINES, NATIVE: NATIVE, ALIAS: ALIAS, CITIES: CITIES, PIN: PIN, PIN_ROWS: PIN_ROWS, pinOf: pinOf, PIN_DIR: PIN_DIR, FOTO: FOTO,
     sById: byId, pById: pById, norm: norm, statesOf: statesOf, pairTell: pairTell, pairKey: pairKey
   };
 })(typeof window !== 'undefined' ? window : globalThis);

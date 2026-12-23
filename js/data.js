@@ -73,7 +73,7 @@
     ['thanh-hoa', 'Thanh Hóa', 'p', 'ncc', 'Thanh Hóa', '237', "Kuzeyin en kalabalık illerinden; Sầm Sơn plajı, Hồ Hanedanı Kalesi (UNESCO) ve Pù Luông.", 'Sầm Sơn|Hồ Kalesi|Pù Luông|Bến En|Lam Kinh'],
     ['nghe-an', 'Nghệ An', 'p', 'ncc', 'Vinh', '238', "Vietnam’ın en geniş ili; Hồ Chí Minh’in memleketi (Kim Liên), Cửa Lò plajı, Pù Mát.", 'Vinh|Cửa Lò|Kim Liên|Pù Mát|Quỳ Châu'],
     ['ha-tinh', 'Hà Tĩnh', 'p', 'ncc', 'Hà Tĩnh', '239', "Dar kıyı şeridi; Thiên Cầm plajı, Hồng Lĩnh dağı ve Vũ Quang ormanı.", 'Thiên Cầm|Ngã ba Đồng Lộc|Kỳ Anh|Vũ Quang'],
-    ['quang-binh', 'Quảng Bình', 'p', 'ncc', 'Đồng Hới', '232', "Phong Nha–Kẻ Bàng mağaraları (UNESCO) ve dünyanın en büyük mağarası Sơn Đoòng.", 'Phong Nha|Sơn Đoòng|Đồng Hới|Bàu Trắng|Nhật Lệ'],
+    ['quang-binh', 'Quảng Bình', 'p', 'ncc', 'Đồng Hới', '232', "Phong Nha–Kẻ Bàng mağaraları (UNESCO) ve dünyanın en büyük mağarası Sơn Đoòng.", 'Phong Nha|Sơn Đoòng|Đồng Hới|Bàu Tró|Nhật Lệ'],
     ['quang-tri', 'Quảng Trị', 'p', 'ncc', 'Đông Hà', '233', "Eski DMZ (17. paralel, Bến Hải Nehri); Khe Sanh, Vĩnh Mốc tünelleri ve Cồn Cỏ adası.", 'Đông Hà|Khe Sanh|Vĩnh Mốc|Cồn Cỏ|Quảng Trị Kalesi'],
     ['thua-thien-hue', 'Thừa Thiên Huế', 'p', 'ncc', 'Huế', '234', "Eski imparatorluk başkenti: Huế Kalesi, Parfüm Nehri, Lăng Cô ve Bạch Mã.", 'Huế Kalesi|Thiên Mụ Pagodası|Lăng Cô|Bạch Mã|Thuận An'],
     // — Güney Orta Kıyı —

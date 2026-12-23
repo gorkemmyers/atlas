@@ -1,6 +1,7 @@
 /* scripts-bank.js — Güney Asya soru bankası ve arama (oturum motoru: js/play.js).
    DOM kullanmaz; Node’da test edilir (tools/test-scripts.cjs).
-   Öğe anahtarı: as:<tür>:<kimlik>  (reg: yazı kimliği · pair: "a|b" · loc: yer kimliği)
+   Öğe anahtarı: as:<tür>:<kimlik>  (reg, foto: yazı kimliği · pair: "a|b" · loc, pin: yer kimliği)
+   foto = gerçek tabela fotoğrafı (küme: as-<yazı>, js/photos.js) · pin = posta kodunun ilk haneleri (AS_DATA.PIN)
    Yazının ADI hiçbir yerde sorulmaz: yazı görülür, haritada yeri gösterilir ya da benzeriyle karşılaştırılır. */
 (function (g) {
   'use strict';
@@ -13,6 +14,8 @@
     var ab = k.split('|');
     return ab.every(function (id) { return !S[id].noquiz; }) && ab.some(function (id) { return D.statesOf(id, true).length > 0; });
   });
+  function photoSet(id) { return ((g.PHOTO_SETS || {})['as-' + id] || []).length > 0; }
+  var PIN_PLACES = D.PLACES.filter(function (p) { return D.PIN.some(function (x) { return x[1].indexOf(p.id) >= 0; }); }).map(function (p) { return p.id; });
   /* haritada parmakla seçilmesi zor yerler: küçük alan ya da dağınık adalar */
   var SCATTERED = { 'andaman-nicobar': 1, 'lakshadweep': 1 };
   var TINY = null;
@@ -21,18 +24,21 @@
     return TINY;
   }
 
-  var KINDS = { reg: 'Yazıdan yer', pair: 'Benzer yazılar', loc: 'Yer adı' };
-  var ALL_KINDS = ['reg', 'pair', 'loc'];
+  var KINDS = { reg: 'Yazıdan yer', foto: 'Fotoğraf', pair: 'Benzer yazılar', loc: 'Yer adı', pin: 'Posta kodu' };
+  var ALL_KINDS = ['reg', 'foto', 'pair', 'loc', 'pin'];
   var CATS = [
-    { id: 'yer', label: 'Yazıdan yer', kinds: ['reg'] },
+    { id: 'yer', label: 'Yazıdan yer', kinds: ['reg', 'foto'] },
     { id: 'cift', label: 'Benzer yazılar', kinds: ['pair'] },
-    { id: 'harita', label: 'Yer adı', kinds: ['loc'] }
+    { id: 'harita', label: 'Yer adı', kinds: ['loc'] },
+    { id: 'pin', label: 'Posta kodu', kinds: ['pin'] }
   ];
   var PRESETS = [
     { id: 'karisik', title: 'Karma tekrar', sub: 'Hepsinden, unutmaya başladıkların önce', main: true, kinds: ALL_KINDS },
-    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Tabeladaki yazıyı gör, haritada yerine dokun', kinds: ['reg'] },
+    { id: 'foto', title: 'Fotoğraftaki tabela', sub: 'Gerçek tabelaya bak, haritada yerine dokun', kinds: ['foto'] },
+    { id: 'yer', title: 'Yazıdan yer bul', sub: 'Yazının biçimini tanı, haritada yerine dokun', kinds: ['reg', 'foto'] },
     { id: 'cift', title: 'Benzer yazıları ayır', sub: 'İki tabeladan hangisi sorulan eyaletin?', kinds: ['pair'] },
-    { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil', kinds: ['reg', 'pair'], scope: ['south'] },
+    { id: 'guney', title: 'Güney dörtlüsü', sub: 'Telugu, Kannada, Malayalam, Tamil', kinds: ['reg', 'foto', 'pair'], scope: ['south'] },
+    { id: 'pin', title: 'Posta kodu', sub: 'Altı haneli kodun ilk iki hanesinden eyaleti bul', kinds: ['pin'] },
     { id: 'harita', title: 'Eyalet ve başkent adı', sub: 'Latin harfli tabeladaki adı haritada bul', kinds: ['loc'] }
   ];
 
@@ -71,6 +77,8 @@
     var ids;
     switch (kind) {
       case 'reg': ids = REG_SCRIPTS.filter(function (i) { return inFams(scope, [i]); }); break;
+      case 'foto': ids = REG_SCRIPTS.filter(function (i) { return photoSet(i) && inFams(scope, [i]); }).concat(Object.keys(D.FOTO).filter(function (k) { return inFams(scope, D.FOTO[k].ids.map(function (i) { return P[i].main[0]; })); })); break;
+      case 'pin': ids = PIN_PLACES.filter(function (i) { return inFams(scope, [P[i].main[0]]); }); break;
       case 'pair': ids = PAIR_KEYS.filter(function (k) { return inFams(scope, k.split('|')); }); break;
       case 'loc': ids = D.PLACES.filter(function (p) { return inFams(scope, [p.main[0]]); }).map(function (p) { return p.id; }); break;
       default: ids = [];
@@ -81,8 +89,11 @@
   /* bir yerin anahtarları: adı, baskın yazısı ve o yazının karışan çiftleri */
   function placeKeys(pid) {
     var m0 = P[pid].main[0];
-    return ['as:loc:' + pid].concat(REG_SCRIPTS.indexOf(m0) >= 0 ? ['as:reg:' + m0] : [], PAIR_KEYS.filter(function (k) { return k.split('|').indexOf(m0) >= 0; }).map(function (k) { return 'as:pair:' + k; }));
+    return ['as:loc:' + pid].concat(PIN_PLACES.indexOf(pid) >= 0 ? ['as:pin:' + pid] : [], REG_SCRIPTS.indexOf(m0) >= 0 ? ['as:reg:' + m0].concat(photoSet(m0) ? ['as:foto:' + m0] : []) : [], Object.keys(D.FOTO).filter(function (k) { return D.FOTO[k].ids.indexOf(pid) >= 0; }).map(function (k) { return 'as:foto:' + k; }), PAIR_KEYS.filter(function (k) { return k.split('|').indexOf(m0) >= 0; }).map(function (k) { return 'as:pair:' + k; }));
   }
+
+  /* bir yer için bu türden soru sorulabilir mi (Simülasyon) */
+  function unitHas(kind, pid) { return placeKeys(pid).some(function (k) { return k.indexOf('as:' + kind + ':') === 0; }); }
 
   /* ---------------- ipuçları ---------------- */
   function regHints(s, acc) {
@@ -118,6 +129,27 @@
       answer: names(acc, 5), note: s.gist, hints: regHints(s, acc), card: { k: 'script', id: sid }
     };
   }
+  function buildFoto(sid) {
+    var x = D.FOTO[sid], q = buildReg(x ? P[x.ids[0]].main[0] : sid);
+    if (x) {
+      q.accept = q.show = x.ids.slice(); q.primary = x.ids[0]; q.near = []; q.answer = names(x.ids, 5); q.note = x.note; q.card = { k: 'place', id: x.ids[0] };
+      q.hints = [null, { k: 'Yön', t: D.ZONES[P[x.ids[0]].zone], ids: D.PLACES.filter(function (p) { return p.zone === P[x.ids[0]].zone; }).map(function (p) { return p.id; }) }];
+    }
+    q.key = 'as:foto:' + sid; q.kind = 'foto'; q.ask = 'Bu tabela nerede?'; q.prompt = { t: 'photo', set: x ? x.set : 'as-' + sid, sid: x ? P[x.ids[0]].main[0] : sid };
+    q.hints = q.hints.slice(1);     // biçim zaten fotoğrafta; yön yeter
+    return q;
+  }
+  function buildPin(pid) {
+    var x = U.pick(D.PIN.filter(function (r) { return r[1].indexOf(pid) >= 0; })), n = x[0], rest, taken;
+    /* kalan haneler rastgele; daha uzun bir öneke (403 gibi) denk gelmesin */
+    do { rest = String(1 + U.rand(9)) + String(100 + U.rand(900)); rest = (n + rest).slice(0, 6); taken = D.PIN.some(function (r) { return r[0].length > n.length && rest.indexOf(r[0]) === 0; }); } while (taken);
+    while (rest.length < 6) rest += U.rand(10);
+    return {
+      key: 'as:pin:' + pid, kind: 'pin', mode: 'map', plain: true, ask: 'Bu posta kodu nerede?', prompt: { t: 'pin', main: rest.slice(0, 3) + ' ' + rest.slice(3), head: n },
+      accept: x[1].slice(), focus: [], show: x[1].slice(), primary: x[1][0], answer: names(x[1], 3), note: n + ' ile başlayan kod: ' + names(x[1], 3) + '.',
+      hints: [{ k: 'İlk hane', t: n.charAt(0) + ' ile başlayan kodlar: ' + D.PIN_DIR[n.charAt(0)], ids: D.pinOf(n.charAt(0)) }], card: { k: 'place', id: pid }
+    };
+  }
   /* Latin harfli tabelada eyalet adı da şehir adı da geçer: ikisinden biri sorulur */
   function buildLoc(pid) {
     var p = P[pid], cs = D.CITIES[pid] || [], city = cs.length && Math.random() < 0.6 ? U.pick(cs) : null;
@@ -130,7 +162,7 @@
   function build(key) {
     var pk = parseKey(key);
     if (!pk) throw new Error('geçersiz anahtar: ' + key);
-    return pk.kind === 'pair' ? buildPair(pk.id) : pk.kind === 'reg' ? buildReg(pk.id) : buildLoc(pk.id);
+    return pk.kind === 'pair' ? buildPair(pk.id) : pk.kind === 'reg' ? buildReg(pk.id) : pk.kind === 'foto' ? buildFoto(pk.id) : pk.kind === 'pin' ? buildPin(pk.id) : buildLoc(pk.id);
   }
 
   /* ---------------- arama ---------------- */
@@ -177,7 +209,7 @@
 
   g.ASBank = {
     KINDS: KINDS, CATS: CATS, ALL_KINDS: ALL_KINDS, PRESETS: PRESETS, QUIZ_SCRIPTS: QUIZ_SCRIPTS, REG_SCRIPTS: REG_SCRIPTS, PAIR_KEYS: PAIR_KEYS, TINY: TINY,
-    itemKeys: itemKeys, allKeys: allKeys, placeKeys: placeKeys, parseKey: parseKey, build: build, search: search, resolveTap: resolveTap,
+    itemKeys: itemKeys, allKeys: allKeys, placeKeys: placeKeys, unitHas: unitHas, parseKey: parseKey, build: build, search: search, resolveTap: resolveTap,
     kindTR: kindTR, famOf: famOf, mainCls: mainCls, uses: uses, usesAny: usesAny, nbOf: nbOf, names: names, scriptNames: scriptNames, pickWord: pickWord, specWords: specWords
   };
 })(typeof window !== 'undefined' ? window : globalThis);

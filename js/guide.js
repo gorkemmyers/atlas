@@ -1,9 +1,13 @@
 /* guide.js — konu sayfası iskeleti ve parçaları (bütün ülkelerde ortak).
-   Sayfa düzeni hep aynı: başlık → bir iki cümle → arama kutusu → "ne görürsen nerede" satırları → fotoğraf/çizim → ayrıntı.
+   Sayfa düzeni hep aynı: başlık → bir iki cümle → arama kutusu → gerçek fotoğraflar → "ne görürsen nerede" satırları → ayrıntı.
    Satıra dokununca yeri haritada yanar. Ülke içerikleri: js/view-guide.js (Vietnam), js/view-alfabe.js (Güney Asya), js/country-engine.js (paketler).
 
    var G = Guide.open(root, app, { title, lead, color, label, drill, wide })
      G.clues([{ plate | sign: öğe | art: js/plates.js, cls, title, text, ids, chips, sign, route, more() }])   G.steps([{ t, b, ids }])   G.figure(küme, başlık)
+     G.photos([{ set, plate | sign: öğe, cls, title, text, ids, key, more() }])   fotoğraf kartları: üstte galeri, altında levha örneği ve metin
+                                       (tek kart ya da yazılı levha örneği varsa geniş satır: solda fotoğraf, sağda açıklama)
+     G.gallery([{ title, text, ids, items: [{ photo, label, sub, ids }] }])   gruplu küçük levha fotoğrafları; dokununca büyür ve yeri haritada yanar
+                                       (fotoğrafı olmayan birim yazılı levhayla durur)
      G.lookup({ placeholder, hint, pads, run(q) → [{ plate, title, text, ids, route, set }] | mesaj })   G.fold(başlık, öğe)   G.table({ cols, rows, search })
      G.body'ye eklenir: G.add(öğe…)   G.sec(başlık, öğe…) */
 (function (g) {
@@ -22,10 +26,16 @@
     var repaint = g.MapCfg(map, spec, st);
 
     var strip = h('div', { 'class': 'strip', hidden: true }), body = h('div', { 'class': 'p-body guide' });
-    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), h('h2', {}, o.title), strip));
+    var head = h('div', { 'class': 'g-title' }, h('h2', {}, o.title));
+    L.panel.appendChild(h('div', { 'class': 'p-top' }, app.topics(), head, strip));
     L.panel.appendChild(body);
     if (o.lead) body.appendChild(h('p', { 'class': 'lead' }, o.lead));
-    if (o.drill) L.foot([h('a', { 'class': 'btn btn-primary', id: 'topic-drill', href: app.href('pratik'), onclick: function () { app.launch = { preset: o.drill, from: app.section.id }; } }, UI.icon('target', 18), 'Bu konuyu alıştır')]);
+    /* alıştırma düğmesi: geniş ekranda altta, telefonda başlığın yanında (panelin tamamı içeriğe kalsın) */
+    var drill = o.drill ? h('a', { 'class': 'btn btn-primary', id: 'topic-drill', 'aria-label': 'Bu konuyu alıştır', href: app.href('pratik'), onclick: function () { app.launch = { preset: o.drill, from: app.section.id }; } }, UI.icon('target', 18), h('span', { 'class': 'dr-l' }, 'Bu konuyu alıştır'), h('span', { 'class': 'dr-s' }, 'Alıştır')) : null;
+    function placeDrill() { if (!drill) return; if (sheet.enabled) { L.foot([]); head.appendChild(drill); } else L.foot([drill]); }
+    sheet.read = true;
+    placeDrill();
+    g.addEventListener('vnmode', placeDrill);
 
     /* ---- harita bağları ---- */
     function ctx(ids) { map.clearHighlight('hl-ctx'); if (ids && ids.length) map.highlight(ids, 'hl-ctx'); }
@@ -37,6 +47,8 @@
       onEl = el; if (el) { el.classList.add('on'); if (x && x.more) fill(el, x.more()); }
       sticky = (ids || []).slice(); ctx(sticky);
       showMap();
+      /* telefonda panel yarıya iner: dokunulan kart görünür kalsın */
+      if (el && (sheet.enabled || el.classList.contains('pg-i'))) requestAnimationFrame(function () { U.toPanel(el); });
       if (G.onPin) G.onPin(x || null, false);
       var bb = x && G.boxOf ? G.boxOf(x) : null;
       if (bb || sticky.length) map.fitTo(bb || sticky, { pad: 44, maxK: spec.maxFit || 8 });
@@ -81,6 +93,23 @@
       el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); el.click(); } });
       return bind(el, x.ids, x);
     }
+    /* fotoğraf kartı: galeri + (isteğe bağlı) levha örneği, başlık, metin; x.more varsa karta dokununca ayrıntı açılır */
+    function photoCard(x) {
+      var plate = x.sign ? h('span', { 'class': 'ck-p ck-sign' }, x.sign) : x.plate ? h('span', { 'class': 'ck-p ' + (x.cls || '') + (String(x.plate).length > 8 ? ' ck-long' : ''), lang: U.langOf(x.plate) }, x.plate) : null;
+      var txt = h('div', { 'class': 'ck-t' }, h('h4', {}, x.title), x.text ? h('p', { 'class': 'cue' }, x.text) : null);
+      var el = h('section', { 'class': 'vcard' + (plate ? ' vcard-p' : '') + (x.sign ? ' vcard-s' : '') + (x.more ? ' ck-x' : ''), 'data-key': x.key || null, tabindex: x.more ? 0 : null, 'aria-expanded': x.more ? 'false' : null },
+        g.Kit.carousel(x.set, { label: x.title, plain: true }), plate ? h('div', { 'class': 'vc-h' }, plate, txt) : txt, x.more ? h('div', { 'class': 'ck-more', hidden: true }) : null);
+      if (x.more) el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); el.click(); } });
+      return bind(el, x.ids, x.more ? x : null);
+    }
+    /* küçük levha fotoğrafı: dokununca satır boyu büyür, künyesi altında görünür, yeri haritada yanar */
+    function tile(x) {
+      var y = x.photo ? Object.assign({ more: function () { return [g.Kit.carousel([x.photo], { compact: true, label: x.sub || x.label })]; } }, x) : x;
+      var el = h('div', { 'class': 'pg-i', role: 'button', tabindex: 0, 'aria-expanded': x.photo ? 'false' : null }, x.photo ? g.Kit.thumb(x.photo) : h('span', { 'class': 'pg-im pg-sign', lang: U.langOf(x.label), 'aria-hidden': 'true' }, x.sign || x.label),
+        h('b', { lang: U.langOf(x.label) }, x.label), x.sub ? h('span', {}, x.sub) : null, x.photo ? h('div', { 'class': 'ck-more', hidden: true }) : null);
+      el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); el.click(); } });
+      return bind(el, x.ids, y);
+    }
     var G = {
       app: app, spec: spec, map: map, sheet: sheet, body: body, L: L, repaint: repaint, bind: bind, chip: chip, clue: clue, pin: pin, showUnit: showUnit,
       onPin: null, boxOf: null,
@@ -92,6 +121,14 @@
           return bind(h('li', { 'class': 'flow-i' }, h('span', { 'class': 'flow-n' }, i + 1), h('div', { 'class': 'flow-b' }, h('b', {}, x.t), x.b ? h('p', {}, x.b) : null, x.el || null)), x.ids);
         }));
       },
+      photos: function (list) { return h('div', { 'class': list.length === 1 || list[0].sign ? 'vrows' : 'vgrid' }, list.map(photoCard)); },
+      gallery: function (groups) {
+        var keys = [];
+        return h('div', { 'class': 'pgal-w' }, groups.map(function (gr) {
+          gr.items.forEach(function (x) { if (x.photo) keys.push(x.photo); });
+          return h('div', { 'class': 'pgal-g' }, gr.title ? bind(h('div', { 'class': 'note-i pgal-h', tabindex: 0 }, h('b', {}, gr.title), gr.text ? h('p', {}, gr.text) : null), gr.ids) : null, h('div', { 'class': 'pgal' }, gr.items.map(tile)));
+        }), g.Kit.creditAll(keys));
+      },
       figure: function (set, label) { return h('div', { 'class': 'gfig' }, g.Kit.carousel(set, { label: label })); },
       phones: function (o) { return Play.sign.phones(o); },
       fold: function (title, node) { return h('details', { 'class': 'fold' }, h('summary', {}, title), h('div', { 'class': 'fold-body' }, node)); },
@@ -100,7 +137,7 @@
         function run() {
           var v = inp.value.trim(), r;
           U.clear(out); paintPads();
-          if (!v) { if (q.hint) out.appendChild(h('p', { 'class': 'micro' }, q.hint)); if (sticky.length) { sticky = []; ctx([]); map.fitAll(true); } if (G.onPin) G.onPin(null, false); return; }
+          if (!v) { if (q.hint) out.appendChild(h('p', { 'class': 'micro lk-hint' }, q.hint)); if (sticky.length) { sticky = []; ctx([]); map.fitAll(true); } if (G.onPin) G.onPin(null, false); return; }
           r = q.run(v);
           if (typeof r === 'string') { out.appendChild(h('p', { 'class': 'micro' }, r)); return; }
           out.appendChild(h('div', { 'class': 'cks' }, r.slice(0, 8).map(function (x) {
@@ -143,7 +180,7 @@
         inp.addEventListener('input', draw); draw();
         return h('div', { 'class': 'stack' }, inp, wrap);
       },
-      done: function () { sheet.snap('half', { instant: true }); map.fitAll(false); return { destroy: function () { map.destroy(); } }; }
+      done: function () { sheet.snap('half', { instant: true }); map.fitAll(false); return { destroy: function () { g.removeEventListener('vnmode', placeDrill); map.destroy(); } }; }
     };
     return G;
   }

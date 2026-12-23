@@ -17,6 +17,8 @@
     function build(key) {
       var q = B.build(key), pr = q.prompt;
       if (pr.t === 'spec') { q.el = function () { return A.signEl(pr.sid, pr.text); }; q.mini = function () { return A.sp(pr.sid, pr.text); }; }
+      else if (pr.t === 'photo') { q.el = function () { return Play.sign.photo(pr.set, 'Soru fotoğrafı'); }; q.mini = function () { return A.sp(pr.sid, S[pr.sid].nat); }; }
+      else if (pr.t === 'pin') { q.el = function () { return Play.sign.code(pr.main, 'PIN'); }; q.mini = function () { return pr.main; }; }
       else if (pr.t === 'road') { q.el = function () { return Play.sign.road(pr.main); }; q.mini = function () { return pr.main; }; }
       else {
         q.el = null;
@@ -62,10 +64,14 @@
       search: function (q) { return B.search(q).map(function (r) { return r.type === 'script' ? { group: r.id, label: S[r.id].yer, sub: r.label } : { id: r.id, label: r.label, sub: r.sub }; }); },
       full: function (id, o) { return A.placeCard(id, { onPlace: o.onSelect, onScript: o.onGroup }); },
 
-      types: [{ v: 'script', label: 'Yerel yazılı tabela' }, { v: 'road', label: 'Yol tabelası' }],
-      hasClue: function (type, id) { return type === 'road' || B.REG_SCRIPTS.indexOf(P[id].main[0]) >= 0; },
+      types: [{ v: 'script', label: 'Yerel yazılı tabela' }, { v: 'road', label: 'Yol tabelası' }, { v: 'photo', label: 'Fotoğraf' }, { v: 'pin', label: 'Posta kodu' }],
+      hasClue: function (type, id) { return type === 'road' || B.unitHas(type === 'photo' ? 'foto' : type === 'pin' ? 'pin' : 'reg', id); },
       clue: function (type, id) {
         var p = P[id], m0 = p.main[0], w;
+        if (type === 'photo' || type === 'pin') {
+          var fk = B.placeKeys(id).filter(function (k) { return k.indexOf('as:foto:') === 0; }), x = build(type === 'pin' ? 'as:pin:' + id : U.pick(fk));
+          return { key: x.key, ask: x.ask, el: x.el(), accept: x.accept, title: x.answer, meaning: x.note, hints: x.hints };
+        }
         if (type === 'script') {
           w = B.pickWord(m0);
           var q = B.build('as:reg:' + m0);

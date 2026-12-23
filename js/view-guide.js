@@ -12,10 +12,10 @@
   function regions(root, app) {
     var G = g.Guide.open(root, app, { title: 'Bölgeler', color: 'region', label: 'name', drill: 'bolge',
       lead: 'Tabela yoksa araziye bak. Sekiz bölgenin toprağı, bitkisi ve evleri birbirinden ayrılır.' });
-    G.add(G.clues(D.regions.map(function (r, i) {
-      return { plate: r.code, cls: 'q' + i, title: r.tr, text: r.cue, ids: idsWhere(function (p) { return p.region === r.id; }) };
+    G.add(G.photos(D.regions.map(function (r, i) {
+      return { set: 'vn-' + r.id, plate: r.code, cls: 'q' + i, title: r.tr, text: r.cue, ids: idsWhere(function (p) { return p.region === r.id; }) };
     })));
-    G.add(h('p', { 'class': 'micro' }, 'Soldaki sayı bölgenin en yaygın alan kodudur; istisnaları Alan kodları sayfasında.'));
+    G.add(h('p', { 'class': 'micro' }, 'Adın yanındaki sayı bölgenin en yaygın alan kodudur; istisnaları Alan kodları sayfasında.'));
     G.add(G.fold('Bütün iller (63)', G.table({
       rows: P.map(function (p) { return p.id; }),
       search: function (id) { var p = D.pById[id]; return [p.vi, p.cap, '0' + p.area, D.regionById[p.region].tr].join(' '); },
@@ -67,6 +67,7 @@
       return [out];
     } }));
     function row(p) { return { plate: '0' + p.area, cls: 'q' + Paint.famIdx[p.area.slice(0, 2)], title: B.shortName(p), text: D.regionById[p.region].tr, ids: [p.id] }; }
+    G.sec('Gerçek tabelada', G.photos([{ set: 'vn-alan', title: 'Kod kısaysa görüntü eskidir', text: '2017’den önce asılmış tabelalarda 08 ve 063 gibi eski kodlar durur. Karşılıkları sayfanın sonunda.', ids: ['ho-chi-minh', 'lam-dong'] }]));
     G.sec('02’den sonraki hane', G.clues(Nm.AREA.sweep.map(function (x) {
       var ids = idsWhere(function (p) { return Paint.famOfArea(p.area) === x.k; }).sort(function (a, b) { return D.pById[a].area < D.pById[b].area ? -1 : 1; }), one = ids.length === 1;
       return { plate: '0' + x.k + (one ? '' : 'x'), cls: 'q' + Paint.famIdx[x.k], title: x.t, text: x.n, ids: ids, chips: one ? null : ids.map(function (id) { return G.chip(id, '0' + D.pById[id].area); }) };
@@ -102,10 +103,10 @@
     G.sec('Köy ve kasaba adlarında', G.clues(Nm.WORDS.map(function (x) {
       return { plate: x.p, cls: 'q' + B.regIdx[x.r[0]], title: x.w, text: capFirst(x.m) + ' demek.', ids: idsWhere(function (p) { return x.r.indexOf(p.region) >= 0; }) };
     })));
-    if (g.Kit.setKeys('vn-km').length) {
-      G.sec('Kilometre taşında', G.figure('vn-km', 'Vietnam kilometre taşları'),
-        h('p', {}, 'Kırmızı tepede yolun numarası, beyaz gövdede sıradaki yerin adı ve uzaklığı yazar. Kırmızı tepe ulusal yol demektir.'));
-    }
+    G.sec('Adı nerede okursun', G.photos([
+      { set: 'vn-ad', title: 'Yol levhası', text: '«Địa phận tỉnh» il sınırıdır. Kilometreli levhalarda önce uzaktaki büyük şehir, yanında bulunduğun yerin adı yazar.', ids: ['lao-cai', 'quang-nam', 'thua-thien-hue', 'vinh-long', 'can-tho'] },
+      { set: 'vn-km', title: 'Kilometre taşı', text: 'Kırmızı tepede yolun numarası, beyaz gövdede sıradaki yerin adı ve uzaklığı yazar. Kırmızı tepe ulusal yol demektir.', ids: [] }
+    ]));
     G.add(G.fold('Tabela sözlüğü', h('dl', { 'class': 'gloss' }, D.gloss.map(function (x) { return h('div', {}, h('dt', { lang: 'vi' }, x[0]), h('dd', {}, x[1])); }))));
     var inst = G.done();
     if (want) {

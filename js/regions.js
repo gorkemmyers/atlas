@@ -36,7 +36,7 @@
       sections: [
         GENEL,
         { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir il seç, kartını aç.' },
-        { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', desc: '8 bölgenin arazisi, bitkisi ve illeri.' },
+        { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', photo: 'vn-nw-2', desc: 'Sekiz bölgenin arazisi, bitkisi ve evleri, fotoğraflarla.' },
         { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', sample: '0236', desc: 'Numaranın başından il; 02’den sonraki hane bölgeyi verir.' },
         { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', sample: 'Bình', desc: 'Bình, Quảng, Hà ile başlayan adlar nerede toplanır.' },
         { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
@@ -50,8 +50,8 @@
     },
     {
       id: 'guneyasya', name: 'Güney Asya', short: 'Güney Asya', code: 'GA', area: 'Asya', tone: 'green',
-      line: 'Tabeladaki yazıdan eyalet',
-      blurb: 'Tabeladaki yazının biçimi eyaleti büyük ölçüde verir. Hindistan’la birlikte Pakistan, Bangladeş, Nepal, Butan, Sri Lanka ve Myanmar da haritada.',
+      line: 'Tabeladaki yazı ve posta kodu',
+      blurb: 'Tabeladaki yazının biçimi eyaleti büyük ölçüde verir. Hindistan’da posta kodunun başı da yeri daraltır. Pakistan, Bangladeş, Nepal, Butan, Sri Lanka ve Myanmar da haritada.',
       sample: 'தமிழ்', unitCount: 42, unitLabel: 'yer', theme: 'as',
       kunye: [['Trafik', 'Soldan akar; Myanmar sağdan'], ['Yazı', '17 ayrı yazı'], ['İnternet adresi', '.in .pk .bd .np .bt .lk .mm'], ['Telefon', '+91 Hindistan']],
       sections: [
@@ -59,7 +59,7 @@
         { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir eyalet seç, yazısını gör.' },
         { id: 'alfabe', label: 'Alfabeler', icon: 'langs', view: 'guideAs', tab: 'scripts', drill: 'yer', group: 'learn', sample: 'ಕ த ক', desc: '17 yazı nasıl ayırt edilir, nerede kullanılır.' },
         { id: 'tabelalar', label: 'Karışanlar', icon: 'book', view: 'guideAs', tab: 'pairs', drill: 'cift', group: 'learn', sample: 'తెలుగు ಕನ್ನಡ', desc: 'Birbirine benzeyen yazılar ve aralarındaki fark.' },
-        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'harita', group: 'learn', desc: 'Hangi eyalette hangi yazı var, tablo hâlinde.' },
+        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'harita', group: 'learn', photo: 'in-delhi-1', desc: 'Eyalet eyalet yazılar ve posta kodunun ilk iki hanesi.' },
         { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
         { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: '' },
         { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: '' }

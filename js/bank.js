@@ -56,14 +56,14 @@
     { id: 'tur',   title: 'İl adı',              sub: 'Adres satırındaki ili haritada bul',     kinds: ['loc'] },
     { id: 'yer',   title: 'Yol tabelası',        sub: 'Şehir ve kasaba adından ili bul',        kinds: ['cap', 'plc'] },
     { id: 'ad',    title: 'Ad kalıbı',           sub: 'Bình, Quảng, Hà: ad hangi yöne işaret eder', kinds: ['syl', 'nm2m'] },
-    { id: 'bolge', title: 'Manzara',             sub: 'Arazi ve bitki tarifinden bölgeyi bul',  kinds: ['regloc'] }
+    { id: 'bolge', title: 'Manzara',             sub: 'Fotoğraftaki araziden bölgeyi bul',      kinds: ['regloc'] }
   ];
   /* tabelada geçmeyecek Türkçe açıklamalı adlar ve birden çok ilde bulunan adlar sorulmaz */
   const NOT_SIGN = /(Gölü|Mağarası|Barajı|Kapısı|Kalesi|Pagodası|Geçidi|Tapınağı|Mahalle|Şehri)$/;
   const plcCount = {};
   P.forEach(p => p.places.forEach(x => { plcCount[x] = (plcCount[x] || 0) + 1; }));
   const signable = x => !NOT_SIGN.test(x) && plcCount[x] === 1 && x !== 'Châu Thành';
-  /* bölge tarifi: yalnızca görüntüde seçilebilenler (yer adı ve kod geçmez) */
+  /* bölge tarifi: yalnızca görüntüde seçilebilenler (yer adı ve kod geçmez); fotoğraf sorusunun cevabında ve ipucunda okunur */
   const SCENE = {
     ne: 'Karstik kayalıklar, çay tepeleri, dağların arasında köyler',
     nw: 'Ülkenin en yüksek dağları, basamaklı pirinç tarlaları, derin vadiler',
@@ -145,8 +145,8 @@
         const r = D.regionById[rest];
         q.ask = 'Bu manzara hangi bölgede?'; q.plain = true;
         q.accept = P.filter(x => x.region === r.id).map(x => x.id); q.show = q.accept;
-        q.prompt = { t: 'scene', main: SCENE[r.id] };
-        q.answer = r.tr; q.card = { k: 'region', id: r.id };
+        q.prompt = { t: 'photo', set: 'vn-' + r.id, main: r.short };
+        q.answer = r.tr; q.note = SCENE[r.id] + '.'; q.card = { k: 'region', id: r.id };
         break;
       }
       case 'nm2m': {

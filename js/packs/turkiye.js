@@ -581,7 +581,7 @@
             { key: 'KOSKİ', label: 'Konya', sub: 'Su idaresinin kısaltması.', keys: ['koski', 'konya su'], ids: ['42'], main: 'KOSKİ', short: 'rögar kapağında' },
             { key: 'İSU', label: 'Kocaeli', sub: 'Su idaresinin kısaltması.', keys: ['isu', 'kocaeli su', 'izmit', 'içmesuyu'], ids: ['41'], main: 'İSU', short: 'rögar kapağında' },
             { key: 'SASKİ', label: 'Sakarya, Samsun', sub: 'İki ilin su idaresi aynı kısaltmayı kullanır.', keys: ['saski', 'sakarya su', 'samsun su', 'adapazarı'], ids: ['54', '55'], main: 'SASKİ', short: 'rögar kapağında' },
-            { key: 'ASKİ', label: 'Ankara, Aydın', sub: 'İki ilin su idaresi aynı kısaltmayı kullanır.', keys: ['aski', 'ankara su', 'aydın su'], ids: ['06', '09'], main: 'ASKİ', short: 'rögar kapağında' },
+            { key: 'ASKİ', label: 'Ankara, Adana, Aydın', sub: 'Üç ilin su idaresi aynı kısaltmayı kullanır.', keys: ['aski', 'ankara su', 'adana su', 'aydın su'], ids: ['06', '01', '09'], main: 'ASKİ', short: 'rögar kapağında' },
             { key: 'KASKİ', label: 'Kayseri, Kahramanmaraş', sub: 'İki ilin su idaresi aynı kısaltmayı kullanır.', keys: ['kaski', 'kayseri su', 'kahramanmaraş su'], ids: ['38', '46'], main: 'KASKİ', short: 'rögar kapağında' },
             { key: 'BUSKİ', label: 'Bursa', sub: 'Su idaresinin kısaltması.', keys: ['buski', 'bursa su'], ids: ['16'], main: 'BUSKİ', short: 'rögar kapağında' },
             { key: 'ASAT', label: 'Antalya', sub: 'Su idaresinin kısaltması.', keys: ['asat', 'antalya su'], ids: ['07'], main: 'ASAT', short: 'rögar kapağında' },
@@ -589,7 +589,10 @@
             { key: 'GASKİ', label: 'Gaziantep', sub: 'Su idaresinin kısaltması.', keys: ['gaski', 'gaziantep su'], ids: ['27'], main: 'GASKİ', short: 'rögar kapağında' },
             { key: 'DİSKİ', label: 'Diyarbakır', sub: 'Su idaresinin kısaltması.', keys: ['diski', 'diyarbakır su'], ids: ['21'], main: 'DİSKİ', short: 'rögar kapağında' },
             { key: 'DESKİ', label: 'Denizli', sub: 'Su idaresinin kısaltması.', keys: ['deski', 'denizli su'], ids: ['20'], main: 'DESKİ', short: 'rögar kapağında' },
-            { key: 'MASKİ', label: 'Malatya', sub: 'Su idaresinin kısaltması.', keys: ['maski', 'malatya su'], ids: ['44'], main: 'MASKİ', short: 'rögar kapağında' },
+            { key: 'MASKİ', label: 'Malatya, Manisa', sub: 'İki ilin su idaresi aynı kısaltmayı kullanır.', keys: ['maski', 'malatya su', 'manisa su'], ids: ['44', '45'], main: 'MASKİ', short: 'rögar kapağında' },
+            { key: 'ESKİ', label: 'Eskişehir, Erzurum', sub: 'İki ilin su idaresi aynı kısaltmayı kullanır.', keys: ['eski', 'eskişehir su', 'erzurum su'], ids: ['26', '25'], main: 'ESKİ', short: 'rögar kapağında' },
+            { key: 'VASKİ', label: 'Van', sub: 'Su idaresinin kısaltması.', keys: ['vaski', 'van su'], ids: ['65'], main: 'VASKİ', short: 'rögar kapağında' },
+            { key: 'MARSU', label: 'Mardin', sub: 'Su idaresinin kısaltması.', keys: ['marsu', 'mardin su'], ids: ['47'], main: 'MARSU', short: 'rögar kapağında' },
             { key: 'MUSKİ', label: 'Muğla', sub: 'Su idaresinin kısaltması.', keys: ['muski', 'muğla su'], ids: ['48'], main: 'MUSKİ', short: 'rögar kapağında' },
             { key: 'OSKİ', label: 'Ordu', sub: 'Su idaresinin kısaltması.', keys: ['oski', 'ordu su'], ids: ['52'], main: 'OSKİ', short: 'rögar kapağında' },
             { key: 'ŞUSKİ', label: 'Şanlıurfa', sub: 'Su idaresinin kısaltması.', keys: ['suski', 'şanlıurfa su', 'urfa su'], ids: ['63'], main: 'ŞUSKİ', short: 'rögar kapağında' },
@@ -631,17 +634,19 @@
           { title: 'Dökümcünün adı yer değildir', body: 'Kapağın kenarındaki Payza, Erkon gibi adlar üreticidir; ortadaki yazıya bak.' },
           { title: '444’lü numaralar yer söylemez', body: 'Konteynerdeki 444 belediyenin ya da firmanın çağrı merkezidir. Belediyenin adını oku.' }
         ],
-        visualsTitle: 'Fotoğraflarla',
         visuals: [
           { id: 'v-istanbul', title: 'İstanbul', set: 'tr-istanbul', ids: ['34'], sub: 'Kadıköy’de kırmızı levha, turkuaz şeritte ilçe adı. Kapaklarda İSKİ ve İBB.' },
           { id: 'v-ankara', title: 'Ankara', set: 'tr-ankara', ids: ['06'], sub: 'Koyu kırmızı levha; siyah alt şeritte mahalle ve ilçe adı birlikte yazar.' },
           { id: 'v-izmir', title: 'İzmir', set: 'tr-izmir', ids: ['35'], sub: 'Lacivert levha, üstünde saat kuleli logo. Kapakta İzmir Büyükşehir yazısı.' },
           { id: 'v-bursa', title: 'Bursa', set: 'tr-bursa', ids: ['16'], sub: 'Beyaz çerçeveli yeşil levha.' },
-          { id: 'v-konya', title: 'Konya', set: 'tr-konya', ids: ['42'], sub: 'Kapağın ortasında KOSKİ logosu.' },
+          { id: 'v-konya', title: 'Konya', set: 'tr-konya', ids: ['42'], sub: 'Kapağın ortasında KOSKİ logosu. Giysi kumbarasında Selçuklu Belediyesi.' },
           { id: 'v-sakarya', title: 'Sakarya', set: 'tr-sakarya', ids: ['54'], sub: 'Ortada SASKİ. Tutamaktaki Payza Kayseri dökümcünün adı.' },
           { id: 'v-kocaeli', title: 'Kocaeli', set: 'tr-kocaeli', ids: ['41'], sub: 'Izgaralı kapakta İSU İçmesuyu.' },
+          { id: 'v-balikesir', title: 'Balıkesir', set: 'tr-balikesir', ids: ['10'], sub: 'Kapakta BASKİ. Marmara Adası da Balıkesir’e bağlıdır.' },
+          { id: 'v-mugla', title: 'Muğla', set: 'tr-mugla', ids: ['48'], sub: 'Kapakta ilçe belediyesinin adı: Bodrum.' },
           { id: 'v-canakkale', title: 'Çanakkale', set: 'tr-canakkale', ids: ['17'], sub: 'Kapakta doğrudan belediyenin adı.' },
-          { id: 'v-cop', title: 'Kova, konteyner, kumbara', set: 'tr-bin', ids: ['61', '74', '42'], sub: 'Ortahisar (Trabzon), Amasra (Bartın), Selçuklu (Konya).' }
+          { id: 'v-cop', title: 'Trabzon', set: 'tr-trabzon', ids: ['61'], sub: 'Çöp konteynerinde ilçe belediyesinin adı: Ortahisar.' },
+          { id: 'v-bartin', title: 'Bartın', set: 'tr-bartin', ids: ['74'], sub: 'Mavi çöp kovasında Amasra Belediyesi.' }
         ],
         ask: 'Bunu nerede görürsün?',
         lists: [
@@ -661,22 +666,25 @@
               { key: 'HATSU', title: 'Hatay', sub: '', ids: ['31'] },
               { key: 'DİSKİ', title: 'Diyarbakır', sub: '', ids: ['21'] },
               { key: 'ŞUSKİ', title: 'Şanlıurfa', sub: '', ids: ['63'] },
-              { key: 'MASKİ', title: 'Malatya', sub: '', ids: ['44'] },
               { key: 'MUSKİ', title: 'Muğla', sub: '', ids: ['48'] },
               { key: 'DESKİ', title: 'Denizli', sub: '', ids: ['20'] },
               { key: 'BASKİ', title: 'Balıkesir', sub: '', ids: ['10'] },
               { key: 'TESKİ', title: 'Tekirdağ', sub: '', ids: ['59'] },
               { key: 'OSKİ', title: 'Ordu', sub: '', ids: ['52'] },
-              { key: 'TİSKİ', title: 'Trabzon', sub: '', ids: ['61'] }
+              { key: 'TİSKİ', title: 'Trabzon', sub: '', ids: ['61'] },
+              { key: 'VASKİ', title: 'Van', sub: '', ids: ['65'] },
+              { key: 'MARSU', title: 'Mardin', sub: '', ids: ['47'] }
             ]
           },
           {
-            title: 'İki ilin paylaştıkları',
+            title: 'Birden çok ilin paylaştıkları',
             cols: 2,
             plate: 'iron',
             rows: [
-              { key: 'ASKİ', title: 'Ankara, Aydın', sub: '', ids: ['06', '09'] },
+              { key: 'ASKİ', title: 'Ankara, Adana, Aydın', sub: '', ids: ['06', '01', '09'] },
+              { key: 'ESKİ', title: 'Eskişehir, Erzurum', sub: '', ids: ['26', '25'] },
               { key: 'KASKİ', title: 'Kayseri, Kahramanmaraş', sub: '', ids: ['38', '46'] },
+              { key: 'MASKİ', title: 'Malatya, Manisa', sub: '', ids: ['44', '45'] },
               { key: 'SASKİ', title: 'Sakarya, Samsun', sub: '', ids: ['54', '55'] }
             ]
           }
@@ -695,9 +703,10 @@
         visualsTitle: '',
         visuals: [
           { id: 'v-cay', title: 'Çay bahçesi', set: 'tr-cay', ids: ['53', '61', '08', '28'], sub: 'Dik yamaçta sıra sıra, kısa budanmış yuvarlak çalılar: Rize, Trabzon, Artvin, Giresun.' },
-          { id: 'v-findik', title: 'Fındık bahçesi', set: 'tr-findik', ids: ['52', '55', '28', '54', '81', '61'], sub: 'Dik yamaçta sık ve düzensiz çalılar: Ordu, Giresun, Samsun, Trabzon, Sakarya, Düzce.' },
+          { id: 'v-findik', title: 'Fındık bahçesi', set: 'tr-findik', ids: ['52', '55', '28', '54', '81', '61', '67'], sub: 'Dik yamaçta sık ve düzensiz çalılar: Ordu, Giresun, Samsun, Trabzon; batıda Sakarya, Düzce ve Zonguldak.' },
           { id: 'v-serander', title: 'Direkler üstünde ambar', set: 'tr-serander', ids: ['08', '53', '61', '28', '52'], sub: 'Ahşap serender: Karadeniz köyleri.' },
-          { id: 'v-aycicegi', title: 'Ayçiçeği tarlası', set: 'tr-aycicegi', ids: ['59', '22', '39'], sub: 'Düz, açık arazi: en çok Trakya. Konya ve Adana’da da ekilir.' },
+          { id: 'v-orman', title: 'Dik vadide sık orman', set: 'tr-orman', ids: ['08', '53', '61', '28', '52', '55', '57', '37', '74', '67', '78', '14', '81'], sub: 'Yamaç tepeye kadar ağaçlı, vadide çoğu zaman sis: Karadeniz dağları. İç Anadolu’ya inince ağaç seyrekleşir.' },
+          { id: 'v-aycicegi', title: 'Ayçiçeği tarlası', set: 'tr-aycicegi', ids: ['59', '22', '39', '42', '01'], sub: 'Düz, açık arazi: en çok Trakya. Konya ve Adana’da da ekilir.' },
           { id: 'v-sera', title: 'Seralar', set: 'tr-sera', ids: ['07', '33', '48', '01'], sub: 'Ovayı kaplayan beyaz örtüler: Akdeniz kıyısı, en çok Antalya.' },
           { id: 'v-harran', title: 'Koni kubbeli evler', set: 'tr-harran', ids: ['63'], sub: 'Kurak ovada toprak renkli kubbeler: Harran, Şanlıurfa.' },
           { id: 'v-mardin', title: 'Bal rengi taş evler', set: 'tr-mardin', ids: ['47'], sub: 'Kesme taş cephe, kemerli pencere, tepeye dizilmiş şehir: Mardin.' },
@@ -705,8 +714,8 @@
           { id: 'v-agri', title: 'Tek başına karlı koni', set: 'tr-agri', ids: ['04', '76'], sub: 'Ağrı Dağı; Ağrı ve Iğdır’dan görünür.' },
           { id: 'v-van', title: 'Deniz gibi mavi göl', set: 'tr-van', ids: ['65', '13'], sub: 'Arkasında karlı dağlar, adada kilise: Van Gölü; Van ve Bitlis.' },
           { id: 'v-bodrum', title: 'Beyaz küp evler', set: 'tr-bodrum', ids: ['48'], sub: 'Yamaca yayılan düz çatılı beyaz evler: Bodrum, Muğla.' },
-          { id: 'v-zeytin', title: 'Zeytinlik', set: 'tr-zeytin', ids: ['10', '35', '09', '45', '48', '17'], sub: 'Taşlı toprakta gri-yeşil, kıvrık gövdeli ağaçlar: Ege ve Marmara’nın güneyi.' },
-          { id: 'v-pamuk', title: 'Pamuk tarlası', set: 'tr-pamuk', ids: ['01', '31', '09', '63', '21', '47'], sub: 'Alçak çalılarda beyaz kozalar: Çukurova, Ege ve Güneydoğu.' },
+          { id: 'v-zeytin', title: 'Zeytinlik', set: 'tr-zeytin', ids: ['10', '35', '09', '45', '48', '17', '16'], sub: 'Taşlı toprakta gri-yeşil, kıvrık gövdeli ağaçlar: Ege ve Marmara’nın güneyi.' },
+          { id: 'v-pamuk', title: 'Pamuk tarlası', set: 'tr-pamuk', ids: ['01', '31', '07', '09', '35', '63', '21', '47'], sub: 'Alçak çalılarda beyaz kozalar: Çukurova, Antalya, Ege ovaları ve Güneydoğu.' },
           { id: 'v-pamukkale', title: 'Beyaz travertenler', set: 'tr-pamukkale', ids: ['20'], sub: 'Yamaçta kireç basamakları: Pamukkale, Denizli.' },
           { id: 'v-nemrut', title: 'Dev taş başlar', set: 'tr-nemrut', ids: ['02'], sub: 'Dağ tepesinde heykeller: Nemrut, Adıyaman.' },
           { id: 'v-tuz', title: 'Tuz düzlüğü', set: 'tr-tuz', ids: ['68', '42', '06'], sub: 'Ağaçsız kıyı, ufka kadar tuz: Tuz Gölü; Aksaray, Konya, Ankara.' }

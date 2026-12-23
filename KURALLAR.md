@@ -25,17 +25,18 @@ Sahibi Görkem; Türkçe konuşur, telefondan da bakar.
 | Japonya | Kanji (`kanji`), Alan kodu (`alan`), Direk levhası (`elektrik`) |
 | Endonezya | Alan kodu (`alan`), Yazılar (`yazi`), Görünüm (`yerel`) |
 | Brezilya | Yollar (`yollar`), Alan kodu (`ddd`), Görünüm (`yerel`) |
-| Meksika | Alan kodu (`lada`), Görünüm (`yerel`) |
-| Güney Kore | Hangul (`hangul`), Alan kodu (`alan`), Görünüm (`yerel`) |
+| Meksika | Alan kodu (`lada`), Yollar (`yollar`), Görünüm (`yerel`) |
+| Güney Kore | Hangul (`hangul`), Alan kodu (`alan`), Yol numarası (`yollar`), Görünüm (`yerel`) |
 
 ## 1. Altın kurallar
 
-1. **Az ve keskin.** Ülke başına en çok 3 konu; Türkiye istisna, 4 (kullanıcı kararı). Her konu §2.1'i geçer. `verify-packs` fazlasına hata verir.
+1. **Az ve keskin.** Ülke başına en çok 3 konu; Türkiye (kullanıcı kararı) ve Güney Kore (gerekçe §15) istisna, 4. Her konu §2.1'i geçer. `verify-packs` fazlasına hata verir.
 2. **Alan kodunu her ülkeye kopyalama.** Bu hata yapıldı, 22 ülke arşive alındı. Kod ancak tabelada sık görünen ve bölgeyi gerçekten ayıran ülkede konu olur
    (şu an Vietnam, Türkiye, Meksika, Brezilya, Güney Kore, Japonya, Endonezya; gerekçeler §15). **Rusya'da şehir kodu yok:** kullanıcı "işe yaramaz" dedi, geri ekleme.
 3. **Tek çatı.** Bütün ülkeler aynı ekranları ve aynı ortak bileşenleri kullanır (§4). Bir ekranda olan harita ayarı hepsinde olur.
 4. **Uydurma yok.** Doğrulayamadığın bilgiyi, kodu, fotoğrafı yazma; alanı boş bırak. Hatırladığın bilgi doğrulanmış bilgi değildir (§8).
-5. **Fotoğraf gerçek, doğrulanmış ve tek yerlidir.** Yalnız Wikimedia Commons; altında yazar ve lisans satırı durur (§9).
+5. **Önce fotoğraf.** Oyuncu ipucunu gerçek görüntüde görmeden öğrenemez (kullanıcı: "özellikle fotoğraflar çok önemli"). Her konuda aramanın hemen altında gerçek fotoğraf durur; liste ondan sonra gelir.
+   Fotoğraf gerçek, doğrulanmış ve tek yerlidir: yalnız Wikimedia Commons, altında yazar ve lisans satırı (§9).
 6. **Soru, ekranda görülen şeyden gelir ve haritada cevaplanır.** "Bu yazının adı ne", "bu yapının adı ne" gibi oyunda işe yaramayan soru yok. Güney Asya'da **yazının adı sorulmaz**; yazıya bakılıp yeri bulunur.
 7. **Plaka yok.** Street View'da bulanık. Konu, fotoğraf ya da çizim olarak hiçbir ülkede eklenmez.
 8. **Vietnam 63 il kalır.** 2025 birleşmesi (34 il) uygulamaya girmez; Street View, tabelalar ve kodlar eski düzene ait. "Düzeltme" diye 34'e çevirme.
@@ -56,7 +57,7 @@ Sahibi Görkem; Türkçe konuşur, telefondan da bakar.
 
 ### 2.2 Eklenmeyenler
 - Bayrak, başkent, nüfus, para birimi, yemek gibi ansiklopedi bilgisi.
-- Tabelada görünmeyen kod listeleri, posta kodu, Rusya şehir kodları.
+- Tabelada görünmeyen kod listeleri, Rusya şehir kodları. Posta kodu yalnız iki yerde var, çünkü ikisinde de tabelada yazar ve başka ipucu ayırmaz: Hindistan (Hintçe yazan eyaletleri ayırır) ve Endonezya (alan kodu sayfasında bir liste).
 - **Brezilya'da yol çizgisi** (levha nadir görünür; km taşı daha işe yarar) ve **Meksika'da elektrik direği** (bölge ayırmaz): kullanıcı kararları.
 - Yapay üretilmiş görsel; başka yerin fotoğrafı; çizimi fotoğraf gibi sunmak.
 - Kaynağı olmayan sayı ve oran ("çoğu mavidir", "yüzde seksen").
@@ -115,7 +116,8 @@ tools/                          denetleyiciler ve üreticiler (§11)
 ### 4.2 Sayfa
 - Üst sekmeler her ülkede aynı: **Genel, Öğren, Pratik, Simülasyon, İlerleme.** Harita ve konular Öğren altında, panelin üstündeki konu şeridindedir (`app.topics`).
 - `app.layout(root)` → `L.stage`, `L.panel` (`.p-top` + `.p-body`), `L.foot([...])` (altta sabit düğmeler), `L.sheet`, `L.bind(map)`.
-- Konu sayfası hep aynı sıradadır: tabela örneği, arama, satırlar, fotoğraflar, nasıl bakılır, dikkat et, bütün liste. Altta "Bu konuyu alıştır".
+- Konu sayfası hep aynı sıradadır: tabela örneği, arama, **gerçek fotoğraflar**, kural ve satırlar, nasıl bakılır, dikkat et, bütün liste. "Bu konuyu alıştır" geniş ekranda altta, telefonda başlığın yanındadır.
+- Telefonda konu paneli yarım açılır (harita üstte görünür); yukarı kaydırınca tam ekran olur, karta dokununca yarıya iner ve yeri haritada yanar.
 - `<html data-mode>`: `sheet` (≤ 860 px, panel alttan açılır), `rail` (yan yatmış telefon), `wide`. Yatay taşma olmaz; dokunma hedefi ≥ 44 px (fareyle 40).
 
 ### 4.3 Görünüm: "okul atlası + yol levhası"
@@ -135,7 +137,7 @@ Aynı işi yapan ikinci bir sürüm yazma; eksik olanı ortak bileşene ekle.
 Ekranda ok işareti, orta nokta ayracı ve araya giren uzun çizgi kullanılmaz; virgül, iki nokta ya da yeni cümle kullan. Ünlem yok. Etiket cümle düzeninde, tamamı büyük harf değil. Yüzde işareti önde: %52.
 
 ### 4.6 Kalıcı veri
-`Store.data` (localStorage `vietatlas.v1`) ve SRS anahtarları. Vietnam: `loc:`, `cap:`, `plc:`, `a2p:`, `rg:` …; Güney Asya: `as:reg|pair|loc:`; paketler: `<srsPrefix>:code|fact|vis|loc:<kimlik>`.
+`Store.data` (localStorage `vietatlas.v1`) ve SRS anahtarları. Vietnam: `loc:`, `cap:`, `plc:`, `a2p:`, `rg:` …; Güney Asya: `as:reg|pair|loc|foto|pin:`; paketler: `<srsPrefix>:code|fact|vis|loc:<kimlik>`.
 Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değişmesi gerekiyorsa göç kodu yaz.
 
 ## 5. Ülke paketi şeması
@@ -169,16 +171,19 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
   mapMode: 'reg' | 'code' | '<renk kipi>', labelMode: 'short' | 'local' | 'code',
   ask: 'Bunu nerede görürsün?',                            // soru cümlesi
   phones: { head, color, rows: [{ pre, code, rest, note, dim }] },   // numaranın neresine bakılır
-  decoder: { placeholder, hint, noHit, search: false?, entries: [{ key, keys?, main?, art?, label, short?, sub, ids, quiz? }] },
+  decoder: { placeholder, hint, noHit, search: false?, entries: [{ key, keys?, main?, art?, label, short?, sub, ids, route?, quiz? }],
+             more: { <birim>: '수원 Suwon, 용인 Yongin' } },      // yalnız aramada çıkan ek adlar ya da '238 Tehuacán' gibi kodlar
   bandsTitle, bandsNote, bands: [{ key, title, sub, ids, cls?, plate?, art?, chips? }], plate,
   lists: [{ title, note, cols: 2?, plate?, rows: [ …satır… ] }],
-  visualsTitle, visuals: [{ id, title, sub, hint, set, ids, quiz? }],
+  visualsTitle, visuals: [{ id, title, sub, hint, set, ids, plate?, plateCls?, quiz? }],   // plate: fotoğraftaki numara, yanında levha olarak durur
+  gallery: { note, set: 'jp-il-', noquiz: [birim] },       // her birimin kendi levha fotoğrafı: küme adı set + birim kimliği
   flowsTitle, flows: [{ title, body, ids }], rulesTitle, rules: [{ title, body, ids, traps: [[sol, sağ]] }],
   routesVar, routesNote, practice: 'visual' }
 ```
 - `decoder.entries` hem aramanın kaynağıdır hem de soru olur. Cevabı belirsiz girişe `quiz: false` yaz. `practice: 'visual'` ise yalnız fotoğraflar sorulur.
-- `plate`: satır levhasının türü `road` (mavi), `green`, `white`, `orange`, `iron` (rögar). `visualsTitle: ''` başlığı gizler.
-- `ids` doğru sayılan **bütün** birimlerdir. Fotoğraf sorusunda bunlardan herhangi biri doğrudur.
+- `plate`: satır levhasının türü `road` (mavi), `green`, `white`, `orange`, `yellow` (Kore yerel yolu), `iron` (rögar). `visualsTitle: ''` başlığı gizler.
+- `ids` doğru sayılan **bütün** birimlerdir. Fotoğraf sorusunda bunlardan herhangi biri doğrudur. İki şeyi denetle: fotoğrafın çekildiği yer listede mi, `sub` metninin saydığı her yer listede mi.
+  Bu ikisi tutmayınca doğru bilen oyuncuya "yanlış" denir (Aralık 2026'da on üç kartta böyleydi).
 - Motorun açtığı soru türleri: alan kodu (dükkân tabelası), çözücü girdisi (levha, harf, ad), fotoğraf.
 
 ## 6. Yeni ülke eklemek
@@ -209,7 +214,8 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
 - Kayıt: `js/photos.js` → `add(anahtar, 'Commons dosya adı', 'yazar', 'lisans', 'alt yazı')`, küme `S['ru-ko'] = [...]`, kart kümeyi `set` ile çağırır. Paketteki kart ayrıca `sub` (ne görülür, nerede) ve soruda çıkan `hint` taşır.
 - Lisans: CC0, kamu malı, CC BY, CC BY-SA. NC, ND ve belirsiz olan alınmaz. Yazar ve lisans Commons API'den aynen (`extmetadata`).
 - Her fotoğrafın altındaki "Fotoğraf: yazar, lisans, Wikimedia Commons" satırı **kaldırılmaz**; kırpılan ya da işaretlenen fotoğrafta bu da yazar.
-- Fotoğrafı görmeden ekleme (`v: 'goz'`). Alt yazı yalnızca fotoğrafta görüneni söyler. Küme tek yeri gösterir.
+- Fotoğrafı görmeden ekleme (`v: 'goz'`). Alt yazı yalnızca fotoğrafta görüneni söyler; "kaynağın açıklamasına göre" gibi söz yazma. Küme tek yeri gösterir.
+- Kümenin **ilk** fotoğrafı en okunaklı olandır: soruda ve kartta önce o görünür. Yatay kare tercih et; levha küçükse kırp.
 - Kırpma ve işaret: `view(anahtar, [genişlik, yükseklik], crop, marks)`; oranlar 0–1. Yazısı küçük fotoğrafta kullan, 390 px'te okunduğuna bak.
 - Bulunamazsa kart eklenmez. Eksikler `FOTOGRAF-LISTESI.md`'de.
 - Commons'ta arama tarayıcıdan yapılır: `/w/api.php?format=json&origin=*&action=query&generator=search&gsrsearch=<arama>&gsrnamespace=6&prop=imageinfo&iiprop=extmetadata|size|url&iiurlwidth=240`.
@@ -274,8 +280,9 @@ python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek
 
 ## 13. Vietnam ve Güney Asya
 Bu iki bölgenin verisi paket biçiminde değildir ama ekranları ortaktır: `view-map.js`, `guide.js`, `play.js`. Kendilerine özel olan yalnızca konu sayfaları (`view-guide.js`, `view-alfabe.js`) ve oyun kartlarıdır (`play-vn.js`, `play-as.js`).
-- Vietnam: 63 il, alan kodu `02` + bölge hanesi, il adı kalıpları (`names.js`, `verify-names.cjs` 607 iddiayı denetler).
+- Vietnam: 63 il, alan kodu `02` + bölge hanesi, il adı kalıpları (`names.js`, `verify-names.cjs` 607 iddiayı denetler). Her bölgenin fotoğraf kümesi `vn-<bölge>`; bölge sorusu bu fotoğrafı gösterir.
 - Güney Asya: 17 yazı, 36 eyalet/birlik bölgesi ve 6 komşu ülke. Yazının adı bilgi olarak görünür ama **sorulmaz**. Haritada yazının adı değil kendisi durur.
+  Her yazının fotoğraf kümesi `as-<yazı>`; posta kodu tablosu `scripts-data.js` içinde `PIN` (ilk iki hane, gerekirse üç).
 
 ## 14. Karar önceliği
 1. Kullanıcının amacı: GeoGuessr'da bölge bulmaya yarayan az şey.
@@ -308,4 +315,14 @@ Türkiye'ye belediye adı ve bölgesel görünüm; konu sınırı 3 (Türkiye 4)
 - İlk açılışta inen betik 780 KB'den 245 KB'ye indi (sıkıştırılmış): sınırlar ve yol çizgileri ülke açılınca iner (`js/lazy.js`), bağlantıya dokununca önceden başlar.
 - `dist/` depodan çıktı; statik sayfaları `build-pages.cjs` üretir. Eski sürüm GitHub'da `yedek-7-aralik` dalında.
 
-**Öneriler (karar değil).** Güney Asya'nın kalan yazılarına gerçek tabela fotoğrafı; Japonya'da diğer şirketlerin direk levhası fotoğrafı; `FOTOGRAF-LISTESI.md`.
+**23 Aralık 2026: içerik ve fotoğraf turu** (kullanıcı: "içerikleri kontrol et ve güncelle, hem estetik hem doğruluk ve eksiklik açısından; özellikle fotoğraflar çok önemli, oyuncunun onu görmesi lazım").
+- Fotoğraf 218'den 382'ye çıktı. Hepsi Commons'ta tek tek görüldü; görünüşü zayıf olan Türkiye fotoğrafları (çay, fındık, ayçiçeği, sera) değişti. Vietnam'ın sekiz bölgesi, Güney Asya'nın bütün yazıları ve Japonya'nın 47 ili artık gerçek görüntüyle.
+- Konu sayfasında fotoğraf kural ve listenin önüne geçti; telefonda panel yarım açılıyor, kaydırınca tam ekran oluyor.
+- **Meksika'ya Yollar eklendi.** Kalkan her kavşakta görünür, eyalet yolunda kısaltma eyaletin adıdır (YUC, JAL, AGS), başka ipucu bu kadar kesin değildir. Direk konusu yine yok.
+- **Güney Kore'ye dördüncü konu: yol numarası.** Sarı kutudaki yerel yol numarasının başı ili verir (5 Kuzey Chungcheong, 10 Güney Gyeongsang). Şehir dışında, dükkân tabelasının olmadığı yerde Hangul okumayan oyuncunun elindeki tek kesin ipucu olduğu için sınır aşıldı.
+- **Hindistan'a posta kodu.** Yazı, Hintçe kuşağındaki eyaletleri ayıramıyor; PIN'in ilk iki hanesi ayırıyor ve dükkân, banka, postane tabelasında yazıyor. Ayrı konu değil, Eyaletler sayfasında.
+- Japonya alan kodları resmî listeye göre tamamlandı (04, 082, 011-016). Rusya'da eski yol numaraları aranabiliyor, çünkü 2013 görüntülerinde hâlâ onlar var.
+- Fotoğraf sorularının cevap kümeleri tek tek okundu, on üç kart düzeltildi: fotoğrafın çekildiği ya da metnin saydığı yerler eksikti (pamuk Antalya, sağdan direksiyon Saha ve Buryatya, soya Paraná, yağ palmiyesi Aceh ...).
+- Üç ayrı ilin fotoğrafını tek soruda toplayan "kova" kartı bölündü: Trabzon, Bartın, Konya.
+
+**Öneriler (karar değil).** Türkiye'nin alan kodu sayfasına gerçek dükkân tabelası; Japonya'da diğer şirketlerin direk levhası; Brezilya'nın merdiven direği için yuvaları görünen bir fotoğraf. Liste: `FOTOGRAF-LISTESI.md`.

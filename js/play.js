@@ -61,7 +61,8 @@
     },
     /* çizilmiş levha (js/plates.js) */
     art: function (id) { return h('div', { 'class': 'pr-art' }, g.Plates.el(id)); },
-    photo: function (set, label) { return h('div', { 'class': 'prompt-vis' }, g.Kit.carousel(set, { quiz: true, compact: true, label: label || 'Fotoğraf' })); }
+    /* soru fotoğrafı: panelin tamamı kadar geniş; geniş ekranda 4:3, telefonda harita görünsün diye 16:10 */
+    photo: function (set, label) { return h('div', { 'class': 'prompt-vis' }, g.Kit.carousel(set, { quiz: true, compact: document.documentElement.getAttribute('data-mode') !== 'wide', label: label || 'Fotoğraf' })); }
   };
 
   /* ================================================================================================

@@ -6,14 +6,14 @@ Canlı: **https://atlas.gorkemugurguler.workers.dev**
 | Ülke | Ne çalışılır |
 |---|---|
 | **Vietnam** | 8 bölge, alan kodları, il adı kalıpları (63 il) |
-| **Güney Asya** | Tabeladaki yazıdan eyalet ve ülke (17 yazı); birbirine benzeyen yazılar |
+| **Güney Asya** | Tabeladaki yazıdan eyalet ve ülke (17 yazı); birbirine benzeyen yazılar; Hindistan posta kodunun ilk haneleri |
 | **Rusya** | Federal yol numaraları (haritada çizgi olarak), cumhuriyetlerin ek harfleri, bölgesel görünüm |
 | **Türkiye** | Alan kodu, D ve O yolları (haritada çizgi olarak), belediye adı, bölgesel görünüm |
 | **Japonya** | Kanji il adları, alan kodu, elektrik direği levhaları |
 | **Endonezya** | Alan kodu, sokak levhasındaki yerel yazılar, çatı biçimi ve bitki örtüsü |
 | **Brezilya** | Eyalet yolu harfleri, alan kodu, bölgesel görünüm |
-| **Meksika** | Alan kodu, bölgesel görünüm |
-| **Güney Kore** | Hangul il ve şehir adları, alan kodu, bölgesel görünüm |
+| **Meksika** | Alan kodu, yol kalkanındaki eyalet kısaltması, bölgesel görünüm |
+| **Güney Kore** | Hangul il ve şehir adları, alan kodu, yerel yol numarası, bölgesel görünüm |
 
 ## Bölümler
 
@@ -62,7 +62,9 @@ git push
 - **Rusya harfleri:** Vikipedi, Kiril alfabeleri. **Yol levhaları:** GOST R 52290-2004 (Commons'taki çizimler).
 - **Japon direk levhaları:** topluluk rehberleri (wikiwiki.jp/geoguessr, sloor.hatenablog.com, note.com yazarları, mititt.jp). Çizimler Atlas'ın, oran ve renk yaklaşık.
 - **Bitki ve arazi:** Vikipedi, Embrapa, FAO, Arizona-Sonora Desert Museum.
-- **Fotoğraflar:** Wikimedia Commons, 218 kayıt; yazar ve lisans her fotoğrafın altında ve Kaynaklar sayfasında.
+- **Posta kodları:** Vikipedi (Hindistan PIN, Endonezya kodepos).
+- **Yol numaraları:** Güney Kore yerel yolları ve Meksika federal yolları Vikipedi'den, Meksika eyalet kısaltmaları OpenStreetMap wiki'den; Rusya'nın eski numaraları BFM.ru.
+- **Fotoğraflar:** Wikimedia Commons, 382 kayıt; yazar ve lisans her fotoğrafın altında ve Kaynaklar sayfasında.
 - **Yazı tipleri:** Overpass, Source Serif 4, Noto; SIL Open Font License 1.1.
 
 Dünya değişir: Vietnam 2025'te 63 ili 34'e indirdi (Atlas 63'te kalır, görüntüler ve tabelalar eski düzende), Endonezya 38 ile çıktı (haritada 33), Gwangju ile Güney Jeolla 2026'da birleşti. İlgili ülke sayfasında not olarak yazar.

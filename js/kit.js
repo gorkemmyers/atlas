@@ -329,7 +329,8 @@
   Kit.lightbox = openLightbox;
 
   /* set: kümeId (PHOTO_SETS) ya da anahtar dizisi.
-     opts: { compact, label, quiz: açıklama ve işaretler gizli (cevabı sızdırmasın), plain: açıklama yalnızca büyütünce } */
+     opts: { compact, label, quiz: açıklama ve işaretler gizli (cevabı sızdırmasın), plain: açıklama yalnızca büyütünce }
+     Fotoğraflar görünür olunca yüklenir; yalnızca soru fotoğrafı hemen istenir. */
   Kit.carousel = function (set, opts) {
     opts = opts || {};
     var keys = Array.isArray(set) ? set.filter(function (k) { return !!Kit.photo(k); }) : Kit.setKeys(set);
@@ -348,7 +349,7 @@
     var slides = keys.map(function (k, idx) {
       var p = Kit.photo(k);
       var c = cropOf(p), w = p.crop ? stdWidth(380 / c.w * 1.4, p.d ? p.d[0] : 0) : 960;
-      var im = h('img', { 'class': 'pc-img', alt: opts.quiz ? 'Fotoğraf' : (p.cap || ''), loading: idx === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(k, w) });
+      var im = h('img', { 'class': 'pc-img', alt: opts.quiz ? 'Fotoğraf' : (p.cap || ''), loading: idx === 0 && opts.quiz ? 'eager' : 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(k, w) });
       var art = im;
       if (p.d) {     // çerçeveli gösterim (kırpma / işaretler): çerçeve, kırpılmış bölgenin en-boy oranında ve kutuya sığar
         var ar = (c.w * p.d[0]) / (c.h * p.d[1]), sa = opts.compact ? 1.6 : 4 / 3;
@@ -413,6 +414,25 @@
     fig.appendChild(credit);
     paint(0);
     return fig;
+  };
+
+  /* galeri küçük resmi: 4:3 kutu, levhaya kırpılmış (crop yoksa kutuyu doldurur). Düğme değildir; kart dokununca açılır. */
+  Kit.thumb = function (key) {
+    var p = Kit.photo(key), c = cropOf(p), box = h('span', { 'class': 'pg-im', 'aria-hidden': 'true' });
+    var im = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', src: Kit.photoSrc(key, p.crop ? stdWidth(180 / c.w, p.d ? p.d[0] : 0) : 500) });
+    if (p.crop && p.d) {     // kırpılan bölge kutuyu tam örter
+      var ar = (c.w * p.d[0]) / (c.h * p.d[1]), k = ar > 4 / 3 ? ar / (4 / 3) : 1, m = ar > 4 / 3 ? 1 : (4 / 3) / ar;
+      im.style.cssText = 'position:absolute;max-width:none;width:' + (100 / c.w * k) + '%;height:' + (100 / c.h * m) + '%;left:' + (-c.x / c.w * 100 * k - (k - 1) * 50) + '%;top:' + (-c.y / c.h * 100 * m - (m - 1) * 50) + '%';
+    }
+    im.addEventListener('error', function () { im.hidden = true; });
+    box.appendChild(im);
+    return box;
+  };
+  /* birden çok fotoğrafın tek satırlık künyesi: yazarlar ve lisanslar; her birinin ayrıntısı kartı açınca altında */
+  Kit.creditAll = function (keys) {
+    var by = [], lic = [];
+    keys.forEach(function (k) { var p = Kit.photo(k); if (!p) return; if (by.indexOf(p.by) < 0) by.push(p.by); if (lic.indexOf(p.lic) < 0) lic.push(p.lic); });
+    return h('p', { 'class': 'pc-credit' }, 'Fotoğraflar: ' + by.join(', ') + '. Lisanslar: ', lic.map(function (l, i) { var u = Kit.licenseUrl(l), n = i ? ', ' : ''; return h('span', {}, n, u ? h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, l) : l); }), '. Kaynak: Wikimedia Commons.');
   };
 
   /* Sözleşme: testler ve kurallar dosyası bu listeye bakar */

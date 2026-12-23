@@ -149,7 +149,7 @@
         desc: 'Yol numarasından bölge: М-7, Р-254, А-360.',
         decoder: {
           placeholder: 'Yol numarası ya da adı',
-          hint: 'Örnek: M7, Р-254, Урал. Latin harfle de yazabilirsin.',
+          hint: 'Örnek: M7, Р-254, М-53, Урал. Latin harfle de yazabilirsin.',
           noHit: 'Bu yol listede yok; yalnızca büyük federal yollar var.',
           entries: [
             {
@@ -200,9 +200,9 @@
             {
               key: 'М-7',
               label: 'Moskova’dan Kazan’a',
-              sub: '«Волга». Vladimir, Nijni Novgorod ve Çuvaşistan’dan geçer.',
+              sub: '«Волга». Vladimir, Nijni Novgorod ve Çuvaşistan’dan geçer. Eski görüntülerde Kazan’dan Ufa’ya kadar da М-7 yazar.',
               keys: ['M-7', 'M7', 'м7', 'Волга', 'волга'],
-              ids: ['ru-mow', 'ru-mos', 'ru-vla', 'ru-niz', 'ru-cu', 'ru-ta'],
+              ids: ['ru-mow', 'ru-mos', 'ru-vla', 'ru-niz', 'ru-cu', 'ru-ta', 'ru-ba'],
               main: 'М-7',
               short: 'Moskova’dan Kazan’a'
             },
@@ -353,7 +353,19 @@
               main: 'Р-504',
               short: 'Yakutsk’tan Magadan’a'
             },
-            { key: 'А-370', label: 'Habarovsk’tan Vladivostok’a', sub: '«Уссури».', keys: ['A-370', 'A370', 'а370', 'Уссури', 'уссури'], ids: ['ru-kha', 'ru-pri'], main: 'А-370', short: 'Habarovsk’tan Vladivostok’a' }
+            { key: 'А-370', label: 'Habarovsk’tan Vladivostok’a', sub: '«Уссури».', keys: ['A-370', 'A370', 'а370', 'Уссури', 'уссури'], ids: ['ru-kha', 'ru-pri'], main: 'А-370', short: 'Habarovsk’tan Vladivostok’a' },
+            { key: 'М-6', route: 'Р-22', label: 'М-4’ten Astrahan’a', sub: 'Bugünkü Р-22’nin eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-6', 'M6', 'м6'], ids: ['ru-mos', 'ru-tul', 'ru-rya', 'ru-tam', 'ru-vor', 'ru-vgg', 'ru-kl', 'ru-ast'], main: 'М-6', short: 'bugün Р-22' },
+            { key: 'М-18', route: 'Р-21', label: 'St. Petersburg’dan Murmansk’a', sub: 'Bugünkü Р-21’in eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-18', 'M18', 'м18'], ids: ['ru-spe', 'ru-len', 'ru-kr', 'ru-mur'], main: 'М-18', short: 'bugün Р-21' },
+            { key: 'М-20', route: 'Р-23', label: 'St. Petersburg’dan Belarus’a', sub: 'Bugünkü Р-23’ün eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-20', 'M20', 'м20'], ids: ['ru-spe', 'ru-len', 'ru-psk'], main: 'М-20', short: 'bugün Р-23' },
+            { key: 'М-29', route: 'Р-217', label: 'Kuzey Kafkasya boyunca', sub: 'Bugünkü Р-217’nin eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-29', 'M29', 'м29'], ids: ['ru-kda', 'ru-sta', 'ru-kb', 'ru-se', 'ru-in', 'ru-ce', 'ru-da'], main: 'М-29', short: 'bugün Р-217' },
+            { key: 'М-51', route: 'Р-254', label: 'Çelyabinsk’ten Novosibirsk’e', sub: 'Bugünkü Р-254’ün eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-51', 'M51', 'м51'], ids: ['ru-che', 'ru-kgn', 'ru-oms', 'ru-nvs'], main: 'М-51', short: 'bugün Р-254' },
+            { key: 'М-52', route: 'Р-256', label: 'Novosibirsk’ten Altay Dağları’na', sub: 'Bugünkü Р-256’nın eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-52', 'M52', 'м52'], ids: ['ru-nvs', 'ru-alt', 'ru-al'], main: 'М-52', short: 'bugün Р-256' },
+            { key: 'М-53', route: 'Р-255', label: 'Novosibirsk’ten İrkutsk’a', sub: 'Bugünkü Р-255’in eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-53', 'M53', 'м53'], ids: ['ru-nvs', 'ru-kem', 'ru-kya', 'ru-irk'], main: 'М-53', short: 'bugün Р-255' },
+            { key: 'М-54', route: 'Р-257', label: 'Krasnoyarsk’tan Tuva’ya', sub: 'Bugünkü Р-257’nin eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-54', 'M54', 'м54'], ids: ['ru-kya', 'ru-kk', 'ru-ty'], main: 'М-54', short: 'bugün Р-257' },
+            { key: 'М-55', route: 'Р-258', label: 'İrkutsk’tan Çita’ya', sub: 'Bugünkü Р-258’in eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-55', 'M55', 'м55'], ids: ['ru-irk', 'ru-bu', 'ru-zab'], main: 'М-55', short: 'bugün Р-258' },
+            { key: 'М-56', route: 'А-360', label: 'Yakutsk’a ve Magadan’a', sub: 'Bugün iki ayrı yol: А-360 «Лена» ve Р-504 «Колыма».', keys: ['M-56', 'M56', 'м56'], ids: ['ru-amu', 'ru-sa', 'ru-mag'], main: 'М-56', short: 'bugün А-360 ve Р-504' },
+            { key: 'М-58', route: 'Р-297', label: 'Çita’dan Habarovsk’a', sub: 'Bugünkü Р-297’nin eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-58', 'M58', 'м58'], ids: ['ru-zab', 'ru-amu', 'ru-yev', 'ru-kha'], main: 'М-58', short: 'bugün Р-297' },
+            { key: 'М-60', route: 'А-370', label: 'Habarovsk’tan Vladivostok’a', sub: 'Bugünkü А-370’in eski numarası. 2018’den önceki görüntülerde görürsün.', keys: ['M-60', 'M60', 'м60'], ids: ['ru-kha', 'ru-pri'], main: 'М-60', short: 'bugün А-370' }
           ]
         },
         flows: [
@@ -363,7 +375,11 @@
         visualsTitle: 'Numara nerede yazar?',
         visuals: [
           { id: 'ru-route', title: 'Yön levhasında', set: 'ru-route', ids: ['ru-mow', 'ru-mos'], sub: 'Yolun numarası kendi kutusunda durur; yanındaki yeşil kutudaki E, Avrupa yoludur.', quiz: false },
-          { id: 'ru-km', title: 'Kilometre levhası', set: 'ru-km', ids: ['ru-kda', 'ru-al', 'ru-alt'], sub: 'Yolun başından kaç kilometre uzakta olduğunu söyler; yolun numarası yazmaz.', quiz: false }
+          { id: 'ru-km', title: 'Kilometre levhası', set: 'ru-km', ids: ['ru-kda', 'ru-al', 'ru-alt'], sub: 'Yolun başından kaç kilometre uzakta olduğunu söyler; yolun numarası yazmaz.', quiz: false },
+          { id: 'ru-y-kola', title: 'Р-21 «Кола»', set: 'ru-kola', ids: ['ru-mur', 'ru-kr', 'ru-len', 'ru-spe'], sub: 'Yolun adı tırnak içinde, yanında numarası. E105 Avrupa yoludur.' },
+          { id: 'ru-y-eski', title: 'Eski numara', set: 'ru-eski', ids: ['ru-kr', 'ru-mur', 'ru-len', 'ru-spe'], sub: '2013’te aynı yol: levhada М18 yazıyor.' },
+          { id: 'ru-y-skand', title: 'А-181 «Скандинавия»', set: 'ru-skand', ids: ['ru-spe', 'ru-len'], sub: 'Avrupa yolunun numarası E18, Rusya’nınki А181.' },
+          { id: 'ru-y-lena', title: 'А-360 «Лена»', set: 'ru-lena', ids: ['ru-sa', 'ru-amu'], sub: 'Uzak Doğu’da iki yer arası bin kilometre olabilir. Levhadaki Якутск ve Большой Невер bu yolun iki ucu.' }
         ],
         routesVar: 'RU_ROUTES',
         routesNote: 'Yol çizgileri © OpenStreetMap katkıcıları (ODbL). Sadeleştirildi; birkaç kilometre sapabilir. А-360 ve Р-22’nin bir bölümü ana noktalardan geçirilerek çizildi.',
@@ -388,7 +404,7 @@
                 sub: '«Урал». Ryazan, Penza, Samara ve Ufa’dan geçer.',
                 ids: ['ru-mow', 'ru-mos', 'ru-rya', 'ru-mo', 'ru-pnz', 'ru-uly', 'ru-sam', 'ru-ore', 'ru-ta', 'ru-ba', 'ru-che']
               },
-              { key: 'М-7', title: 'Moskova’dan Kazan’a', sub: '«Волга». Vladimir, Nijni Novgorod ve Çuvaşistan’dan geçer.', ids: ['ru-mow', 'ru-mos', 'ru-vla', 'ru-niz', 'ru-cu', 'ru-ta'] },
+              { key: 'М-7', title: 'Moskova’dan Kazan’a', sub: '«Волга». Vladimir, Nijni Novgorod ve Çuvaşistan’dan geçer. Eski görüntülerde Ufa’ya kadar М-7 yazar.', ids: ['ru-mow', 'ru-mos', 'ru-vla', 'ru-niz', 'ru-cu', 'ru-ta', 'ru-ba'] },
               { key: 'М-8', title: 'Moskova’dan Arhangelsk’e', sub: '«Холмогоры». Yaroslavl ve Vologda’dan geçer.', ids: ['ru-mow', 'ru-mos', 'ru-vla', 'ru-yar', 'ru-vlg', 'ru-ark'] },
               { key: 'М-9', title: 'Moskova’dan Letonya’ya', sub: '«Балтия». Tver bölgesinin batısından, Velikiye Luki’den geçer.', ids: ['ru-mow', 'ru-mos', 'ru-tve', 'ru-psk'] },
               { key: 'М-10', title: 'Moskova’dan St. Petersburg’a', sub: '«Россия». Tver ve Veliki Novgorod’dan geçer.', ids: ['ru-mow', 'ru-mos', 'ru-tve', 'ru-ngr', 'ru-len', 'ru-spe'] },
@@ -439,6 +455,25 @@
               { key: 'А-360', title: 'Amur’dan Yakutsk’a', sub: '«Лена». Tynda ve Aldan’dan geçer.', ids: ['ru-amu', 'ru-sa'] },
               { key: 'Р-504', title: 'Yakutsk’tan Magadan’a', sub: '«Колыма». İki bölgeden başka yerden geçmez.', ids: ['ru-sa', 'ru-mag'] },
               { key: 'А-370', title: 'Habarovsk’tan Vladivostok’a', sub: '«Уссури».', ids: ['ru-kha', 'ru-pri'] }
+            ]
+          },
+          {
+            title: 'Eski numaralar',
+            note: 'Bu yolların numarası değişti ama eskisi 2018’e kadar levhalarda kaldı. Eski görüntüde yalnızca bunları görürsün.',
+            plate: 'road',
+            rows: [
+              { key: 'М-6', route: 'Р-22', title: 'М-4’ten Astrahan’a', sub: 'bugün Р-22', ids: ['ru-mos', 'ru-tul', 'ru-rya', 'ru-tam', 'ru-vor', 'ru-vgg', 'ru-kl', 'ru-ast'] },
+              { key: 'М-18', route: 'Р-21', title: 'St. Petersburg’dan Murmansk’a', sub: 'bugün Р-21', ids: ['ru-spe', 'ru-len', 'ru-kr', 'ru-mur'] },
+              { key: 'М-20', route: 'Р-23', title: 'St. Petersburg’dan Belarus’a', sub: 'bugün Р-23', ids: ['ru-spe', 'ru-len', 'ru-psk'] },
+              { key: 'М-29', route: 'Р-217', title: 'Kuzey Kafkasya boyunca', sub: 'bugün Р-217', ids: ['ru-kda', 'ru-sta', 'ru-kb', 'ru-se', 'ru-in', 'ru-ce', 'ru-da'] },
+              { key: 'М-51', route: 'Р-254', title: 'Çelyabinsk’ten Novosibirsk’e', sub: 'bugün Р-254', ids: ['ru-che', 'ru-kgn', 'ru-oms', 'ru-nvs'] },
+              { key: 'М-52', route: 'Р-256', title: 'Novosibirsk’ten Altay Dağları’na', sub: 'bugün Р-256', ids: ['ru-nvs', 'ru-alt', 'ru-al'] },
+              { key: 'М-53', route: 'Р-255', title: 'Novosibirsk’ten İrkutsk’a', sub: 'bugün Р-255', ids: ['ru-nvs', 'ru-kem', 'ru-kya', 'ru-irk'] },
+              { key: 'М-54', route: 'Р-257', title: 'Krasnoyarsk’tan Tuva’ya', sub: 'bugün Р-257', ids: ['ru-kya', 'ru-kk', 'ru-ty'] },
+              { key: 'М-55', route: 'Р-258', title: 'İrkutsk’tan Çita’ya', sub: 'bugün Р-258', ids: ['ru-irk', 'ru-bu', 'ru-zab'] },
+              { key: 'М-56', route: 'А-360', title: 'Yakutsk’a ve Magadan’a', sub: 'bugün А-360 ve Р-504', ids: ['ru-amu', 'ru-sa', 'ru-mag'] },
+              { key: 'М-58', route: 'Р-297', title: 'Çita’dan Habarovsk’a', sub: 'bugün Р-297', ids: ['ru-zab', 'ru-amu', 'ru-yev', 'ru-kha'] },
+              { key: 'М-60', route: 'А-370', title: 'Habarovsk’tan Vladivostok’a', sub: 'bugün А-370', ids: ['ru-kha', 'ru-pri'] }
             ]
           }
         ],
@@ -522,9 +557,10 @@
               main: 'Ӧ',
               short: 'Noktalı О. Komi, Udmurtça, Marice, Hakasça ve Altayca.'
             },
+            { key: 'І', label: 'Komi, Hakasya', sub: 'Latin i harfinin aynısı, küçüğü noktalı. Kafkasya’daki dik çubuk noktasızdır.', keys: ['і'], ids: ['ru-ko', 'ru-kk'], main: 'І', short: 'Latin i harfinin aynısı, küçüğü noktalı.' },
             { key: 'Ӱ', label: 'Mari El, Altay Cumhuriyeti, Hakasya', sub: 'Noktalı У. Marice, Altayca ve Hakasça.', keys: ['ӱ'], ids: ['ru-me', 'ru-al', 'ru-kk'], main: 'Ӱ', short: 'Noktalı У. Marice, Altayca ve Hakasça.' }
           ],
-          pads: ['Ә', 'Ө', 'Ү', 'Ң', 'Һ', 'Җ', 'Ғ', 'Ҡ', 'Ҙ', 'Ҫ', 'Ӑ', 'Ӗ', 'Ӳ', 'Ҕ', 'Ҥ', 'Ӏ', 'Ӕ', 'Ӝ', 'Ӟ', 'Ӥ', 'Ӵ', 'Ӧ', 'Ӱ']
+          pads: ['Ә', 'Ө', 'Ү', 'Ң', 'Һ', 'Җ', 'Ғ', 'Ҡ', 'Ҙ', 'Ҫ', 'Ӑ', 'Ӗ', 'Ӳ', 'Ҕ', 'Ҥ', 'Ӏ', 'Ӕ', 'Ӝ', 'Ӟ', 'Ӥ', 'Ӵ', 'Ӧ', 'Ӱ', 'І']
         },
         bandsTitle: 'Harften cumhuriyet',
         bands: [
@@ -539,7 +575,8 @@
           { key: 'Ҕ', cls: 'q6', title: 'Saha (Yakutistan)', sub: 'Yanında Ө, Ү ve Һ da görürsün.', ids: ['ru-sa'] },
           { key: 'Ө Ү Һ', cls: 'q6', title: 'Buryatya', sub: 'Ҕ yoksa ve Baykal çevresindeysen.', ids: ['ru-bu'] },
           { key: 'Ң Ө Ү', cls: 'q7', title: 'Tuva', sub: 'Ң var, Һ yok.', ids: ['ru-ty'] },
-          { key: 'Ң Ӧ Ғ', cls: 'q7', title: 'Hakasya', sub: 'Noktalı Ӧ ve Ӱ, kuyruklu Ң ile birlikte.', ids: ['ru-kk'] }
+          { key: 'Ң Ӧ Ғ', cls: 'q7', title: 'Hakasya', sub: 'Noktalı Ӧ ve Ӱ, kuyruklu Ң ile birlikte.', ids: ['ru-kk'] },
+          { key: 'Ä Š Č', cls: 'q4', title: 'Karelya', sub: 'Tek Latin harfli dil. Köy girişinde Rusça adın altında Karelce ad yazar.', ids: ['ru-kr'] }
         ],
         rulesTitle: 'Ortak harfler yanıltmasın',
         rules: [
@@ -563,6 +600,13 @@
           { id: 'v-cu', title: 'Çuvaşistan', set: 'ru-cu', ids: ['ru-cu'], sub: 'Üstü yaylı Ӑ ve Ӗ ile kuyruklu Ҫ hemen göze çarpar.' },
           { id: 'v-ko', title: 'Komi', set: 'ru-ko', ids: ['ru-ko'], sub: 'Noktalı Ӧ Komi dilinde çok sık geçer.' },
           { id: 'v-kl', title: 'Kalmukya', set: 'ru-kl', ids: ['ru-kl'], sub: 'Harfleri Tatarcayla aynı; çevresi kuru bozkırdır.' },
+          { id: 'v-ce', title: 'Çeçenya', set: 'ru-ch', ids: ['ru-ce'], sub: 'Ortadaki satırda dik çubuk: Ӏ.' },
+          { id: 'v-se', title: 'Kuzey Osetya', set: 'ru-se', ids: ['ru-se'], sub: 'А ile Е bitişik: Ӕ. Osetçede neredeyse her sözcükte var.' },
+          { id: 'v-bu', title: 'Buryatya', set: 'ru-bu', ids: ['ru-bu'], sub: 'Ortadaki satırda düz bacaklı Ү: Хүннү.' },
+          { id: 'v-ty', title: 'Tuva', set: 'ru-ty', ids: ['ru-ty'], sub: 'Resmî levhanın bir yarısı Rusça, öbür yarısı Tuvacadır.' },
+          { id: 'v-al', title: 'Altay Cumhuriyeti', set: 'ru-al', ids: ['ru-al'], sub: 'Gölün Altayca adı Алтын Кӧл: noktalı Ӧ.' },
+          { id: 'v-sa', title: 'Saha', set: 'ru-sa', ids: ['ru-sa'], sub: 'Дүллүкү: düz bacaklı Ү arka arkaya.' },
+          { id: 'v-kr', title: 'Karelya', set: 'ru-ka', ids: ['ru-kr'], sub: 'Rusça МЕГРЕГА, altında Karelce Mägrii.' },
           { id: 'v-ud', title: 'Udmurtya', set: 'ru-ud', ids: ['ru-ud'], sub: 'Bu tabelada yalnızca Ӧ görünüyor; Udmurtçaya özgü harfler Ӝ, Ӟ, Ӥ, Ӵ.' }
         ],
         ask: 'Bu harf nerede görülür?',
@@ -593,28 +637,28 @@
             id: 'ru-yer-gaz',
             title: 'Sarı gaz borusu',
             set: 'ru-yer-gaz',
-            ids: ['ru-sam', 'ru-ta', 'ru-ba', 'ru-sar', 'ru-uly', 'ru-pnz', 'ru-vgg', 'ru-sta', 'ru-kda', 'ru-ros', 'ru-ore', 'ru-lip', 'ru-vor', 'ru-tam', 'ru-bel', 'ru-krs'],
+            ids: ['ru-sam', 'ru-ta', 'ru-ba', 'ru-sar', 'ru-uly', 'ru-pnz', 'ru-vgg', 'ru-sta', 'ru-kda', 'ru-ros', 'ru-ore', 'ru-lip', 'ru-vor', 'ru-tam', 'ru-bel', 'ru-krs', 'ru-ad', 'ru-da', 'ru-ce', 'ru-in', 'ru-kb', 'ru-kc', 'ru-se', 'ru-ast', 'ru-kl', 'ru-cu', 'ru-mo', 'ru-niz'],
             sub: 'Evlerin önünden, yolun üstünden dirsek yapıp geçer. Volga boyu ve güney; Sibirya’nın doğusunda neredeyse yoktur.'
           },
           {
             id: 'ru-yer-isi',
             title: 'Yerden yüksek kalın boru',
             set: 'ru-yer-isi',
-            ids: ['ru-yan', 'ru-sa', 'ru-chu', 'ru-mag', 'ru-nen'],
-            sub: 'Donmuş toprağa gömülemeyen yalıtımlı ısıtma borusu, üstünde yaya merdiveni: Yamal, Saha, Çukotka, Magadan.'
+            ids: ['ru-yan', 'ru-sa', 'ru-chu', 'ru-mag', 'ru-nen', 'ru-kya', 'ru-ko'],
+            sub: 'Donmuş toprağa gömülemeyen yalıtımlı ısıtma borusu, üstünde yaya merdiveni: Yamal, Saha, Çukotka, Magadan. Norilsk ve Vorkuta’da da vardır.'
           },
           {
             id: 'ru-yer-rhd',
             title: 'Direksiyonu sağda arabalar',
             set: 'ru-yer-rhd',
-            ids: ['ru-pri', 'ru-kha', 'ru-sak', 'ru-kam', 'ru-mag', 'ru-amu'],
-            sub: 'Japonya’dan gelen ikinci el arabalar. Çoğunluktaysa Uzak Doğu’dasın; batıya gittikçe seyrekleşir.'
+            ids: ['ru-pri', 'ru-yev', 'ru-sak', 'ru-kha', 'ru-amu', 'ru-mag', 'ru-kam', 'ru-sa', 'ru-zab', 'ru-bu'],
+            sub: 'Japonya’dan gelen ikinci el arabalar. Çoğunluktaysa Uzak Doğu’dasın: Primorye’de arabaların %84’ü böyle, Moskova’da %1’i.'
           },
           {
             id: 'ru-yer-cami',
             title: 'İnce minareli cami',
             set: 'ru-yer-cami',
-            ids: ['ru-da', 'ru-ce', 'ru-in', 'ru-kb', 'ru-kc', 'ru-ta', 'ru-ba'],
+            ids: ['ru-da', 'ru-ce', 'ru-in', 'ru-kb', 'ru-kc', 'ru-ad', 'ru-se', 'ru-ta', 'ru-ba'],
             sub: 'Kafkasya cumhuriyetleri; Tataristan ve Başkurdistan’da da var. Fotoğraflar Dağıstan’dan.'
           },
           { id: 'ru-yer-bud', title: 'Beyaz stupalar, çok katlı çatılar', set: 'ru-yer-bud', ids: ['ru-bu', 'ru-ty', 'ru-kl', 'ru-zab'], sub: 'Budist tapınağı: Buryatya, Tuva, Kalmukya, Zabaykalye.' },

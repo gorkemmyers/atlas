@@ -313,11 +313,31 @@
               { key: '0435', title: 'Gorontalo', sub: '', ids: ['gorontalo'] },
               { key: '045x 046x', title: 'Orta Sulawesi', sub: '0451 Palu.', ids: ['sulawesi-tengah'] },
               { key: '091x', title: 'Maluku', sub: '0911 Ambon.', ids: ['maluku'] },
-              { key: '092x', title: 'Kuzey Maluku', sub: '0921 Sofifi.', ids: ['maluku-utara'] },
+              { key: '092x', title: 'Kuzey Maluku', sub: '0921 Ternate.', ids: ['maluku-utara'] },
               { key: '0967', title: 'Papua', sub: 'Jayapura. 0971 Merauke.', ids: ['papua'] },
               { key: '0951', title: 'Batı Papua', sub: 'Sorong. 0986 Manokwari.', ids: ['papua-barat'] }
             ]
+          },
+          {
+            title: 'Telefon yoksa posta kodu',
+            note: 'Okul, muhtarlık ve devlet dairesi tabelalarında adresin sonundaki beş haneli sayı posta kodudur (kode pos). İlk rakamı bölgeyi verir.',
+            plate: 'white',
+            rows: [
+              { key: '1', title: 'Jakarta ve çevresi', sub: '', ids: ['jakarta-raya', 'banten', 'jawa-barat'] },
+              { key: '2', title: 'Kuzey yarı Sumatra', sub: 'Aceh, Kuzey ve Batı Sumatra, Riau, Kepulauan Riau.', ids: ['aceh', 'sumatera-utara', 'sumatera-barat', 'riau', 'kepulauan-riau'] },
+              { key: '3', title: 'Güney yarı Sumatra', sub: 'Güney Sumatra, Bangka Belitung, Lampung, Jambi, Bengkulu.', ids: ['sumatera-selatan', 'bangka-belitung', 'lampung', 'jambi', 'bengkulu'] },
+              { key: '4', title: 'Batı Cava, Banten', sub: 'Jakarta’ya bitişik şehirler 1 ile başlar.', ids: ['jawa-barat', 'banten'] },
+              { key: '5', title: 'Orta Cava, Yogyakarta', sub: '', ids: ['jawa-tengah', 'yogyakarta'] },
+              { key: '6', title: 'Doğu Cava', sub: '', ids: ['jawa-timur'] },
+              { key: '7', title: 'Kalimantan', sub: '', ids: ['kalimantan-barat', 'kalimantan-tengah', 'kalimantan-selatan', 'kalimantan-timur'] },
+              { key: '8', title: 'Bali, Nusa Tenggara', sub: '', ids: ['bali', 'nusa-tenggara-barat', 'nusa-tenggara-timur'] },
+              { key: '9', title: 'Sulawesi, Maluku, Papua', sub: 'Makassar 90 ile başlar.', ids: ['sulawesi-utara', 'gorontalo', 'sulawesi-tengah', 'sulawesi-barat', 'sulawesi-selatan', 'sulawesi-tenggara', 'maluku', 'maluku-utara', 'papua-barat', 'papua'] }
+            ]
           }
+        ],
+        visuals: [
+          { id: 'id-0411', plate: '0411', title: 'Makassar', set: 'id-0411', ids: ['sulawesi-selatan'], sub: 'Güney Sulawesi. Kodun üstünde posta kodu 90221, ortada Lontara yazısı.' },
+          { id: 'id-0748', plate: '0748', title: 'Kerinci', set: 'id-incung', ids: ['jambi'], sub: 'Jambi. Kod «Telp.» kısaltmasından sonra parantez içinde.', quiz: false }
         ],
         drillPreset: 'code',
         mapMode: 'code',
@@ -339,7 +359,11 @@
           { id: 'v-jawa', title: 'Cava yazısı', set: 'id-jawa', ids: ['yogyakarta', 'jawa-tengah'], sub: 'Latin adın altında: Yogyakarta ve Solo.' },
           { id: 'v-sunda', title: 'Sunda yazısı', set: 'id-sunda', ids: ['jawa-barat'], sub: 'Latin adın altında: Bandung ve Bogor, Batı Cava.' },
           { id: 'v-bali', title: 'Bali yazısı', set: 'id-bali', ids: ['bali'], sub: 'Latin satırın altında ya da üstünde: Bali.' },
-          { id: 'v-lontara', title: 'Lontara', set: 'id-lontara', ids: ['sulawesi-selatan'], sub: 'Sivri, birbirinden kopuk işaretler: Makassar, Güney Sulawesi.' }
+          { id: 'v-lontara', title: 'Lontara', set: 'id-lontara', ids: ['sulawesi-selatan'], sub: 'Sivri, birbirinden kopuk işaretler: Makassar, Güney Sulawesi.' },
+          { id: 'v-lontara-kal', title: 'Lontara, denizin karşısında', set: 'id-lontara-kal', ids: ['kalimantan-selatan'], sub: 'Aynı yazı Tanah Bumbu’nun sokak levhalarında da var: Güney Kalimantan.' },
+          { id: 'v-jawi', title: 'Arap harfli Malayca', set: 'id-jawi', ids: ['riau'], sub: 'Yeşil sokak levhasının alt satırı: Pekanbaru ve Siak, Riau.' },
+          { id: 'v-incung', title: 'Incung', set: 'id-incung', ids: ['jambi'], sub: 'İnce, yatık çizgiler. Kerinci’nin resmî tabelalarında: Jambi.' },
+          { id: 'v-hangul', title: 'Kore harfleri', set: 'id-hangul', ids: ['sulawesi-tenggara'], sub: 'Baubau’da yerel Cia-Cia dili Kore alfabesiyle yazılır: Güneydoğu Sulawesi.' }
         ],
         practice: 'visual',
         ask: 'Bu yazı nerede görülür?',
@@ -370,8 +394,8 @@
             id: 'v-sawit',
             title: 'Yağ palmiyesi',
             set: 'id-sawit',
-            ids: ['riau', 'jambi', 'sumatera-selatan', 'sumatera-utara', 'kalimantan-tengah', 'kalimantan-barat', 'kalimantan-timur'],
-            sub: 'Yol boyunca kilometrelerce sıralı palmiye: Sumatra ve Kalimantan.'
+            ids: ['riau', 'jambi', 'sumatera-selatan', 'sumatera-utara', 'sumatera-barat', 'aceh', 'bengkulu', 'lampung', 'bangka-belitung', 'kalimantan-tengah', 'kalimantan-barat', 'kalimantan-timur', 'kalimantan-selatan'],
+            sub: 'Yol boyunca kilometrelerce sıralı palmiye: Sumatra ve Kalimantan. En çok Riau’da.'
           },
           { id: 'v-savan', title: 'Kuru savan', set: 'id-savan', ids: ['nusa-tenggara-barat', 'nusa-tenggara-timur'], sub: 'Otlak, seyrek ağaç, sığır: Sumbawa, Sumba ve Timor.' },
           { id: 'v-teras', title: 'Pirinç terasları', set: 'id-teras', ids: ['bali'], sub: 'Su dolu basamaklar, hindistan cevizi palmiyeleri: Bali. Cava’nın dağlarında da olur.', quiz: false }

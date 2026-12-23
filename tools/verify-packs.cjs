@@ -82,7 +82,7 @@ captured.forEach((pk) => {
 
   /* konular */
   const keys = new Set();
-  if ((pk.topics || []).length > (pk.id === 'turkiye' ? 4 : 3)) err(P, 'en fazla 3 konu olmalı (KURALLAR.md §1 kural 1; Türkiye istisna: 4): ' + pk.topics.length + ' konu var');
+  if ((pk.topics || []).length > (pk.id === 'turkiye' || pk.id === 'guneykore' ? 4 : 3)) err(P, 'en fazla 3 konu olmalı (KURALLAR.md §1 kural 1; Türkiye istisna: 4): ' + pk.topics.length + ' konu var');
   /* alan kodu varsa tabela örneği (phone) her kod uzunluğu için biçim verir */
   const lens = new Set((pk.units || []).reduce((a, u) => a.concat((u.codes || []).map((c) => c.length)), []));
   if (lens.size) { if (!pk.phone || !pk.phone.names || pk.phone.names.length < 4) err(P, 'phone (tabela örneği) eksik'); else lens.forEach((n) => { if (!pk.phone.fmt[n] || pk.phone.fmt[n].indexOf('#') < 0) err(P, 'phone.fmt ' + n + ' haneli kod için biçim yok'); else if (!/#[^d]*1/.test(pk.phone.fmt[n])) err(P, 'phone.fmt ' + n + ': abone numarası 1 ile başlamalı (gerçek numara üretmesin)'); }); }

@@ -71,12 +71,12 @@
     app.launch = null;
     var G = g.Guide.open(root, app, { title: 'Alfabeler', color: 'script', label: 'script', drill: 'yer',
       lead: 'Adlarını ezberlemen gerekmez. Yazının biçimini tanı, haritada nereye denk geldiğini öğren.' });
-    function goScript(sid) { var el = U.$('.ck[data-key="' + sid + '"]', G.body); if (el) { if (!el.classList.contains('on')) el.click(); U.toPanel(el); } }
+    function goScript(sid) { var el = U.$('.vcard[data-key="' + sid + '"]', G.body); if (el) { if (!el.classList.contains('on')) el.click(); U.toPanel(el); } }
     D.GROUPS.forEach(function (gr) {
-      G.sec(gr.t, G.clues(gr.ids.map(function (sid) {
+      G.sec(gr.t, G.photos(gr.ids.map(function (sid) {
         var s = S[sid], main = D.statesOf(sid, true), ids = main.length ? main : D.statesOf(sid, false);
-        return { key: sid, sign: signEl(sid, sample(sid)[0]), title: s.yer, text: s.gist, ids: ids, more: function () {
-          return [tells(sid), photos(sid), confs(sid, 3, goScript), h('p', { 'class': 'micro' }, s.tr + ' yazısı. ' + s.langs + '.')];
+        return { key: sid, set: 'as-' + sid, sign: signEl(sid, sample(sid)[0]), title: s.yer, text: s.gist, ids: ids, more: function () {
+          return [tells(sid), confs(sid, 3, goScript), h('p', { 'class': 'micro' }, s.tr + ' yazısı. ' + s.langs + '.')];
         } };
       })));
     });
@@ -93,24 +93,28 @@
     G.sec('Benzeyen yazılar', h('div', { 'class': 'pairs' }, D.FEATURED.map(function (k) {
       var ab = k.split('|'), ids = ab.map(function (x) { return D.statesOf(x, true); });
       return G.bind(h('div', { 'class': 'pair', tabindex: 0 },
-        h('div', { 'class': 'pair-s' }, ab.map(function (x) { return h('div', {}, signEl(x, sample(x)[0]), h('b', {}, S[x].yer)); })),
+        h('div', { 'class': 'pair-s' }, ab.map(function (x) { return h('div', {}, signEl(x, sample(x)[0]), g.Kit.carousel('as-' + x, { compact: true, plain: true, label: S[x].yer }), h('b', {}, S[x].yer)); })),
         h('p', {}, D.PAIRS[k])), U.uniq(ids[0].concat(ids[1])));
     })));
     G.sec('Aynı yazı, başka yer', G.clues(D.TWINS.map(function (t) { return { sign: signEl(t[0], t[1]), title: t[2], text: t[3], ids: t[4] }; })));
-    G.sec('Levhadaki satırlar', h('div', { 'class': 'notes' }, D.LINES.map(function (t) { return G.bind(h('div', { 'class': 'note-i' }, h('b', {}, t.t), h('p', {}, t.b)), t.ids); })));
+    G.sec('Levhadaki satırlar', G.photos([{ set: 'in-delhi', title: 'Dört yazı bir arada: Delhi', text: 'Sokak levhasında yukarıdan aşağıya Hintçe, İngilizce, Pencapça ve Urduca. En altta posta kodu, 110 ile başlar.', ids: ['delhi'] }]), h('div', { 'class': 'notes' }, D.LINES.map(function (t) { return G.bind(h('div', { 'class': 'note-i' }, h('b', {}, t.t), h('p', {}, t.b)), t.ids); })));
     return G.done();
   }
 
   function places(root, app) {
     app.launch = null;
     var G = g.Guide.open(root, app, { title: 'Eyaletler', color: 'script', label: 'name', drill: 'harita',
-      lead: 'Hangi eyalette ne yazar? Satıra dokun, haritada yerini gör.' });
+      lead: 'Önce yazıya bak. Yazı birden çok eyalette aynıysa posta kodunun ilk iki hanesi ayırır.' });
     function row(p) { var n = D.NATIVE[p.id]; return { sign: signEl(n[0], n[1]), title: p.en, text: p.note, ids: [p.id] }; }
-    G.add(G.lookup({ placeholder: 'Eyalet, şehir ya da dil ara', hint: 'Örnek: Hyderabad, Marathi, Assam', run: function (q) {
+    G.add(G.lookup({ placeholder: 'Eyalet, şehir, dil ya da posta kodu', hint: 'Örnek: Hyderabad, Marathi, 560038', run: function (q) {
+      if (/^[\d\s-]+$/.test(q)) { var pin = D.pinOf(q); return pin.length ? pin.map(function (i) { return row(P[i]); }) : 'Bu hanelerle başlayan posta kodu yok.'; }
       var hits = B.search(q), ids = U.uniq(hits.filter(function (r) { return r.type === 'place'; }).map(function (r) { return r.id; })
         .concat(hits.filter(function (r) { return r.type === 'script'; }).reduce(function (a, r) { return a.concat(D.statesOf(r.id, true)); }, [])));
       return ids.length ? ids.map(function (i) { return row(P[i]); }) : 'Bu adla bir yer yok.';
     } }));
+    G.sec('Posta kodu', h('p', {}, 'Dükkân, banka ve postane tabelalarında altı haneli sayı, bazen önünde PIN yazar. Hintçe yazan eyaletleri yazı ayıramaz, bu kod ayırır. Altı hane yalnızca Hindistan’dadır: Bangladeş dört, Pakistan, Nepal ve Sri Lanka beş hane kullanır.'),
+      G.photos([{ set: 'in-pin', title: 'Postane tabelası', text: 'Kırmızı tabelanın en altındaki altı haneye bak.', ids: ['uttar-pradesh', 'tamil-nadu', 'kerala'] }]),
+      G.clues(D.PIN_ROWS.map(function (r) { return { plate: r[0], cls: 'ck-code', title: r[1], text: r[2], ids: D.pinOf(r[0]).filter(function (i) { return r[0] !== '7' || D.pinOf('79').indexOf(i) < 0; }) }; })));
     ZONES.forEach(function (z) {
       G.sec(z === 'nbr' ? 'Komşu ülkeler' : D.ZONES[z], G.clues(D.PLACES.filter(function (p) { return p.zone === z; }).map(row)));
     });

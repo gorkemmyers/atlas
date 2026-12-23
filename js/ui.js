@@ -216,6 +216,7 @@
         h('div', { 'class': 'pc-title' }, h('h3', {}, r.tr), h('div', { 'class': 'pc-sub' }, r.vi + ', ' + D.macroById[r.macro].tr + ' (' + D.macroById[r.macro].vi + ')')),
         h('span', { 'class': 'rchip' }, h('i', { 'class': 'sw q' + B.regIdx[rid] }), ps.length + ' il')),
       h('p', { 'class': 'cue' }, r.cue),
+      g.Kit.carousel('vn-' + rid, { compact: true, plain: true, label: r.tr }),
       h('div', { 'class': 'chips-sec' }, h('h4', {}, 'İller'),
         h('div', { 'class': 'chips' }, ps.map(function (p) {
           return o.onSelect ? UI.navChip(B.shortName(p), function () { o.onSelect(p.id); }, '0' + p.area) : h('span', { 'class': 'chip chip-static' }, B.shortName(p));

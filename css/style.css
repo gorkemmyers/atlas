@@ -194,6 +194,8 @@ h4 small { font-weight: 400; color: var(--ink-3); }
 .panel { --pl: var(--gutter-l); --pr: 20px; --bp-t: 6px; --bp-b: 40px; grid-column: 1; grid-row: 1; position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--surface); }
 .grip { display: none; }
 .p-top { flex: none; display: flex; flex-direction: column; gap: 18px; padding: 12px var(--pr) 10px var(--pl); }
+.g-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; } .g-title h2 { min-width: 0; } .dr-s { display: none; }
+[data-mode="sheet"] .g-title .btn { flex: none; height: 40px; padding: 0 14px; font-size: 15px; } [data-mode="sheet"] .g-title .dr-l { display: none; } [data-mode="sheet"] .g-title .dr-s { display: inline; }
 .panel.is-scrolled .p-top { box-shadow: 0 1px 0 var(--line); position: relative; z-index: 1; }
 .p-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; padding: var(--bp-t) var(--pr) var(--bp-b) var(--pl); display: flex; flex-direction: column; gap: 32px; }
 .panel.has-foot { --bp-b: 24px; }
@@ -399,7 +401,7 @@ button.chip.on { background: var(--rg-c); color: #fff; } button.chip.on small { 
 /* ---------- konu sayfaları ----------
    İpucu satırı: solda tabelada görünen şey (renk = haritadaki renk), sağda neresi olduğu. Dokununca haritada yanar.
    Satırın kutusu yoktur; yalnızca üstüne gelince ya da seçiliyken zemini boyanır (::before, içeriği kaydırmadan). */
-.guide { gap: 36px; } .p-body > * { flex-shrink: 0; }
+.guide { gap: 36px; } .p-body > * { flex-shrink: 0; } [data-mode="sheet"] .guide { gap: 26px; } [data-mode="sheet"] .lk-hint { display: none; } /* telefonda ilk fotoğraf ekrana girsin */
 .cks { display: flex; flex-direction: column; gap: 14px; } .cks-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 12px 20px; --ckw: 92px; }
 .ck, .pair { position: relative; isolation: isolate; outline-offset: 6px; }
 .ck::before, .pair::before { content: ""; position: absolute; inset: -6px -8px; z-index: -1; border-radius: 10px; background: transparent; transition: background-color var(--t-fast) var(--ease); }
@@ -408,7 +410,7 @@ button.chip.on { background: var(--rg-c); color: #fff; } button.chip.on small { 
 .ck.on::before, .pair.on::before { background: color-mix(in srgb, var(--rg-c) 12%, var(--surface)); }
 .ck-p { display: grid; place-items: center; align-self: stretch; min-height: 52px; min-width: 0; padding: 7px 8px; border-radius: 5px; background: color-mix(in srgb, var(--c, #b9c6c6) 62%, #fff); color: #14292f; font: 700 19px/1.2 var(--font-plate); font-feature-settings: "tnum"; text-align: center; overflow-wrap: anywhere; }
 .ck-p.qn { background: var(--surface-3); color: var(--ink); } .ck-p.ck-long { font-size: 15px; line-height: 1.25; }
-.ck-road, .ck-green, .ck-white, .ck-orange { background: var(--pc, #fff); color: var(--pt, #17323a); box-shadow: inset 0 0 0 2px var(--pc, #fff), inset 0 0 0 3.5px var(--pt, #17323a); border-radius: 6px; } .ck-road { --pc: var(--road); --pt: #fff; } .ck-green { --pc: var(--sign-in); --pt: #fff; } .ck-orange { --pc: #e8762b; --pt: #fff; } .ck-iron { background: #5b6769; color: #f2f5f4; border-radius: 6px; box-shadow: inset 0 0 0 2px #5b6769, inset 0 0 0 3.5px #8b9798; }
+.ck-road, .ck-green, .ck-white, .ck-orange { background: var(--pc, #fff); color: var(--pt, #17323a); box-shadow: inset 0 0 0 2px var(--pc, #fff), inset 0 0 0 3.5px var(--pt, #17323a); border-radius: 6px; } .ck-road { --pc: var(--road); --pt: #fff; } .ck-green { --pc: var(--sign-in); --pt: #fff; } .ck-orange { --pc: #e8762b; --pt: #fff; } .ck-yellow { background: #f7c92b; color: #1d3a7a; box-shadow: inset 0 0 0 2px #f7c92b, inset 0 0 0 3.5px #1d3a7a; border-radius: 4px; } .ck-iron { background: #5b6769; color: #f2f5f4; border-radius: 6px; box-shadow: inset 0 0 0 2px #5b6769, inset 0 0 0 3.5px #8b9798; }
 .chip-local { font-size: 17px; } .chip-local small { font-size: 13px; }
 .ck-art { padding: 0; background: none; } .ck-art .jpp { width: 100%; height: auto; border-radius: 5px; } .jpp { display: block; background: #dfe7e6; font-family: var(--font-plate); }
 .ck-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4; } .ck-t b { font-size: 16px; } .ck-t span { color: var(--ink-2); font-size: 15px; text-wrap: pretty; }
@@ -419,7 +421,8 @@ button.chip.on { background: var(--rg-c); color: #fff; } button.chip.on small { 
 .ck-x .ck-t::after { content: ""; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg); transition: transform var(--t-fast) var(--ease); } .ck-x.on .ck-t::after { transform: translateY(4px) rotate(-135deg); }
 .pairs { display: flex; flex-direction: column; gap: 30px; }
 .pair { display: flex; flex-direction: column; gap: 10px; }
-.pair-s { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pair-s > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .pair-s .asign { align-items: center; justify-content: center; min-height: 68px; padding: 8px 10px; } .pair-s .asign-t { font-size: 29px; } .pair-s .asign-l .asign-t { font-size: 23px; } .pair-s b { font-size: 15px; line-height: 1.3; } .pair p { color: var(--ink-2); font-size: 15px; }
+.pair .pc-bar { display: none; }
+.pair-s { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .pair-s > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .pair-s .asign { align-items: center; justify-content: center; min-height: 68px; padding: 8px 10px; } .pair-s .asign-t { font-size: 29px; } .pair-s .asign-l .asign-t { font-size: 23px; } .pair-s b { font-size: 15px; line-height: 1.3; } .pair > p { color: var(--ink-2); font-size: 15px; }
 .notes { display: flex; flex-direction: column; gap: 14px; } .note-i { outline-offset: 4px; } .note-i[class*="on"] b { color: var(--rg-t); } .note-i p { color: var(--ink-2); margin-top: 1px; text-wrap: pretty; }
 .lookup { display: flex; flex-direction: column; gap: 10px; } .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; } .pad { height: 44px; padding: 0; border: 0; border-radius: var(--r); background: var(--surface-2); color: var(--ink); font: 700 20px/1 var(--font-plate); transition: background-color var(--t-fast) var(--ease); } .pad:hover { background: var(--surface-3); } .pad.on { background: var(--rg-c); color: #fff; } .lk-out { display: flex; flex-direction: column; gap: 8px; } .lk-item { display: flex; flex-direction: column; gap: 10px; }
 .gfig { max-width: 520px; }
@@ -676,9 +679,19 @@ a.now:hover { background: var(--surface-3); } .now-t { display: flex; flex-direc
 
 /* ---------- ülke motoru kartları ---------- */
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 18px; align-items: start; }
-.vcard { display: flex; flex-direction: column; gap: 10px; cursor: pointer; outline-offset: 6px; } .vcard h4 { line-height: 1.3; } .vcard .cue { font-size: 15px; line-height: 1.45; margin-top: 2px; } .vcard.on h4 { color: var(--rg-t); }
+.vcard { display: flex; flex-direction: column; gap: 10px; cursor: pointer; outline-offset: 6px; min-width: 0; } .vcard h4 { line-height: 1.3; }
+.vc-h { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: start; } .vc-h .ck-p { align-self: start; min-width: 68px; min-height: 42px; padding: 5px 10px; font-size: 18px; } .vcard-s .vc-h { grid-template-columns: 128px minmax(0, 1fr); align-items: center; } .vcard-s .ck-sign { padding: 0; } .vcard-s .ck-sign .asign { min-height: 58px; }
+/* geniş satır: solda büyük fotoğraf, sağda levha örneği ve açıklama; dar kutuda alt alta */
+.vrows { display: flex; flex-direction: column; gap: 28px; container-type: inline-size; }
+@container (min-width: 460px) {
+  .vrows .vcard { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: 0 20px; align-items: start; } .vrows .vc-h { grid-template-columns: minmax(0, 1fr); gap: 12px; } .vrows .ck-p { min-width: 0; } .vrows .ck-more { grid-column: 1 / -1; padding-top: 16px; }
+}
+.pgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 18px 12px; } .pgal-w { display: flex; flex-direction: column; gap: 30px; } .pgal-g { display: flex; flex-direction: column; gap: 12px; } .pgal-h { cursor: pointer; } .pgal-h p { font-size: 15px; }
+.pg-im.pg-sign { display: grid; place-items: center; padding: 4px; background: var(--road); color: #fff; font: 700 21px/1.2 var(--font-plate); }
+.pg-i { display: flex; flex-direction: column; min-width: 0; cursor: pointer; outline-offset: 4px; line-height: 1.3; } .pg-im { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 7px; overflow: hidden; border-radius: 6px; background: var(--surface-3); } .pg-im img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.pg-i > b { font-size: 17px; } .pg-i > span:not(.pg-im) { font-size: 14px; color: var(--ink-3); } .pg-i.on { grid-column: 1 / -1; } .pg-i.on > .pg-im { display: none; } .pg-i.on > .ck-more { order: -1; padding: 0 0 6px; } .pg-i.on > b { color: var(--rg-t); } .vcard .cue { font-size: 15px; line-height: 1.45; margin-top: 2px; } .vcard.on h4 { color: var(--rg-t); }
 .pc-local { font: 600 20px/1.3 var(--font-plate); color: var(--ink-2); }
-.prompt-vis { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.prompt-vis { width: 100%; }
 .uf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; } .uf-list li { display: grid; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.4; } .uf-list span { color: var(--ink-2); } .uf-art { width: 72px; } .uf-art .jpp { border-radius: 4px; width: 72px; } .uf-vis { display: flex; flex-direction: column; gap: 6px; }
 
 /* ---------- harita ayarları penceresi ---------- */

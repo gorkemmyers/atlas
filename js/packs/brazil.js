@@ -9,6 +9,7 @@
     area: 'Güney Amerika',
     tone: 'amber',
     sample: 'SP-310',
+    kunye: [['Trafik', 'Sağdan akar'], ['Yazı', 'Latin: ã, ç, õ'], ['İnternet adresi', '.br'], ['Telefon', '+55']],
     geoVar: 'BR_GEO',
     themeId: 'br',
     themeCfg: {
@@ -43,7 +44,7 @@
     },
     codePrefix: 1,
     codeModeLabel: 'Kodun ilk rakamı',
-    line: 'Yol öneki, alan kodu, direk ve bitki',
+    line: 'Yol numarası, alan kodu, direk ve bitki',
     blurb: 'Yol levhasındaki iki harf eyaleti söyler: SP-310, São Paulo yoludur. Levha yoksa duvardaki telefon numarasının alan koduna ve bitki örtüsüne bak.',
     regions: [
       { id: 'sudeste', tr: 'Güneydoğu', key: 'SDE', color: 0, cue: 'São Paulo, Rio de Janeiro, Minas Gerais, Espírito Santo. Kalabalık şehirler, kalın yuvarlak direkler, tepelerde kahve.' },
@@ -196,7 +197,14 @@
             traps: [['Yalnız BR-101', 'Rio Grande do Norte, Paraíba, Alagoas, Sergipe, Espírito Santo'], ['Yalnız BR-116', 'Ceará, Minas Gerais']]
           }
         ],
-        visuals: [{ id: 'br-km', title: 'Kilometre levhası', set: 'br-km', ids: ['rj', 'mg'], sub: 'Yol numarasını en sık bu küçük mavi levhada okursun: üstte yol, altta kilometre.', quiz: false }],
+        visuals: [
+          { id: 'br-y-sp', title: 'SP 346', set: 'br-sp', ids: ['sp'], sub: 'Yeşil levhada beyaz beşgen eyalet yoludur: São Paulo.' },
+          { id: 'br-y-mg', title: 'MG 295', set: 'br-mg', ids: ['mg'], sub: 'Beşgen tek başına mavi levhada da durur: Minas Gerais.' },
+          { id: 'br-km', title: 'Kilometre levhası', set: 'br-km', ids: ['rj', 'mg'], sub: 'Yol numarasını en sık bu küçük mavi levhada okursun: üstte yol, altta kilometre.', quiz: false },
+          { id: 'br-y-ba', title: 'BA-001', set: 'br-ba', ids: ['ba'], sub: 'Kilometre levhasında eyalet yolu: Bahia.' },
+          { id: 'br-y-ce', title: 'CE-240', set: 'br-ce', ids: ['ce'], sub: 'Bazı eyaletlerde kilometre levhası kalkan biçimindedir: Ceará.' },
+          { id: 'br-y-sinir', title: 'Eyalet sınırı', set: 'br-sinir', ids: ['sp', 'mg'], sub: 'Divisa de Estados: iki komşu eyaletin adı alt alta yazar.' }
+        ],
         visualsTitle: 'Numara nerede yazar?',
         ask: 'Bu yol nerede?',
         plate: '',
@@ -228,6 +236,9 @@
         mapMode: 'code',
         labelMode: 'code',
         title: 'Alan kodları',
+        visuals: [
+          { id: 'br-ddd', plate: '54', title: 'Rio Grande do Sul', set: 'br-ddd', ids: ['rs'], sub: 'Numara çoğu zaman tabelanın köşesinde, «Fone» ya da «Tel» yazısının yanında durur.' }
+        ],
         lead: 'Duvar yazısında, kamyonda ve dükkân tabelasında numaranın başındaki parantez eyaleti verir: (19) São Paulo.',
         desc: 'Parantez içindeki iki rakam eyaleti verir: (11), (31), (85).',
         decoder: {
@@ -380,22 +391,23 @@
           {
             id: 'br-merdiven',
             title: 'Merdiven direk',
-            sub: 'Alt yarısı merdiven gibi yuvalı, dikdörtgen kesitli beton direk: Kuzeydoğu ve Kuzey’in büyük şehirleri.',
+            sub: 'Alt yarısı merdiven gibi yuvalı, dikdörtgen kesitli beton direk: Kuzeydoğu’nun çoğu ve Kuzey’in büyük şehirleri.',
             set: 'br-merdiven',
             ids: ['ma', 'ce', 'rn', 'pe', 'pi', 'to', 'pb', 'se', 'al', 'am', 'ro', 'ac', 'rr']
           },
           { id: 'br-yuvarlak', title: 'Yuvarlak direk', sub: 'Kalın, düz yüzeyli beton direk: Güneydoğu ve Güney.', set: 'br-yuvarlak', ids: ['sp', 'mg', 'es', 'rj', 'sc', 'pr'] },
           { id: 'br-arauc', title: 'Araucária', sub: 'Düz gövde, tepede yassı bir taç. Güney yaylaları: Paraná, Santa Catarina, Rio Grande do Sul.', set: 'br-arauc', ids: ['pr', 'sc', 'rs'] },
+          { id: 'br-enx', title: 'Ahşap iskeletli evler', sub: 'Tuğla duvarın içinde koyu ahşap çerçeve, dik kiremit çatı (enxaimel): en çok Santa Catarina’da, Pomerode ve Blumenau çevresinde. Rio Grande do Sul’da da var.', set: 'br-enx', ids: ['sc', 'rs'] },
           { id: 'br-cactus', title: 'Kaktüslü çalılık', sub: 'Seyrek, dikenli, kurak: Kuzeydoğu’nun iç kesimi.', set: 'br-cactus', ids: ['ce', 'rn', 'pb', 'pe', 'al', 'se', 'ba', 'pi'] },
           { id: 'br-acai', title: 'Açaí palmiyesi', sub: 'Nehir kıyısında, tek kökten çıkan ince gövdeler: Pará, Amapá.', set: 'br-acai', ids: ['pa', 'ap'] },
           { id: 'br-babacu', title: 'Babaçu palmiyesi', sub: 'Tek uzun gövde, dev yapraklı yoğun koruluk: Maranhão, Piauí, Tocantins.', set: 'br-babacu', ids: ['ma', 'pi', 'to'] },
-          { id: 'br-carn', title: 'Carnaúba palmiyesi', sub: 'Yelpaze yapraklı, ince gövdeli: Ceará.', set: 'br-carn', ids: ['ce'] },
+          { id: 'br-carn', title: 'Carnaúba palmiyesi', sub: 'Yelpaze yapraklı, ince gövdeli: Ceará, Piauí ve Rio Grande do Norte.', set: 'br-carn', ids: ['ce', 'pi', 'rn'] },
           { id: 'br-cerrado', title: 'Bükük ağaçlı savan', sub: 'Otlar arasında dağınık, bükük gövdeli alçak ağaçlar: Orta Brezilya.', set: 'br-cerrado', ids: ['go', 'df', 'to', 'mt', 'ms', 'mg'] },
-          { id: 'br-soja', title: 'Soya tarlası', sub: 'Ağaçsız dev tarlalar, çoğu zaman kırmızı toprak yol: Mato Grosso, Goiás, Rio Grande do Sul.', set: 'br-soja', ids: ['mt', 'go', 'rs'] },
+          { id: 'br-soja', title: 'Soya tarlası', sub: 'Ağaçsız dev tarlalar, çoğu zaman kırmızı toprak yol: Mato Grosso, Goiás, Mato Grosso do Sul, Paraná, Rio Grande do Sul.', set: 'br-soja', ids: ['mt', 'go', 'ms', 'pr', 'rs'] },
           { id: 'br-pampa', title: 'Ağaçsız çayır', sub: 'Hafif dalgalı, uçsuz bucaksız ot: yalnızca Rio Grande do Sul.', set: 'br-pampa', ids: ['rs'] },
           { id: 'br-pantanal', title: 'Sulak ova', sub: 'Mevsimlik sular altında kalan dümdüz ova: Mato Grosso ve Mato Grosso do Sul.', set: 'br-pantanal', ids: ['ms', 'mt'] },
-          { id: 'br-amazon', title: 'Amazon ormanı', sub: 'Ufka kadar sık orman ve geniş nehirler: Kuzey bölgesi.', set: 'br-amazon', ids: ['am', 'pa', 'ac', 'ro', 'rr', 'ap'] },
-          { id: 'br-cafe', title: 'Kahve tepeleri', sub: 'Yumuşak tepelerde sıra sıra kahve: Minas Gerais ve Espírito Santo.', set: 'br-cafe', ids: ['mg', 'es'] }
+          { id: 'br-amazon', title: 'Amazon ormanı', sub: 'Kızıl toprak ya da yamalı asfalt yol, iki yanı kesintisiz orman: Kuzey bölgesi.', set: 'br-amazon', ids: ['am', 'pa', 'ac', 'ro', 'rr', 'ap'] },
+          { id: 'br-cafe', title: 'Kahve tepeleri', sub: 'Yumuşak tepelerde sıra sıra kahve: en çok Minas Gerais, sonra Espírito Santo ve São Paulo.', set: 'br-cafe', ids: ['mg', 'es', 'sp'] }
         ],
         practice: 'visual'
       }

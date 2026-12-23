@@ -1,4 +1,4 @@
-/* packs/mexico.js — Meksika: telefon bölge kodları (LADA), bölgesel görünüm (kaktüs, agave, arazi).
+/* packs/mexico.js — Meksika: telefon bölge kodları (LADA), eyalet kısaltmalı yol kalkanları, bölgesel görünüm (kaktüs, agave, arazi).
    Şema ve kurallar: KURALLAR.md. Bu dosya veridir: uydurma alan yok, olmayan bilgi boş kalır. */
 (function (g) {
   'use strict';
@@ -44,8 +44,8 @@
     },
     codePrefix: 1,
     codeModeLabel: 'Kodun ilk rakamı',
-    line: 'Alan kodu ve bitki örtüsü',
-    blurb: 'Duvar yazılarındaki telefon numarasının ilk iki ya da üç hanesi bölgeyi verir. Kaktüs, agave ve uzaktaki volkan da yeri daraltır.',
+    line: 'Alan kodu, yol kalkanı, bitki örtüsü',
+    blurb: 'Duvardaki telefon numarasının ilk iki ya da üç hanesi bölgeyi, yol kalkanındaki kısaltma eyaleti verir. Kaktüs, agave ve uzaktaki volkan da yeri daraltır.',
     regions: [
       { id: 'noroeste', tr: 'Kuzeybatı', key: 'KB', color: 2, cue: 'Sonora Çölü’nün dev kaktüsleri, iç kesimde derin kanyonlar. Alan kodları 6 ile başlar.' },
       { id: 'noreste', tr: 'Kuzeydoğu', key: 'KD', color: 5, cue: 'Kurak iç plato, alçak çalı. Kodlar 8 ile başlar.' },
@@ -103,7 +103,7 @@
         decoder: {
           placeholder: 'Numaranın başını ya da şehri yaz',
           hint: 'Örnek: 999, (55) 1234, Tijuana',
-          noHit: 'Bu kod listede yok; yalnızca büyük şehirler var. İlk rakama göre bölgeye bak.',
+          noHit: 'Bu kod listede yok. İlk rakama göre bölgeye bak.',
           entries: [
             { key: '55', label: 'Ciudad de México, Estado de México', sub: 'Ciudad de México ve çevresi.', keys: ['56'], ids: ['dif', 'mex'], main: '(55)', short: 'Ciudad de México ve çevresi' },
             { key: '33', label: 'Jalisco', sub: 'Guadalajara.', ids: ['jal'], main: '(33)', short: 'Guadalajara' },
@@ -175,8 +175,45 @@
             { key: '984', label: 'Quintana Roo', sub: 'Playa del Carmen.', ids: ['roo'], main: '(984)', short: 'Playa del Carmen' },
             { key: '983', label: 'Quintana Roo', sub: 'Chetumal.', ids: ['roo'], main: '(983)', short: 'Chetumal' },
             { key: '987', label: 'Quintana Roo', sub: 'Cozumel.', ids: ['roo'], main: '(987)', quiz: false, short: 'Cozumel' }
-          ]
+          ],
+          /* daha küçük merkezler: yalnızca arama kutusu için, soru olmaz */
+          more: {
+            pue: '238 Tehuacán, 244 Atlixco, 231 Teziutlán, 776 Huauchinango, 953 Huajuapan',
+            tla: '241 Apizaco',
+            ver: '271 Córdoba, 272 Orizaba, 294 San Andrés Tuxtla, 782 Poza Rica, 783 Tuxpan, 287 Tuxtepec',
+            col: '313 Tecomán',
+            jal: '317 Autlán, 374 Tequila, 378 Tepatitlán, 392 Ocotlán, 474 Lagos de Moreno',
+            nay: '323 Santiago Ixcuintla, 324 Ixtlán del Río, 325 Acaponeta, 327 Compostela',
+            mic: '352 La Piedad, 353 Sahuayo, 434 Pátzcuaro, 715 Zitácuaro, 753 Lázaro Cárdenas',
+            gua: '418 Dolores Hidalgo, 445 Moroleón, 464 Salamanca, 469 Pénjamo, 472 Silao',
+            que: '427 San Juan del Río, 441 Jalpan',
+            slp: '487 Rioverde, 488 Matehuala',
+            zac: '493 Fresnillo, 494 Jerez',
+            mex: '595 Texcoco, 712 Atlacomulco, 726 Valle de Bravo, 427 San Juan del Río',
+            bcs: '613 Loreto, 615 Guerrero Negro',
+            bcn: '616 San Quintín, 661 Rosarito, 665 Tecate',
+            son: '622 Guaymas, 637 Caborca, 642 Navojoa, 645 Cananea, 653 San Luis Río Colorado',
+            chh: '625 Cuauhtémoc, 626 Ojinaga, 627 Parral, 636 Nuevo Casas Grandes, 639 Delicias',
+            sin: '673 Guamúchil, 687 Guasave',
+            gro: '733 Iguala, 742 Atoyac, 757 Tlapa, 762 Taxco, 767 Ciudad Altamirano',
+            mor: '734 Jojutla, 739 Tepoztlán',
+            hid: '772 Actopan, 773 Tula, 775 Tulancingo, 776 Huauchinango',
+            nle: '821 Linares, 826 Montemorelos, 488 Matehuala',
+            tam: '831 Ciudad Mante, 841 San Fernando',
+            coa: '861 Sabinas, 877 Ciudad Acuña, 878 Piedras Negras',
+            tab: '914 Cunduacán, 934 Tenosique, 936 Macuspana, 937 Cárdenas',
+            chp: '916 Palenque, 963 Comitán, 966 Tonalá',
+            oax: '953 Huajuapan, 954 Puerto Escondido, 971 Juchitán ve Salina Cruz, 287 Tuxtepec',
+            cam: '982 Champotón ve Escárcega',
+            yuc: '986 Tizimín, 988 Izamal, 991 Motul, 997 Ticul',
+            roo: '997 Ticul'
+          }
         },
+        visuals: [
+          { id: 'mx-322', plate: '322', title: 'Puerto Vallarta', set: 'mx-322', ids: ['jal', 'nay'], sub: 'Jalisco. Karşı kıyıdaki Nayarit de bu kodu kullanır.' },
+          { id: 'mx-999', plate: '999, 985', title: 'Mérida, Valladolid', set: 'mx-999', ids: ['yuc'], sub: 'İkisi de Yucatán. Numara bazen bitişik yazılır: 9991600008.' },
+          { id: 'mx-984', plate: '984', title: 'Playa del Carmen, Tulum', set: 'mx-984', ids: ['roo'], sub: 'Quintana Roo. Motosikletli kuryelerin kutusuna da bak.' }
+        ],
         bandsTitle: 'İlk rakama göre',
         bands: [
           { cls: 'q7', key: '2x', title: 'Doğu', sub: '222 Puebla, 228 Xalapa, 229 Veracruz, 246 Tlaxcala.', ids: ['pue', 'tla', 'ver'] },
@@ -207,6 +244,150 @@
             { rest: '9 28 61 30', note: 'kodsuz yerel numara', dim: true }
           ]
         }
+      },
+      {
+        key: 'yollar',
+        sample: 'YUC 07',
+        navLabel: 'Yollar',
+        icon: 'road',
+        drillPreset: 'yollar',
+        mapMode: 'reg',
+        labelMode: 'short',
+        title: 'Yol kalkanları',
+        lead: 'Kalkanın üstünde MÉXICO yazıyorsa yol federaldir ve birkaç eyaletten geçer. Başka bir kısaltma yazıyorsa yol o eyaletindir: YUC 07, Yucatán.',
+        desc: 'Kalkandaki kısaltmadan eyalet: YUC, JAL, AGS.',
+        decoder: {
+          placeholder: 'Kısaltma ya da yol numarası',
+          hint: 'Örnek: YUC 07, QROO, México 180',
+          noHit: 'Bu yol listede yok. Federal yollardan yalnızca büyükleri var.',
+          entries: [
+            { key: 'AGS', label: 'Aguascalientes', sub: 'Eyalet yolu.', keys: ['Aguascalientes'], ids: ['agu'], main: 'AGS', sign: 'AGS', short: 'Aguascalientes' },
+            { key: 'BC', label: 'Baja California', sub: 'Eyalet yolu.', keys: ['Baja California'], ids: ['bcn'], main: 'BC', sign: 'BC', short: 'Baja California' },
+            { key: 'BCS', label: 'Baja California Sur', sub: 'Eyalet yolu.', keys: ['Baja California Sur'], ids: ['bcs'], main: 'BCS', sign: 'BCS', short: 'Baja California Sur' },
+            { key: 'CAMP', label: 'Campeche', sub: 'Eyalet yolu.', keys: ['Campeche'], ids: ['cam'], main: 'CAMP', sign: 'CAMP', short: 'Campeche' },
+            { key: 'CHIH', label: 'Chihuahua', sub: 'Eyalet yolu.', keys: ['Chihuahua'], ids: ['chh'], main: 'CHIH', sign: 'CHIH', short: 'Chihuahua' },
+            { key: 'CHIS', label: 'Chiapas', sub: 'Eyalet yolu.', keys: ['Chiapas'], ids: ['chp'], main: 'CHIS', sign: 'CHIS', short: 'Chiapas' },
+            { key: 'COAH', label: 'Coahuila', sub: 'Eyalet yolu.', keys: ['Coahuila'], ids: ['coa'], main: 'COAH', sign: 'COAH', short: 'Coahuila' },
+            { key: 'COL', label: 'Colima', sub: 'Eyalet yolu.', keys: ['Colima'], ids: ['col'], main: 'COL', sign: 'COL', short: 'Colima' },
+            { key: 'DGO', label: 'Durango', sub: 'Eyalet yolu.', keys: ['Durango'], ids: ['dur'], main: 'DGO', sign: 'DGO', short: 'Durango' },
+            { key: 'EM', label: 'Estado de México', sub: 'Eyalet yolu.', keys: ['Estado de México'], ids: ['mex'], main: 'EM', sign: 'EM', short: 'Estado de México' },
+            { key: 'GRO', label: 'Guerrero', sub: 'Eyalet yolu.', keys: ['Guerrero'], ids: ['gro'], main: 'GRO', sign: 'GRO', short: 'Guerrero' },
+            { key: 'GTO', label: 'Guanajuato', sub: 'Eyalet yolu.', keys: ['Guanajuato'], ids: ['gua'], main: 'GTO', sign: 'GTO', short: 'Guanajuato' },
+            { key: 'HGO', label: 'Hidalgo', sub: 'Eyalet yolu.', keys: ['Hidalgo'], ids: ['hid'], main: 'HGO', sign: 'HGO', short: 'Hidalgo' },
+            { key: 'JAL', label: 'Jalisco', sub: 'Eyalet yolu.', keys: ['Jalisco'], ids: ['jal'], main: 'JAL', sign: 'JAL', short: 'Jalisco' },
+            { key: 'MICH', label: 'Michoacán', sub: 'Eyalet yolu.', keys: ['Michoacán'], ids: ['mic'], main: 'MICH', sign: 'MICH', short: 'Michoacán' },
+            { key: 'MOR', label: 'Morelos', sub: 'Eyalet yolu.', keys: ['Morelos'], ids: ['mor'], main: 'MOR', sign: 'MOR', short: 'Morelos' },
+            { key: 'NAY', label: 'Nayarit', sub: 'Eyalet yolu.', keys: ['Nayarit'], ids: ['nay'], main: 'NAY', sign: 'NAY', short: 'Nayarit' },
+            { key: 'NL', label: 'Nuevo León', sub: 'Eyalet yolu.', keys: ['Nuevo León'], ids: ['nle'], main: 'NL', sign: 'NL', short: 'Nuevo León' },
+            { key: 'OAX', label: 'Oaxaca', sub: 'Eyalet yolu.', keys: ['Oaxaca'], ids: ['oax'], main: 'OAX', sign: 'OAX', short: 'Oaxaca' },
+            { key: 'PUE', label: 'Puebla', sub: 'Eyalet yolu.', keys: ['Puebla'], ids: ['pue'], main: 'PUE', sign: 'PUE', short: 'Puebla' },
+            { key: 'QRO', label: 'Querétaro', sub: 'Eyalet yolu.', keys: ['Querétaro'], ids: ['que'], main: 'QRO', sign: 'QRO', short: 'Querétaro' },
+            { key: 'QROO', label: 'Quintana Roo', sub: 'Eyalet yolu.', keys: ['Quintana Roo'], ids: ['roo'], main: 'QROO', sign: 'QROO', short: 'Quintana Roo' },
+            { key: 'SIN', label: 'Sinaloa', sub: 'Eyalet yolu.', keys: ['Sinaloa'], ids: ['sin'], main: 'SIN', sign: 'SIN', short: 'Sinaloa' },
+            { key: 'SLP', label: 'San Luis Potosí', sub: 'Eyalet yolu.', keys: ['San Luis Potosí'], ids: ['slp'], main: 'SLP', sign: 'SLP', short: 'San Luis Potosí' },
+            { key: 'SON', label: 'Sonora', sub: 'Eyalet yolu.', keys: ['Sonora'], ids: ['son'], main: 'SON', sign: 'SON', short: 'Sonora' },
+            { key: 'TAB', label: 'Tabasco', sub: 'Eyalet yolu.', keys: ['Tabasco'], ids: ['tab'], main: 'TAB', sign: 'TAB', short: 'Tabasco' },
+            { key: 'TAMPS', label: 'Tamaulipas', sub: 'Eyalet yolu.', keys: ['Tamaulipas'], ids: ['tam'], main: 'TAMPS', sign: 'TAMPS', short: 'Tamaulipas' },
+            { key: 'TLAX', label: 'Tlaxcala', sub: 'Eyalet yolu.', keys: ['Tlaxcala'], ids: ['tla'], main: 'TLAX', sign: 'TLAX', short: 'Tlaxcala' },
+            { key: 'VER', label: 'Veracruz', sub: 'Eyalet yolu.', keys: ['Veracruz'], ids: ['ver'], main: 'VER', sign: 'VER', short: 'Veracruz' },
+            { key: 'YUC', label: 'Yucatán', sub: 'Eyalet yolu.', keys: ['Yucatán'], ids: ['yuc'], main: 'YUC', sign: 'YUC', short: 'Yucatán' },
+            { key: 'ZAC', label: 'Zacatecas', sub: 'Eyalet yolu.', keys: ['Zacatecas'], ids: ['zac'], main: 'ZAC', sign: 'ZAC', short: 'Zacatecas' },
+            { key: '1', label: 'Baja California yarımadası', sub: 'Tijuana’dan Cabo San Lucas’a.', keys: ['méxico 1', 'mexico 1', 'mex 1', 'fed 1', '1d', '1 d'], ids: ['bcn', 'bcs'], main: 'MÉXICO 1', sign: 'MÉXICO 1', short: 'Baja California yarımadası' },
+            { key: '2', label: 'Kuzey sınırı', sub: 'Tijuana’dan Matamoros’a, ABD sınırı boyunca.', keys: ['méxico 2', 'mexico 2', 'mex 2', 'fed 2', '2d', '2 d'], ids: ['bcn', 'son', 'chh', 'coa', 'nle', 'tam'], main: 'MÉXICO 2', sign: 'MÉXICO 2', short: 'Kuzey sınırı' },
+            { key: '15', label: 'Nogales’ten Mexico City’ye', sub: 'Hermosillo, Culiacán, Mazatlán, Tepic, Guadalajara, Morelia.', keys: ['méxico 15', 'mexico 15', 'mex 15', 'fed 15', '15d', '15 d'], ids: ['son', 'sin', 'nay', 'jal', 'mic', 'mex', 'dif'], main: 'MÉXICO 15', sign: 'MÉXICO 15', short: 'Nogales’ten Mexico City’ye' },
+            { key: '40', label: 'Mazatlán’dan Reynosa’ya', sub: 'Durango, Torreón, Saltillo, Monterrey.', keys: ['méxico 40', 'mexico 40', 'mex 40', 'fed 40', '40d', '40 d'], ids: ['sin', 'dur', 'coa', 'nle', 'tam'], main: 'MÉXICO 40', sign: 'MÉXICO 40', short: 'Mazatlán’dan Reynosa’ya' },
+            { key: '45', label: 'Ciudad Juárez’den Querétaro’ya', sub: 'Chihuahua, Durango, Zacatecas, Aguascalientes, León.', keys: ['méxico 45', 'mexico 45', 'mex 45', 'fed 45', '45d', '45 d'], ids: ['chh', 'dur', 'zac', 'agu', 'gua', 'que'], main: 'MÉXICO 45', sign: 'MÉXICO 45', short: 'Ciudad Juárez’den Querétaro’ya' },
+            { key: '57', label: 'Piedras Negras’tan Querétaro’ya', sub: 'Monclova, Saltillo, Matehuala, San Luis Potosí.', keys: ['méxico 57', 'mexico 57', 'mex 57', 'fed 57', '57d', '57 d'], ids: ['coa', 'nle', 'slp', 'gua', 'que'], main: 'MÉXICO 57', sign: 'MÉXICO 57', short: 'Piedras Negras’tan Querétaro’ya' },
+            { key: '85', label: 'Nuevo Laredo’dan Mexico City’ye', sub: 'Monterrey, Ciudad Victoria, Ciudad Valles, Pachuca.', keys: ['méxico 85', 'mexico 85', 'mex 85', 'fed 85', '85d', '85 d'], ids: ['tam', 'nle', 'slp', 'hid', 'mex', 'dif'], main: 'MÉXICO 85', sign: 'MÉXICO 85', short: 'Nuevo Laredo’dan Mexico City’ye' },
+            { key: '95', label: 'Mexico City’den Acapulco’ya', sub: 'Cuernavaca, Chilpancingo.', keys: ['méxico 95', 'mexico 95', 'mex 95', 'fed 95', '95d', '95 d'], ids: ['dif', 'mor', 'gro'], main: 'MÉXICO 95', sign: 'MÉXICO 95', short: 'Mexico City’den Acapulco’ya' },
+            { key: '150', label: 'Mexico City’den Veracruz’a', sub: 'Puebla, Tehuacán, Córdoba.', keys: ['méxico 150', 'mexico 150', 'mex 150', 'fed 150', '150d', '150 d'], ids: ['dif', 'mex', 'pue', 'ver'], main: 'MÉXICO 150', sign: 'MÉXICO 150', short: 'Mexico City’den Veracruz’a' },
+            { key: '180', label: 'Körfez kıyısı', sub: 'Matamoros’tan Cancún’a: Tampico, Veracruz, Villahermosa, Campeche, Mérida.', keys: ['méxico 180', 'mexico 180', 'mex 180', 'fed 180', '180d', '180 d'], ids: ['tam', 'ver', 'tab', 'cam', 'yuc', 'roo'], main: 'MÉXICO 180', sign: 'MÉXICO 180', short: 'Körfez kıyısı' },
+            { key: '186', label: 'Yucatán’ın güneyi', sub: 'Villahermosa’dan Escárcega üzerinden Chetumal’a.', keys: ['méxico 186', 'mexico 186', 'mex 186', 'fed 186', '186d', '186 d'], ids: ['tab', 'chp', 'cam', 'roo'], main: 'MÉXICO 186', sign: 'MÉXICO 186', short: 'Yucatán’ın güneyi' },
+            { key: '190', label: 'Puebla’dan Guatemala sınırına', sub: 'Huajuapan, Oaxaca, Tehuantepec, Tuxtla Gutiérrez.', keys: ['méxico 190', 'mexico 190', 'mex 190', 'fed 190', '190d', '190 d'], ids: ['pue', 'oax', 'chp'], main: 'MÉXICO 190', sign: 'MÉXICO 190', short: 'Puebla’dan Guatemala sınırına' },
+            { key: '200', label: 'Pasifik kıyısı', sub: 'Tepic’ten Guatemala sınırına: Puerto Vallarta, Manzanillo, Acapulco, Salina Cruz.', keys: ['méxico 200', 'mexico 200', 'mex 200', 'fed 200', '200d', '200 d'], ids: ['nay', 'jal', 'col', 'mic', 'gro', 'oax', 'chp'], main: 'MÉXICO 200', sign: 'MÉXICO 200', short: 'Pasifik kıyısı' },
+            { key: '261', label: 'Yucatán ve Campeche', sub: 'Progreso, Mérida, Campeche, Escárcega.', keys: ['méxico 261', 'mexico 261', 'mex 261', 'fed 261', '261d', '261 d'], ids: ['yuc', 'cam'], main: 'MÉXICO 261', sign: 'MÉXICO 261', short: 'Yucatán ve Campeche' },
+            { key: '307', label: 'Karayip kıyısı', sub: 'Cancún’dan Chetumal’a: Playa del Carmen, Tulum.', keys: ['méxico 307', 'mexico 307', 'mex 307', 'fed 307', '307d', '307 d'], ids: ['roo'], main: 'MÉXICO 307', sign: 'MÉXICO 307', short: 'Karayip kıyısı' }
+          ]
+        },
+        visualsTitle: 'Kalkan nerede durur?',
+        visuals: [
+          { id: 'mx-ags', title: 'Eyalet ve federal aynı levhada', set: 'mx-ags', ids: ['agu'], sub: 'Yeri küçük kalkan söyler: AGS 152, Aguascalientes. Öbürü federal 25.' },
+          { id: 'mx-yuc', title: 'YUC 07', set: 'mx-yuc', ids: ['yuc'], sub: 'Altta Yucatán’ın kalkanı, üstte federal 261.' },
+          { id: 'mx-fed', title: 'Federal 15', set: 'mx-fed', ids: ['nay', 'jal', 'sin', 'son'], sub: 'Alttaki 15 D ücretli otoyoldur. Libre ücretsiz, Cuota ücretli demektir.' },
+          { id: 'mx-sinir', title: 'Eyalet sınırı', set: 'mx-sinir', ids: ['gro', 'oax'], sub: 'Termina biter, Principia başlar demektir.' }
+        ],
+        lists: [
+          {
+            title: 'Eyalet kısaltmaları',
+            note: 'Mexico City’nin eyalet yolu kalkanı yoktur; EM, çevresindeki Estado de México’dur.',
+            cols: 2,
+            plate: 'white',
+            rows: [
+              { key: 'AGS', title: 'Aguascalientes', sub: '', ids: ['agu'] },
+              { key: 'BC', title: 'Baja California', sub: '', ids: ['bcn'] },
+              { key: 'BCS', title: 'Baja California Sur', sub: '', ids: ['bcs'] },
+              { key: 'CAMP', title: 'Campeche', sub: '', ids: ['cam'] },
+              { key: 'CHIH', title: 'Chihuahua', sub: '', ids: ['chh'] },
+              { key: 'CHIS', title: 'Chiapas', sub: '', ids: ['chp'] },
+              { key: 'COAH', title: 'Coahuila', sub: '', ids: ['coa'] },
+              { key: 'COL', title: 'Colima', sub: '', ids: ['col'] },
+              { key: 'DGO', title: 'Durango', sub: '', ids: ['dur'] },
+              { key: 'EM', title: 'Estado de México', sub: '', ids: ['mex'] },
+              { key: 'GRO', title: 'Guerrero', sub: '', ids: ['gro'] },
+              { key: 'GTO', title: 'Guanajuato', sub: '', ids: ['gua'] },
+              { key: 'HGO', title: 'Hidalgo', sub: '', ids: ['hid'] },
+              { key: 'JAL', title: 'Jalisco', sub: '', ids: ['jal'] },
+              { key: 'MICH', title: 'Michoacán', sub: '', ids: ['mic'] },
+              { key: 'MOR', title: 'Morelos', sub: '', ids: ['mor'] },
+              { key: 'NAY', title: 'Nayarit', sub: '', ids: ['nay'] },
+              { key: 'NL', title: 'Nuevo León', sub: '', ids: ['nle'] },
+              { key: 'OAX', title: 'Oaxaca', sub: '', ids: ['oax'] },
+              { key: 'PUE', title: 'Puebla', sub: '', ids: ['pue'] },
+              { key: 'QRO', title: 'Querétaro', sub: '', ids: ['que'] },
+              { key: 'QROO', title: 'Quintana Roo', sub: '', ids: ['roo'] },
+              { key: 'SIN', title: 'Sinaloa', sub: '', ids: ['sin'] },
+              { key: 'SLP', title: 'San Luis Potosí', sub: '', ids: ['slp'] },
+              { key: 'SON', title: 'Sonora', sub: '', ids: ['son'] },
+              { key: 'TAB', title: 'Tabasco', sub: '', ids: ['tab'] },
+              { key: 'TAMPS', title: 'Tamaulipas', sub: '', ids: ['tam'] },
+              { key: 'TLAX', title: 'Tlaxcala', sub: '', ids: ['tla'] },
+              { key: 'VER', title: 'Veracruz', sub: '', ids: ['ver'] },
+              { key: 'YUC', title: 'Yucatán', sub: '', ids: ['yuc'] },
+              { key: 'ZAC', title: 'Zacatecas', sub: '', ids: ['zac'] }
+            ]
+          },
+          {
+            title: 'Büyük federal yollar',
+            note: 'Tek sayılar kuzey–güney, çift sayılar doğu–batı gider.',
+            plate: 'white',
+            rows: [
+              { key: '1', title: 'Baja California yarımadası', sub: 'Tijuana’dan Cabo San Lucas’a.', ids: ['bcn', 'bcs'] },
+              { key: '2', title: 'Kuzey sınırı', sub: 'Tijuana’dan Matamoros’a, ABD sınırı boyunca.', ids: ['bcn', 'son', 'chh', 'coa', 'nle', 'tam'] },
+              { key: '15', title: 'Nogales’ten Mexico City’ye', sub: 'Hermosillo, Culiacán, Mazatlán, Tepic, Guadalajara, Morelia.', ids: ['son', 'sin', 'nay', 'jal', 'mic', 'mex', 'dif'] },
+              { key: '40', title: 'Mazatlán’dan Reynosa’ya', sub: 'Durango, Torreón, Saltillo, Monterrey.', ids: ['sin', 'dur', 'coa', 'nle', 'tam'] },
+              { key: '45', title: 'Ciudad Juárez’den Querétaro’ya', sub: 'Chihuahua, Durango, Zacatecas, Aguascalientes, León.', ids: ['chh', 'dur', 'zac', 'agu', 'gua', 'que'] },
+              { key: '57', title: 'Piedras Negras’tan Querétaro’ya', sub: 'Monclova, Saltillo, Matehuala, San Luis Potosí.', ids: ['coa', 'nle', 'slp', 'gua', 'que'] },
+              { key: '85', title: 'Nuevo Laredo’dan Mexico City’ye', sub: 'Monterrey, Ciudad Victoria, Ciudad Valles, Pachuca.', ids: ['tam', 'nle', 'slp', 'hid', 'mex', 'dif'] },
+              { key: '95', title: 'Mexico City’den Acapulco’ya', sub: 'Cuernavaca, Chilpancingo.', ids: ['dif', 'mor', 'gro'] },
+              { key: '150', title: 'Mexico City’den Veracruz’a', sub: 'Puebla, Tehuacán, Córdoba.', ids: ['dif', 'mex', 'pue', 'ver'] },
+              { key: '180', title: 'Körfez kıyısı', sub: 'Matamoros’tan Cancún’a: Tampico, Veracruz, Villahermosa, Campeche, Mérida.', ids: ['tam', 'ver', 'tab', 'cam', 'yuc', 'roo'] },
+              { key: '186', title: 'Yucatán’ın güneyi', sub: 'Villahermosa’dan Escárcega üzerinden Chetumal’a.', ids: ['tab', 'chp', 'cam', 'roo'] },
+              { key: '190', title: 'Puebla’dan Guatemala sınırına', sub: 'Huajuapan, Oaxaca, Tehuantepec, Tuxtla Gutiérrez.', ids: ['pue', 'oax', 'chp'] },
+              { key: '200', title: 'Pasifik kıyısı', sub: 'Tepic’ten Guatemala sınırına: Puerto Vallarta, Manzanillo, Acapulco, Salina Cruz.', ids: ['nay', 'jal', 'col', 'mic', 'gro', 'oax', 'chp'] },
+              { key: '261', title: 'Yucatán ve Campeche', sub: 'Progreso, Mérida, Campeche, Escárcega.', ids: ['yuc', 'cam'] },
+              { key: '307', title: 'Karayip kıyısı', sub: 'Cancún’dan Chetumal’a: Playa del Carmen, Tulum.', ids: ['roo'] }
+            ]
+          }
+        ],
+        rulesTitle: 'Benzeyen kısaltmalar',
+        rules: [
+          {
+            title: 'Bir harf ülkenin öbür ucuna götürür',
+            body: 'Kalkanı sonuna kadar oku:',
+            ids: ['chh', 'chp', 'coa', 'col', 'que', 'roo'],
+            traps: [['CHIH, CHIS', 'Chihuahua kuzeyde, Chiapas güneyde'], ['COAH, COL', 'Coahuila kuzeydoğuda, Colima batı kıyısında'], ['QRO, QROO', 'Querétaro ortada, Quintana Roo Karayip kıyısında'], ['BC, BCS', 'yarımadanın kuzeyi ve güneyi']]
+          }
+        ]
       },
       {
         key: 'yerel',
