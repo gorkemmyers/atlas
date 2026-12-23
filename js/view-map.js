@@ -94,7 +94,7 @@
       if (!hits.length) results.appendChild(h('li', { 'class': 'res-empty' }, 'Sonuç yok'));
       hits.forEach(function (r, i) {
         results.appendChild(h('li', { role: 'option', 'class': 'res' + (i === active ? ' on' : ''), 'aria-selected': i === active ? 'true' : 'false', onmousedown: function (e) { e.preventDefault(); pick(r); } },
-          h('b', {}, r.label), h('span', {}, r.sub)));
+          h('b', { lang: U.langOf(r.label) }, r.label), h('span', {}, r.sub)));
       });
       results.hidden = false; input.setAttribute('aria-expanded', 'true');
     }

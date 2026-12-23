@@ -18,7 +18,7 @@ Canlı: **https://atlas.gorkemugurguler.workers.dev**
 ## Bölümler
 
 - **Genel:** ülkenin haritası, konuları ve ülkeyi tanımaya yarayan dört bilgi.
-- **Öğren:** harita ve konu sayfaları. Bir satırın üstüne gelince ya da dokununca yeri haritada yanar. Arama kutusuna tabelada gördüğün numarayı ya da yazıyı olduğu gibi yazabilirsin: `(0274) 512 345`, `+81 45-…`, `SP-310`.
+- **Öğren:** harita ve konu sayfaları. Bir satırın üstüne gelince ya da dokununca yeri haritada yanar. Arama kutusuna tabelada gördüğün numarayı, yazıyı ya da yer adını olduğu gibi yazabilirsin: `(0274) 512 345`, `+81 45-…`, `SP-310`, `Etimesgut`, `Сызрань`, `浜松`.
 - **Pratik:** tabela, levha, yazı ya da fotoğraf görürsün, haritada yerine dokunursun. Bilemediğin sorular sık, bildiklerin seyrek gelir (aralıklı tekrar).
 - **Simülasyon:** bir ipucu, bir iğne, mesafeye göre puan. 5 ya da 10 tur; Kolay, Orta, Zor.
 - **İlerleme:** haritada neyi öğrendiğin, en zayıf yerlerin, tek dokunuşla onlara dönmek.
@@ -50,6 +50,7 @@ git push
 
 - `KURALLAR.md`: çalışma kuralları, paket şeması, tasarım dili, karar günlüğü. Bir şey değiştirmeden önce oku. `GEMINI.md` ve `AGENTS.md` özetidir.
 - `js/packs/<ülke>.js`: ülke verisi. `js/country-engine.js`: hepsinin ortak motoru.
+- `js/places.js`: levhada okunan ilçe ve şehir adlarını arama; listeler `js/places-<ülke>.js`.
 - `js/play.js`: Pratik, Simülasyon, İlerleme. `js/guide.js`: konu sayfası iskeleti. `js/map.js`: harita.
 - `css/style.css`: bütün görünüm; renk ve ölçü değişkenleri başında.
 - `tools/`: denetleyiciler ve üreticiler. Tam liste KURALLAR.md §11'de.
@@ -62,7 +63,8 @@ git push
 - **Rusya harfleri:** Vikipedi, Kiril alfabeleri. **Yol levhaları:** GOST R 52290-2004 (Commons'taki çizimler).
 - **Japon direk levhaları:** topluluk rehberleri (wikiwiki.jp/geoguessr, sloor.hatenablog.com, note.com yazarları, mititt.jp). Çizimler Atlas'ın, oran ve renk yaklaşık.
 - **Bitki ve arazi:** Vikipedi, Embrapa, FAO, Arizona-Sonora Desert Museum.
-- **Posta kodları:** Vikipedi (Hindistan PIN, Endonezya kodepos).
+- **Posta kodları:** Vikipedi (Hindistan PIN, Endonezya kodepos); Hindistan tablosu 165 bin postanelik açık dizinle (npm `india-pincode`) karşılaştırıldı.
+- **İlçe ve şehir adları (arama):** Türkiye'nin 973 ilçesi; Endonezya İçişleri Bakanlığı kod listesi (Kepmendagri 300.2.2-2138/2025); Vietnam'ın 2025 öncesi ilçeleri; Japonya, Rusya, Brezilya, Meksika ve Hindistan için Wikidata (CC0) ve aynı postane dizini. Üreten: `tools/build-places.cjs`.
 - **Yol numaraları:** Güney Kore yerel yolları ve Meksika federal yolları Vikipedi'den, Meksika eyalet kısaltmaları OpenStreetMap wiki'den; Rusya'nın eski numaraları BFM.ru.
 - **Fotoğraflar:** Wikimedia Commons, 382 kayıt; yazar ve lisans her fotoğrafın altında ve Kaynaklar sayfasında.
 - **Yazı tipleri:** Overpass, Source Serif 4, Noto; SIL Open Font License 1.1.

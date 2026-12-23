@@ -34,6 +34,7 @@
     labelSize: 8.8,
     unitLabel: 'il',
     unitLabelCap: 'İl',
+    placeWord: 'şehir',
     codeLabel: 'Alan kodu',
     codePrefix: 2,
     codeModeLabel: 'Kodun ilk iki hanesi',
@@ -109,8 +110,8 @@
           ]
         },
         decoder: {
-          placeholder: 'Kodu ya da şehri yaz',
-          hint: 'Örnek: 0274, (0361) 123 456, Malang',
+          placeholder: 'Kodu, şehri ya da kabupateni yaz',
+          hint: 'Örnek: 0274, (0361) 123 456, Kab. Sleman',
           noHit: 'Bu kod listede yok; yalnızca büyük şehirler var. İlk rakamdan adaya bak.',
           entries: [
             { key: '021', label: 'DKI Jakarta', short: 'Jakarta', main: '021', ids: ['jakarta-raya'] },

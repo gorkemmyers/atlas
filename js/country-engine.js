@@ -13,6 +13,8 @@
       .toLowerCase().trim();
   }
 
+  function placeHits(pack, q, n) { return g.Places ? g.Places.find(pack.geoVar.replace('_GEO', '_PLACES'), q, n).filter(function (x) { return pack.uById[x.id]; }) : []; }
+
   function packGeom(pack) {
     if (!pack._geom) {
       var geo = g[pack.geoVar];
@@ -277,7 +279,12 @@
             for (var i = Math.min(4, n.length); i > 1 && !res.length; i--) res = dd.entries.filter(function (e) { return [e.key].concat(e.keys || []).some(function (k) { return String(k).replace(/\D/g, '') === n.slice(0, i); }); });
           }
           if (!res.length) { var dg = raw.replace(/\D/g, ''); res = dd.entries.filter(function (e) { return /^\d+x+$/.test(e.key) && dg.length === e.key.length && dg.indexOf(e.key.replace(/x+$/, '')) === 0; }); }     // 1022 → 10xx
-          return res.map(function (e) { return { code: e.main || e.key, label: e.label, sub: e.sub || '', ids: e.ids, route: e.route || e.key, set: e.set }; });
+          var rows = res.map(function (e) { return { code: e.main || e.key, label: e.label, sub: e.sub || '', ids: e.ids, route: e.route || e.key, set: e.set }; });
+          /* konunun kendi kayıtlarının ardından levhada okunabilecek ilçe ve şehir adları (js/places.js); kayıt varsa yalnız tam eşleşen ad */
+          return rows.concat(placeHits(pack, q, 6).filter(function (x) { return (!rows.length || x.exact) && !rows.some(function (r) { return r.ids.indexOf(x.id) >= 0 && U.fold([r.code, r.label, r.sub].join(' ')).indexOf(U.fold(x.lat || x.name)) >= 0; }); }).map(function (x) {
+            var u = pack.uById[x.id], one = u.codes.length === 1;      // kodu birden çok olan ilde şehrin kodu belli değildir, yazılmaz
+            return { code: x.name, label: u.name, sub: [x.lat, one ? pack.codeLabel + ' ' + u.codes[0] : ''].filter(Boolean).map(function (t) { return t + '.'; }).join(' '), ids: [x.id] };
+          }));
         };
       }
     });
@@ -344,7 +351,7 @@
     if (g.Regions && g.Regions.addCountry && pack.regionMeta) {
       var m = pack.regionMeta;
       var secs = [
-        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir ' + pack.unitLabel + ' seç, kartını aç.' }
+        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir ' + pack.unitLabel + ' seç ya da levhada okuduğun ' + (pack.placeWord === 'ilçe' ? 'ilçeyi' : 'şehri') + ' ara.' }
       ];
       (pack.topics || []).forEach(function (t) {
         secs.push({ id: t.key, label: t.navLabel || t.title, icon: t.icon || 'layers', view: 'cGuide', tab: t.key, drill: t.key, group: 'learn', desc: t.desc || t.lead,
@@ -577,7 +584,7 @@
         return unitCardEl(pack, pack.uById[x.card.id], { compact: true });
       },
       /* Harita bölümü ve konu sayfaları (js/view-map.js, js/guide.js) */
-      labelSize: pack.labelSize, searchHint: capFirst(pack.unitLabel) + ' adı' + (hasCodes(pack) ? ' ya da ' + lcl(pack.codeLabel) : '') + ' ara', groupsLead: 'bir bölge',
+      labelSize: pack.labelSize, searchHint: capFirst(pack.unitLabel) + (hasCodes(pack) ? ', ' : ' ya da ') + (pack.placeWord || 'merkez') + (hasCodes(pack) ? ' ya da ' + lcl(pack.codeLabel) : '') + ' ara', groupsLead: 'bir bölge',
       stripInfo: function (id) { var u = pack.uById[id]; return (u.codes.length ? u.codes.slice(0, 3).join(', ') + ', ' : '') + pack.regById[u.reg].lbl; },
       map: {
         colors: pack.colorModes.map(function (m) { return { v: m.id, label: m.label, fill: makeFillFn(pack, m.id), rows: function () { return pack.legendFor(m.id, pack).map(function (r) { return { cls: r.cls, label: r.label, sub: r.sub || (r.ids || []).length + ' ' + pack.unitLabel, ids: r.ids }; }); } }; }),
@@ -596,10 +603,11 @@
       search: function (q) {
         var nq = normStr(q), raw = String(q).trim();
         if (!nq && !raw) return [];
-        return pack.units.map(function (u) {
+        var hits = pack.units.map(function (u) {
           var n = normStr(u.name), hit = n.indexOf(nq) === 0 ? 3 : u.codes.indexOf(raw.replace(/\s/g, '')) >= 0 ? 4 : [u.name, u.short, u.local, u.cap, u.codes.join(' ')].some(function (x) { return x && (normStr(x).indexOf(nq) >= 0 && nq || String(x).indexOf(raw) >= 0); }) ? 1 : 0;
           return { id: u.id, label: u.name, sub: (u.codes.length ? u.codes.slice(0, 3).join(', ') + ', ' : '') + pack.regById[u.reg].lbl, s: hit };
         }).filter(function (x) { return x.s; }).sort(function (a, b) { return b.s - a.s; });
+        return hits.concat(placeHits(pack, q, 10).filter(function (x) { return !hits.some(function (y) { return y.id === x.id; }); }).map(function (x) { return { id: x.id, label: x.name + (x.lat ? ' ' + x.lat : ''), sub: pack.uById[x.id].name }; }));
       },
       full: function (id, o) { return unitCardEl(pack, pack.uById[id], { onSelect: o.onSelect }); },
       types: types,

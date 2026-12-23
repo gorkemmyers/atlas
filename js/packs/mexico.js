@@ -33,6 +33,7 @@
     labelSize: 8.8,
     unitLabel: 'eyalet',
     unitLabelCap: 'Eyalet',
+    placeWord: 'şehir',
     codeLabel: 'Alan kodu',
     phone: {
       cc: '52',
@@ -257,7 +258,7 @@
         lead: 'Kalkanın üstünde MÉXICO yazıyorsa yol federaldir ve birkaç eyaletten geçer. Başka bir kısaltma yazıyorsa yol o eyaletindir: YUC 07, Yucatán.',
         desc: 'Kalkandaki kısaltmadan eyalet: YUC, JAL, AGS.',
         decoder: {
-          placeholder: 'Kısaltma ya da yol numarası',
+          placeholder: 'Kısaltma, yol numarası ya da şehir',
           hint: 'Örnek: YUC 07, QROO, México 180',
           noHit: 'Bu yol listede yok. Federal yollardan yalnızca büyükleri var.',
           entries: [

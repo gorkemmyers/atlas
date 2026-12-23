@@ -38,6 +38,7 @@
     labelSize: 8.6,
     unitLabel: 'bölge',
     unitLabelCap: 'Bölge',
+    placeWord: 'şehir',
     codeLabel: 'Kod',
     line: 'Yol numarası ve cumhuriyet harfleri',
     blurb: 'Manzara çoğu yerde birbirine benzer. Yeri en hızlı federal yol numarası ve cumhuriyetlerin Rusçada olmayan harfleri verir.',
@@ -148,8 +149,8 @@
         lead: 'Büyük yollarda levhada numara, çoğu zaman adı da yazar: М-7 «Волга». Yola dokun, geçtiği bölgeler ve çizgisi haritada yansın.',
         desc: 'Yol numarasından bölge: М-7, Р-254, А-360.',
         decoder: {
-          placeholder: 'Yol numarası ya da adı',
-          hint: 'Örnek: M7, Р-254, М-53, Урал. Latin harfle de yazabilirsin.',
+          placeholder: 'Yol numarası ya da levhadaki şehir',
+          hint: 'Örnek: M7, Р-254, Урал, Сызрань. Latin harfle de yazabilirsin.',
           noHit: 'Bu yol listede yok; yalnızca büyük federal yollar var.',
           entries: [
             {

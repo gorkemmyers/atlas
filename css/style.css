@@ -566,7 +566,7 @@ button.chip.on { background: var(--rg-c); color: #fff; } button.chip.on small { 
 
 @media (pointer: coarse) { .btn-sm, .seg-b, .tchip, .chip { min-height: 44px; } .map-btn, .tools .icon-btn { width: 44px; height: 44px; } }
 @media (hover: none) { .opt kbd, .hint-key { display: none; } }
-@media (max-width: 340px) { [data-mode="sheet"] .brand { gap: 6px; } [data-mode="sheet"] .rswitch { gap: 6px; padding: 0 4px; font-size: 16px; } [data-mode="sheet"] .regions { padding: 0 2px; } [data-mode="sheet"] .tools .icon-btn { width: 40px; } }
+@media (max-width: 340px) { [data-mode="sheet"] .p-foot .btn { min-width: 0; padding-inline: 10px; gap: 7px; font-size: 15px; } [data-mode="sheet"] .brand { gap: 6px; } [data-mode="sheet"] .rswitch { gap: 6px; padding: 0 4px; font-size: 16px; } [data-mode="sheet"] .regions { padding: 0 2px; } [data-mode="sheet"] .tools .icon-btn { width: 40px; } }
 @media (max-width: 380px) { .fact { grid-template-columns: 92px minmax(0, 1fr); } .cks { --ckw: 88px; } .cks:has(.ck-sign) { --ckw: 108px; } .ring { width: 88px; height: 88px; } .opt { padding: 8px 11px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 

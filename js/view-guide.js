@@ -93,7 +93,7 @@
       if (!hits.length) return 'Bu adla bir kayıt yok.';
       return hits.slice(0, 6).map(function (r) {
         var inf = Nm.info(r.id), prov = r.type === 'prov';
-        return { plate: r.label, cls: Nm.famOf(r.id).cls, title: prov ? D.regionById[D.pById[r.id].region].tr : short(r.id), text: prov ? inf.tell : r.sub, ids: [r.id] };
+        return { plate: r.label, cls: Nm.famOf(r.id).cls, title: prov ? D.regionById[D.pById[r.id].region].tr : short(r.id), text: prov ? inf.tell : (r.type === 'cap' ? 'İl merkezi. ' : '') + D.regionById[D.pById[r.id].region].tr + ', alan kodu 0' + D.pById[r.id].area + '.', ids: [r.id] };
       });
     } }));
     G.sec('Yeri söyleyen adlar', G.clues(Nm.PATTERNS.map(function (x) { return { key: x.id, plate: x.p, cls: x.cls, title: x.w, text: x.t, ids: x.ids }; })));

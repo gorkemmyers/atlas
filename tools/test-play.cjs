@@ -69,6 +69,14 @@ if (!only) {
   const V = w.Views.guide.readPhone; [['0236 3822 123', 'da-nang'], ['(0236)', 'da-nang'], ['+84 28 3829 1234', 'ho-chi-minh'], ['024.3825', 'ha-noi']].forEach(x => { if (V(x[0]).id !== x[1]) fail('numara okuma ' + x[0] + ' → ' + JSON.stringify(V(x[0]))); });
   if (V('0905 123 456').k !== 'mobile') fail('0905 cep sayılmalı');
 
+  /* ---- levhada okunan ilçe ve şehir adları (js/places.js), haritadaki arama kutusu ---- */
+  [['turkiye', 'etimesgut', '06'], ['turkiye', 'Amasra Belediyesi', '74'], ['japan', '浜松', 'shizuoka'], ['japan', 'Kurashiki', 'okayama'], ['russia', 'Сызрань', 'ru-sam'], ['russia', 'Bratsk', 'ru-irk'], ['indonesia', 'Kab. Banyumas', 'jawa-tengah'],
+   ['brazil', 'uberlandia', 'mg'], ['mexico', 'Tulum', 'roo'], ['guneykore', '수원시', '41'], ['guneykore', 'Gimhae', '48'], ['vietnam', 'Krông Pắc', 'dak-lak'], ['guneyasya', 'Nizamabad', 'telangana']].forEach(x => {
+    n++; const r = Play.spec(x[0]).search(x[1]); if (!r.length || r[0].id !== x[2]) fail('yer adı araması ' + x[0] + ' ' + x[1] + ' → ' + JSON.stringify(r[0]));
+  });
+  w.Regions.list.forEach(r => { const v = w[{ vietnam: 'VN', guneyasya: 'AS', turkiye: 'TR', japan: 'JP', russia: 'RU', indonesia: 'ID', brazil: 'BR', mexico: 'MX', guneykore: 'KR' }[r.id] + '_PLACES'], ids = new Set(Play.spec(r.id).groups().reduce((a, g) => a.concat(g.ids), [])); if (!v) return fail('yer adı listesi yok: ' + r.id); Object.keys(v).forEach(k => { if (!ids.has(k)) fail('yer adları ' + r.id + ' birim yok: ' + k); }); });
+  [['248001', 'uttarakhand'], ['403', 'goa'], ['812', 'bihar'], ['829', 'jharkhand'], ['794001', 'meghalaya'], ['560', 'karnataka']].forEach(x => { n++; const r = w.AS_DATA.pinOf(x[0]); if (r.length !== 1 || r[0] !== x[1]) fail('posta kodu ' + x[0] + ' → ' + r); });
+
   /* ---- oturum ---- */
   const run = (rid, cfg, ans, max) => { const S = new Play.Session(Play.spec(rid), cfg); let c = 0, q; while ((q = S.next())) { if (++c > (max || 400)) break; S.record(q, ans(q, c), { hints: 0 }); if (S.done) break; } return { S, c }; };
   let x = run('turkiye', { kinds: ['code'], scope: [], count: 20 }, (q, i) => (i % 3 ? 'ok' : 'bad')); if (x.c !== 20 || !x.S.done) fail('20 soruluk oturum: ' + x.c);

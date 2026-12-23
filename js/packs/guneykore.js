@@ -19,6 +19,7 @@
     labelSize: 9,
     unitLabel: 'il',
     unitLabelCap: 'İl',
+    placeWord: 'şehir',
     codeLabel: 'Alan kodu',
     phone: { cc: '82', lang: 'ko', tag: '', fmt: { "2": '#-1dd-dddd', "3": '#-1dd-dddd' }, names: ['행복마트', '우리슈퍼', '미소약국', '사랑미용실', '소망부동산', '엄마손식당', '튼튼정형외과', '푸른세탁소'] },
     codePrefix: 2,
@@ -138,19 +139,7 @@
             { key: '거제', label: 'Güney Gyeongsang', sub: 'Geoje, Güney Gyeongsang ilinde.', keys: ['geoje'], ids: ['48'], main: '거제' },
             { key: '통영', label: 'Güney Gyeongsang', sub: 'Tongyeong, Güney Gyeongsang ilinde.', keys: ['tongyeong'], ids: ['48'], main: '통영' },
             { key: '서귀포', label: 'Jeju', sub: 'Seogwipo, Jeju ilinde.', keys: ['seogwipo'], ids: ['49'], main: '서귀포' }
-          ],
-          /* geri kalan bütün şehir (시) ve ilçeler (군): yalnızca arama kutusu için, soru olmaz */
-          more: {
-            '41': '광명 Gwangmyeong, 동두천 Dongducheon, 과천 Gwacheon, 구리 Guri, 오산 Osan, 시흥 Siheung, 군포 Gunpo, 의왕 Uiwang, 하남 Hanam, 이천 Icheon, 안성 Anseong, 양주 Yangju, 포천 Pocheon, 여주 Yeoju, 연천 Yeoncheon, 가평 Gapyeong, 양평 Yangpyeong',
-            '42': '태백 Taebaek, 삼척 Samcheok, 홍천 Hongcheon, 횡성 Hoengseong, 영월 Yeongwol, 정선 Jeongseon, 철원 Cheorwon, 화천 Hwacheon, 양구 Yanggu, 인제 Inje, 고성 Goseong, 양양 Yangyang',
-            '43': '보은 Boeun, 옥천 Okcheon, 영동 Yeongdong, 증평 Jeungpyeong, 진천 Jincheon, 괴산 Goesan, 음성 Eumseong, 단양 Danyang',
-            '44': '보령 Boryeong, 논산 Nonsan, 계룡 Gyeryong, 금산 Geumsan, 부여 Buyeo, 서천 Seocheon, 청양 Cheongyang, 홍성 Hongseong, 예산 Yesan, 태안 Taean',
-            '45': '정읍 Jeongeup, 김제 Gimje, 완주 Wanju, 진안 Jinan, 무주 Muju, 장수 Jangsu, 임실 Imsil, 순창 Sunchang, 고창 Gochang, 부안 Buan',
-            '46': '담양 Damyang, 곡성 Gokseong, 구례 Gurye, 고흥 Goheung, 보성 Boseong, 화순 Hwasun, 장흥 Jangheung, 강진 Gangjin, 해남 Haenam, 영암 Yeongam, 함평 Hampyeong, 영광 Yeonggwang, 장성 Jangseong, 완도 Wando, 진도 Jindo, 신안 Sinan',
-            '47': '김천 Gimcheon, 영주 Yeongju, 영천 Yeongcheon, 상주 Sangju, 문경 Mungyeong, 의성 Uiseong, 청송 Cheongsong, 영양 Yeongyang, 영덕 Yeongdeok, 청도 Cheongdo, 고령 Goryeong, 성주 Seongju, 칠곡 Chilgok, 예천 Yecheon, 봉화 Bonghwa, 울진 Uljin, 울릉 Ulleung',
-            '27': '군위 Gunwi',
-            '48': '사천 Sacheon, 밀양 Miryang, 의령 Uiryeong, 함안 Haman, 창녕 Changnyeong, 고성 Goseong, 남해 Namhae, 하동 Hadong, 산청 Sancheong, 함양 Hamyang, 거창 Geochang, 합천 Hapcheon'
-          }
+          ]
         },
         bandsTitle: 'Heceyi çöz',
         bands: [
@@ -245,8 +234,8 @@
         lead: 'Tabeladaki sabit hat numarası ilin koduyla başlar. 010 cep telefonudur, yer göstermez.',
         desc: 'Numaranın başından il: 02, 051, 064.',
         decoder: {
-          placeholder: 'Numaranın başını yaz',
-          hint: 'Örnek: 02, 051, 064-123-4567',
+          placeholder: 'Numaranın başını ya da şehri yaz',
+          hint: 'Örnek: 051, 064-123-4567, Gimhae',
           noHit: 'Böyle bir alan kodu yok. 010 cep telefonudur.',
           entries: [
             { key: '02', label: 'Seul', sub: 'Gwacheon, Gwangmyeong ve Goyang ile Hanam’ın bir bölümü de.', keys: ['seul'], ids: ['11'], main: '02', short: 'Gwacheon, Gwangmyeong ve Goyang ile Hanam’ın bir bölümü de.' },

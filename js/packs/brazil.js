@@ -34,6 +34,7 @@
     labelSize: 9.6,
     unitLabel: 'eyalet',
     unitLabelCap: 'Eyalet',
+    placeWord: 'şehir',
     codeLabel: 'Alan kodu',
     phone: {
       cc: '55',
@@ -95,8 +96,8 @@
         lead: 'İki harfle başlayan yol o eyaletindir: SP-310, São Paulo. BR ile başlayanlar federaldir ve birkaç eyaletten geçer.',
         desc: 'Levhadaki iki harf eyaleti verir: SP-310, MG-050.',
         decoder: {
-          placeholder: 'Yol numarası ya da iki harf',
-          hint: 'Örnek: SP-310, MG, BR-101',
+          placeholder: 'Yol numarası ya da şehir adı',
+          hint: 'Örnek: SP-310, BR-101, Uberlândia',
           noHit: 'Bu yol listede yok. Federal yollardan yalnızca büyükleri var.',
           entries: [
             { key: 'SP', label: 'São Paulo', sub: '', keys: ['sp', 'SP-', 'São Paulo'], ids: ['sp'], main: 'SP-…', short: 'Eyalet yolu', sign: 'SP-' },
@@ -242,8 +243,8 @@
         lead: 'Duvar yazısında, kamyonda ve dükkân tabelasında numaranın başındaki parantez eyaleti verir: (19) São Paulo.',
         desc: 'Parantez içindeki iki rakam eyaleti verir: (11), (31), (85).',
         decoder: {
-          placeholder: 'Parantez içindeki kod',
-          hint: 'Örnek: 11, 31, (85) 3222-1234',
+          placeholder: 'Kod ya da şehir adı',
+          hint: 'Örnek: 11, (85) 3222-1234, Campinas',
           noHit: 'Böyle bir kod yok.',
           entries: [
             { key: '11', label: 'São Paulo', sub: 'São Paulo şehri ve çevresi', keys: ['(11)', '011'], ids: ['sp'], main: '(11)', quiz: false, short: 'São Paulo şehri ve çevresi' },

@@ -140,7 +140,7 @@
     return q;
   }
   function buildPin(pid) {
-    var x = U.pick(D.PIN.filter(function (r) { return r[1].indexOf(pid) >= 0; })), n = x[0], rest, taken;
+    var own = D.PIN.filter(function (r) { return r[1][0] === pid; }), x = U.pick(own.length ? own : D.PIN.filter(function (r) { return r[1].indexOf(pid) >= 0; })), n = x[0], rest, taken;
     /* kalan haneler rastgele; daha uzun bir öneke (403 gibi) denk gelmesin */
     do { rest = String(1 + U.rand(9)) + String(100 + U.rand(900)); rest = (n + rest).slice(0, 6); taken = D.PIN.some(function (r) { return r[0].length > n.length && rest.indexOf(r[0]) === 0; }); } while (taken);
     while (rest.length < 6) rest += U.rand(10);
@@ -187,6 +187,10 @@
     D.SCRIPTS.forEach(function (s) {
       var sc = score([s.tr, s.nat, s.langs, s.lang]);
       if (sc < 9) out.push({ type: 'script', id: s.id, label: s.tr + ' yazısı', sub: s.langs, sc: sc });
+    });
+    /* levhada okunan ilçe ve şehir adları (yalnız Hindistan): js/places.js */
+    if (g.Places) g.Places.find('AS_PLACES', text, 8).forEach(function (x) {
+      if (!out.some(function (r) { return r.type === 'place' && r.id === x.id; }) && (x.exact || !out.some(function (r) { return r.sc < 2; }))) out.push({ type: 'place', id: x.id, label: x.name, sub: P[x.id].en, sc: x.exact ? 0 : 3 });
     });
     out.sort(function (a, b) { return a.sc - b.sc || (a.type === b.type ? 0 : a.type === 'script' ? -1 : 1); });
     return out.slice(0, 8);

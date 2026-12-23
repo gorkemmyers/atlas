@@ -104,9 +104,9 @@
   function places(root, app) {
     app.launch = null;
     var G = g.Guide.open(root, app, { title: 'Eyaletler', color: 'script', label: 'name', drill: 'harita',
-      lead: 'Önce yazıya bak. Yazı birden çok eyalette aynıysa posta kodunun ilk iki hanesi ayırır.' });
+      lead: 'Önce yazıya bak. Yazı birden çok eyalette aynıysa posta kodunun ilk haneleri ayırır.' });
     function row(p) { var n = D.NATIVE[p.id]; return { sign: signEl(n[0], n[1]), title: p.en, text: p.note, ids: [p.id] }; }
-    G.add(G.lookup({ placeholder: 'Eyalet, şehir, dil ya da posta kodu', hint: 'Örnek: Hyderabad, Marathi, 560038', run: function (q) {
+    G.add(G.lookup({ placeholder: 'Eyalet, şehir, dil ya da posta kodu', hint: 'Örnek: Nizamabad, Marathi, 560038', run: function (q) {
       if (/^[\d\s-]+$/.test(q)) { var pin = D.pinOf(q); return pin.length ? pin.map(function (i) { return row(P[i]); }) : 'Bu hanelerle başlayan posta kodu yok.'; }
       var hits = B.search(q), ids = U.uniq(hits.filter(function (r) { return r.type === 'place'; }).map(function (r) { return r.id; })
         .concat(hits.filter(function (r) { return r.type === 'script'; }).reduce(function (a, r) { return a.concat(D.statesOf(r.id, true)); }, [])));

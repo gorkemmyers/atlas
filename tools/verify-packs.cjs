@@ -23,7 +23,7 @@ const scripts = [...html.matchAll(/<script src="(js\/[^"?]+)[^"]*"><\/script>/g)
 const lazy = require('./lib-dom.cjs').lazyFiles(ROOT);
 lazy.filter((s) => /^js\/geo-/.test(s)).forEach(run);
 run('js/photos.js');
-lazy.filter((s) => /^js\/routes-/.test(s)).forEach(run);
+lazy.filter((s) => /^js\/(routes|places)-/.test(s)).forEach(run);
 /* çizilmiş levhalar (js/plates.js): yalnız kimlik listesi gerekir */
 const plateIds = new Set([...fs.readFileSync(path.join(ROOT, 'js/plates.js'), 'utf8').matchAll(/'(jp-[a-z]+)'/g)].map((m) => m[1]));
 const packFiles = scripts.filter((s) => /^js\/packs\//.test(s));
@@ -160,6 +160,18 @@ try {
   });
 } catch (e) { warn('photos', 'scripts-data.js yüklenemedi, as- kümeleri denetlenmedi: ' + e.message); }
 
+/* levhada okunan yer adları (js/places-<ülke>.js, üreten tools/build-places.cjs): birim kimliği doğru mu, boş ya da yinelenen ad var mı */
+captured.forEach((p) => {
+  const v = sandbox[p.geoVar.replace('_GEO', '_PLACES')];
+  if (!v) return err(p.id, 'yer adı listesi yok: js/places-' + p.id + '.js');
+  const ids = new Set(p.units.map((u) => u.id)); let n = 0;
+  Object.keys(v).forEach((id) => {
+    const l = v[id].split(','); n += l.length;
+    if (!ids.has(id)) err(p.id, 'yer adları: birim yok: ' + id);
+    if (new Set(l).size !== l.length || l.some((x) => !x.trim() || /=.*=|=$|^=/.test(x))) err(p.id, 'yer adları: boş ya da yinelenen ad: ' + id);
+  });
+  if (n < 100) err(p.id, 'yer adları çok az: ' + n);
+});
 console.log('\n' + captured.length + ' paket denetlendi: ' + captured.map((p) => p.id).join(', '));
 console.log(errors ? errors + ' HATA, ' + warns + ' uyarı ✘' : 'Hata yok (' + warns + ' uyarı) ✔');
 process.exit(errors ? 1 : 0);

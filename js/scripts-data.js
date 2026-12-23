@@ -287,36 +287,36 @@
     'sri-lanka': ['sinh', 'ශ්‍රී ලංකාව', 'Śrī Laṅkāva']
   };
 
-  /* Hindistan posta kodu (PIN), altı hane: [ilk haneler, yerler]. Uzun önek önce aranır (403 Goa, 40 Maharashtra).
-     Kaynak: India Post bölge tablosu (js/pages-data.js > Kaynaklar) */
+  /* Hindistan posta kodu (PIN), altı hane: [ilk haneler, yerler]. Uzun önek önce aranır (403 Goa, 40 Maharashtra); ilk yer o önekte çoğunlukta olandır.
+     Aralık 2026'da 164.912 postanelik açık dizinle (npm: india-pincode) karşılaştırıldı; üç haneli satırlar iki eyalete bölünen aralıkları ayırır (js/pages-data.js > Kaynaklar) */
   var PIN = [
     ['11', ['delhi']], ['12', ['haryana']], ['13', ['haryana']], ['14', ['punjab']], ['15', ['punjab']], ['16', ['punjab', 'chandigarh']], ['17', ['himachal-pradesh']],
     ['18', ['jammu-kashmir']], ['19', ['jammu-kashmir']], ['194', ['ladakh']],
-    ['20', ['uttar-pradesh']], ['21', ['uttar-pradesh']], ['22', ['uttar-pradesh']], ['23', ['uttar-pradesh']], ['24', ['uttar-pradesh', 'uttarakhand']], ['26', ['uttar-pradesh', 'uttarakhand']], ['25', ['uttar-pradesh']], ['27', ['uttar-pradesh']], ['28', ['uttar-pradesh']],
+    ['20', ['uttar-pradesh']], ['21', ['uttar-pradesh']], ['22', ['uttar-pradesh']], ['23', ['uttar-pradesh']], ['24', ['uttar-pradesh']], ['244', ['uttar-pradesh', 'uttarakhand']], ['246', ['uttarakhand', 'uttar-pradesh']], ['247', ['uttar-pradesh', 'uttarakhand']], ['248', ['uttarakhand']], ['249', ['uttarakhand']], ['26', ['uttar-pradesh']], ['262', ['uttar-pradesh', 'uttarakhand']], ['263', ['uttarakhand']], ['25', ['uttar-pradesh']], ['27', ['uttar-pradesh']], ['28', ['uttar-pradesh']],
     ['30', ['rajasthan']], ['31', ['rajasthan']], ['32', ['rajasthan']], ['33', ['rajasthan']], ['34', ['rajasthan']],
-    ['36', ['gujarat', 'dnhdd']], ['37', ['gujarat']], ['38', ['gujarat']], ['39', ['gujarat', 'dnhdd']],
+    ['36', ['gujarat']], ['362', ['gujarat', 'dnhdd']], ['37', ['gujarat']], ['38', ['gujarat']], ['39', ['gujarat']], ['396', ['gujarat', 'dnhdd']],
     ['40', ['maharashtra']], ['403', ['goa']], ['41', ['maharashtra']], ['42', ['maharashtra']], ['43', ['maharashtra']], ['44', ['maharashtra']],
     ['45', ['madhya-pradesh']], ['46', ['madhya-pradesh']], ['47', ['madhya-pradesh']], ['48', ['madhya-pradesh']], ['49', ['chhattisgarh']],
     ['50', ['telangana']], ['51', ['andhra-pradesh']], ['52', ['andhra-pradesh']], ['53', ['andhra-pradesh']],
     ['56', ['karnataka']], ['57', ['karnataka']], ['58', ['karnataka']], ['59', ['karnataka']],
-    ['60', ['tamil-nadu']], ['605', ['tamil-nadu', 'puducherry']], ['61', ['tamil-nadu']], ['62', ['tamil-nadu']], ['63', ['tamil-nadu']], ['64', ['tamil-nadu']],
+    ['60', ['tamil-nadu']], ['605', ['tamil-nadu', 'puducherry']], ['609', ['tamil-nadu', 'puducherry']], ['61', ['tamil-nadu']], ['62', ['tamil-nadu']], ['63', ['tamil-nadu']], ['64', ['tamil-nadu']],
     ['67', ['kerala']], ['68', ['kerala']], ['682', ['kerala', 'lakshadweep']], ['69', ['kerala']],
     ['70', ['west-bengal']], ['71', ['west-bengal']], ['72', ['west-bengal']], ['73', ['west-bengal']], ['737', ['sikkim']], ['74', ['west-bengal']], ['744', ['andaman-nicobar']],
     ['75', ['odisha']], ['76', ['odisha']], ['77', ['odisha']], ['78', ['assam']],
     ['790', ['arunachal-pradesh']], ['791', ['arunachal-pradesh']], ['792', ['arunachal-pradesh']], ['793', ['meghalaya']], ['794', ['meghalaya']], ['795', ['manipur']], ['796', ['mizoram']], ['797', ['nagaland']], ['798', ['nagaland']], ['799', ['tripura']],
-    ['80', ['bihar']], ['81', ['bihar', 'jharkhand']], ['82', ['bihar', 'jharkhand']], ['83', ['jharkhand']], ['84', ['bihar']], ['85', ['bihar']]
+    ['80', ['bihar']], ['81', ['bihar']], ['813', ['bihar', 'jharkhand']], ['814', ['jharkhand']], ['815', ['jharkhand']], ['816', ['jharkhand']], ['818', ['jharkhand']], ['82', ['jharkhand']], ['821', ['bihar']], ['823', ['bihar']], ['824', ['bihar']], ['83', ['jharkhand']], ['84', ['bihar']], ['85', ['bihar']]
   ];
   /* Eyaletler sayfasındaki satırlar: [levhadaki haneler, başlık, açıklama] */
   var PIN_ROWS = [
     ['1', 'Kuzeybatı', '11 Delhi, 12–13 Haryana, 14–16 Punjab, 17 Himachal Pradesh, 18–19 Keşmir, 194 Ladakh.'],
-    ['2', 'Uttar Pradesh, Uttarakhand', '20–28 arası Uttar Pradesh. Uttarakhand 24 ve 26’nın içinde.'],
+    ['2', 'Uttar Pradesh, Uttarakhand', '20–28 arası Uttar Pradesh. 248, 249 ve 263 Uttarakhand; 246 ile 262 ikisinde de var.'],
     ['3', 'Rajasthan, Gujarat', '30–34 Rajasthan, 36–39 Gujarat.'],
     ['4', 'Orta Hindistan', '40–44 Maharashtra, 45–48 Madhya Pradesh, 49 Chhattisgarh. 403 Goa.'],
     ['5', 'Güney', '50 Telangana, 51–53 Andhra Pradesh, 56–59 Karnataka.'],
     ['6', 'En güney', '60–64 Tamil Nadu, 67–69 Kerala. 605 Puducherry.'],
     ['7', 'Doğu', '70–74 West Bengal, 75–77 Odisha, 78 Assam. 737 Sikkim, 744 Andaman.'],
     ['79', 'Kuzeydoğu', '790–792 Arunachal Pradesh, 793–794 Meghalaya, 795 Manipur, 796 Mizoram, 797–798 Nagaland, 799 Tripura.'],
-    ['8', 'Bihar, Jharkhand', '80, 84, 85 Bihar; 83 Jharkhand. 81 ve 82 ikisinde de var.']
+    ['8', 'Bihar, Jharkhand', '80, 84, 85 ve 811–813 Bihar. 83, 814–818 ve 82’nin çoğu Jharkhand; 821, 823, 824 Bihar.']
   ];
   /* ilk hanenin yönü (soru ipucu; eyalet adı geçmez) */
   var PIN_DIR = { 1: 'kuzeybatı', 2: 'kuzey', 3: 'batı', 4: 'orta', 5: 'güney', 6: 'en güney', 7: 'doğu ve kuzeydoğu', 8: 'doğu, Ganj ovası' };

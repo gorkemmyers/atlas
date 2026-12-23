@@ -35,7 +35,7 @@
       note: { title: 'Neden 63 il, 34 değil?', text: 'Vietnam 1 Temmuz 2025’te 63 ili 34’e indirdi. Street View görüntüleri, tabelalar ve alan kodları eskiye ait olduğu için burada eski 63 il var.' },
       sections: [
         GENEL,
-        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir il seç, kartını aç.' },
+        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir il seç ya da levhada okuduğun ilçeyi ara.' },
         { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', photo: 'vn-nw-2', desc: 'Sekiz bölgenin arazisi, bitkisi ve evleri, fotoğraflarla.' },
         { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', sample: '0236', desc: 'Numaranın başından il; 02’den sonraki hane bölgeyi verir.' },
         { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', sample: 'Bình', desc: 'Bình, Quảng, Hà ile başlayan adlar nerede toplanır.' },
@@ -56,10 +56,10 @@
       kunye: [['Trafik', 'Soldan akar; Myanmar sağdan'], ['Yazı', '17 ayrı yazı'], ['İnternet adresi', '.in .pk .bd .np .bt .lk .mm'], ['Telefon', '+91 Hindistan']],
       sections: [
         GENEL,
-        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir eyalet seç, yazısını gör.' },
+        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir eyalet seç ya da levhada okuduğun şehri ara.' },
         { id: 'alfabe', label: 'Alfabeler', icon: 'langs', view: 'guideAs', tab: 'scripts', drill: 'yer', group: 'learn', sample: 'ಕ த ক', desc: '17 yazı nasıl ayırt edilir, nerede kullanılır.' },
         { id: 'tabelalar', label: 'Karışanlar', icon: 'book', view: 'guideAs', tab: 'pairs', drill: 'cift', group: 'learn', sample: 'తెలుగు ಕನ್ನಡ', desc: 'Birbirine benzeyen yazılar ve aralarındaki fark.' },
-        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'harita', group: 'learn', photo: 'in-delhi-1', desc: 'Eyalet eyalet yazılar ve posta kodunun ilk iki hanesi.' },
+        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'harita', group: 'learn', photo: 'in-delhi-1', desc: 'Eyalet eyalet yazılar ve posta kodunun ilk haneleri.' },
         { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
         { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: '' },
         { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: '' }

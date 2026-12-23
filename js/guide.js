@@ -38,6 +38,8 @@
     g.addEventListener('vnmode', placeDrill);
 
     /* ---- harita bağları ---- */
+    /* seçilen yere yaklaşırken çevresi de görünsün: küçük birim ekranı tek renk doldurmaz */
+    function near() { return Math.min(spec.maxFit || 8, map.fitK * 5); }
     function ctx(ids) { map.clearHighlight('hl-ctx'); if (ids && ids.length) map.highlight(ids, 'hl-ctx'); }
     function showMap() { if (sheet.enabled && sheet.state !== 'half') sheet.snap('half'); }
     function pin(el, ids, x) {
@@ -51,7 +53,7 @@
       if (el && (sheet.enabled || el.classList.contains('pg-i'))) requestAnimationFrame(function () { U.toPanel(el); });
       if (G.onPin) G.onPin(x || null, false);
       var bb = x && G.boxOf ? G.boxOf(x) : null;
-      if (bb || sticky.length) map.fitTo(bb || sticky, { pad: 44, maxK: spec.maxFit || 8 });
+      if (bb || sticky.length) map.fitTo(bb || sticky, { pad: 44, maxK: near() });
     }
     /* satırın ayrıntı kutusu (x.more): yalnızca seçiliyken dolu */
     function fill(el, kids) {
@@ -148,7 +150,7 @@
           sticky = ids; ctx(ids);
           if (G.onPin) G.onPin(r.length === 1 ? r[0] : null, false);
           var bb = r.length === 1 && G.boxOf ? G.boxOf(r[0]) : null;
-          if (bb || ids.length) map.fitTo(bb || ids, { pad: 48, maxK: spec.maxFit || 8 });
+          if (bb || ids.length) map.fitTo(bb || ids, { pad: 48, maxK: near() });
         }
         /* q.pads: klavyede olmayan harfler için tuşlar */
         var pads = q.pads ? h('div', { 'class': 'pads', role: 'group', 'aria-label': 'Harf tuşları' }, q.pads.map(function (c) {

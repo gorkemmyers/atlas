@@ -33,6 +33,7 @@
     labelSize: 9,
     unitLabel: 'il',
     unitLabelCap: 'İl',
+    placeWord: 'şehir',
     codeLabel: 'Alan kodu',
     codePrefix: 2,
     codeModeLabel: 'Kodun ilk iki hanesi',
@@ -138,8 +139,8 @@
         lead: 'Tabelada ilin ya da merkez şehrin adını kanjiden tanırsan yerini doğrudan bulursun. 47 ilin adı iki üç kanjidir.',
         desc: 'İl ve merkez şehir adını kanjiden oku: 愛知, 福岡, 札幌.',
         decoder: {
-          placeholder: 'Kanji ya da ad',
-          hint: 'Örnek: 愛知, Nagoya, 福岡県',
+          placeholder: 'Kanji ya da Latin harfli ad',
+          hint: 'Örnek: 愛知, 倉敷, Hamamatsu',
           noHit: 'Bu ad listede yok. 47 il ve merkezleri var.',
           entries: [
             { key: '北海道', label: 'Hokkaido', sub: 'Merkezi Sapporo, 札幌.', keys: ['北海道', 'hokkaido'], ids: ['hokkaido'], main: '北海道' },

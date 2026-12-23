@@ -35,6 +35,7 @@
     labelSize: 8.6,
     unitLabel: 'il',
     unitLabelCap: 'İl',
+    placeWord: 'ilçe',
     codeLabel: 'Alan kodu',
     phone: {
       cc: '90',
@@ -153,8 +154,8 @@
         lead: 'Tabeladaki sabit hat numarasında 0’dan sonraki üç hane ili verir: 0 222 Eskişehir. İlk rakam ülkeyi üçe böler: 2 batı, 3 orta, 4 doğu.',
         desc: 'Numaranın başından il: 0 222, 0 212, 0 462.',
         decoder: {
-          placeholder: 'Numaranın başını ya da ili yaz',
-          hint: 'Örnek: 222, 0 462 321 45 67, Kars',
+          placeholder: 'Numaranın başını, ili ya da ilçeyi yaz',
+          hint: 'Örnek: 222, 0 462 321 45 67, Etimesgut',
           noHit: 'Bu başlangıçla bir il kodu yok. 05 ile başlayanlar cep telefonudur.',
           entries: [
             { key: '212', label: 'İstanbul', sub: 'Avrupa yakası', keys: ['0212', 'istanbul'], ids: ['34'], main: '0 212', short: 'Avrupa yakası' },
@@ -332,8 +333,8 @@
         lead: 'Yön levhasında yolun numarası kutu içinde yazar. Yola dokun, geçtiği iller ve çizgisi haritada yansın.',
         desc: 'Yol numarasından il: D-100, D-400, O-4.',
         decoder: {
-          placeholder: 'Yol numarası',
-          hint: 'Örnek: D100, D.400, O-4',
+          placeholder: 'Yol numarası ya da şehir adı',
+          hint: 'Örnek: D100, D.400, Bolu',
           noHit: 'Bu yol listede yok; yalnızca büyük yollar var.',
           entries: [
             {
@@ -563,7 +564,7 @@
         desc: 'Levha, rögar kapağı ve çöp kovasındaki addan il.',
         decoder: {
           placeholder: 'Okuduğun adı ya da kısaltmayı yaz',
-          hint: 'Örnek: KOSKİ, Etimesgut, Amasra Belediyesi',
+          hint: 'Örnek: KOSKİ, Karşıyaka, Amasra Belediyesi',
           noHit: 'Bu ad listede yok. İlçe adıysa bir haritada ara.',
           entries: [
             {

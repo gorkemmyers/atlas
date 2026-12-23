@@ -33,13 +33,13 @@ class El {
 function text(el) { return el == null ? '' : typeof el === 'string' ? el : el.nodeType === 3 ? el.data : el.childNodes.map(text).join(' ').replace(/\s+/g, ' ').trim(); }
 
 /* js/lazy.js'in ülke açılınca indirdiği dosyalar */
-function lazyFiles(root) { return [...fs.readFileSync(path.join(root || ROOT, 'js/lazy.js'), 'utf8').matchAll(/'((?:geo|world-geo|routes-)[\w-]*\.js)'/g)].map(m => 'js/' + m[1]); }
+function lazyFiles(root) { return [...fs.readFileSync(path.join(root || ROOT, 'js/lazy.js'), 'utf8').matchAll(/'((?:geo|world-geo|routes-|places-)[\w-]*\.js)'/g)].map(m => 'js/' + m[1]); }
 
 /* o.skip: yüklenmeyecek betikler (düzenli ifade) */
 function load(root, o) {
   root = root || ROOT;
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), files = [...html.matchAll(/<script src="([^"?]+)[^"]*"/g)].map(m => m[1]).filter(f => !/(^|\/)app\.js$/.test(f) && !(o && o.skip && o.skip.test(f)));
-  files.unshift(...lazyFiles(root));      // uygulamada ülke açılınca inen harita verisi, testte baştan yüklenir
+  files.unshift(...lazyFiles(root).filter(f => !(o && o.skip && o.skip.test(f))));      // uygulamada ülke açılınca inen harita verisi, testte baştan yüklenir
   const doc = { createElement: t => new El(t), createElementNS: (n, t) => new El(t), createTextNode: t => new Text(t), documentElement: new El('html'), body: new El('body'), head: new El('head'), addEventListener() {}, removeEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, getElementById() { return null; }, title: '' };
   const mem = {}, w = { document: doc, console, navigator: {}, location: { hash: '', protocol: 'https:', origin: 'https://ornek', pathname: '/' }, localStorage: { getItem: k => (k in mem ? mem[k] : null), setItem(k, v) { mem[k] = String(v); }, removeItem(k) { delete mem[k]; } },
     addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame() { return 0; }, cancelAnimationFrame() {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), innerWidth: 1280, innerHeight: 800 };

@@ -77,6 +77,7 @@ js/
   lazy                          büyük harita dosyalarını (geo-*, routes-*, world-geo) ülke açılınca indirir; hangi ülke hangi dosya burada yazar
   util store srs ui kit         temel: U.h (DOM), Store (localStorage), SRS (Leitner), UI parçaları, Kit (harita ayarları, fotoğraf galerisi)
   photos photos-local           fotoğraf kayıt defteri; isteğe bağlı yerel önbellek
+  places                        levhada okunan ilçe, şehir ve kasaba adından ile (yalnız arama); listeler places-<ülke>.js, ülke açılınca arkadan iner
   plates                        Japon direk levhası çizimleri (§9b)
   map geom sheet relief-index world-geo     harita motoru (MapView), geometri, telefondaki alt panel, kabartma pencereleri, dünya karası
   play                          Pratik + Simülasyon + İlerleme, bütün ülkelerde ortak; oyun turu (Play.Game), soru görselleri (Play.sign)
@@ -155,6 +156,7 @@ Sorudan kaldırılan anahtarın kaydı silinmez, yalnızca sorulmaz. Kimlik değ
 | `geoVar`, `themeId`, `themeCfg` | Geometri değişkeni, tema: `aria`, `fit`, `excludeWorld`, `bg` (`[boylam, enlem, ad, 's' deniz / 'c' ülke]`) |
 | `srsPrefix` | Benzersiz önek. Değiştirme. |
 | `unitLabel`, `unitLabelCap`, `codeLabel` | `il`, `eyalet`, `bölge`; kodun adı her ülkede "Alan kodu" |
+| `placeWord` | Aramadaki yer adının türü: `ilçe`, `şehir`. Adların kendisi `js/places-<ülke>.js` içinde |
 | `localLabel` | Haritada yerel yazı etiketi (Kanji, Hangul); her birimde `local` varsa çalışır |
 | `codePrefix`, `codeModeLabel` | Kodun ilk n hanesi aynıysa aynı renk; renk kipinin adı |
 | `phone` | Dükkân tabelası: `{ cc, len, lang, tag, names: [en az 4 ad], fmt: { <kod uzunluğu>: '0 (#) 1dd dd dd' } }`. `#` kod, `d` rastgele rakam. Kalan numara **1 ile başlar** ki gerçek bir numara çıkmasın |
@@ -247,7 +249,7 @@ Belgelenmemiş bir levha düzenini tahminle çizme. Eski 46 şema (`figures.js`,
 ## 11. Sınama ve yayın
 
 ```
-node tools/verify-packs.cjs        paket şeması, kimlikler, fotoğraf kaydı, metin üslubu (HATA olmamalı)
+node tools/verify-packs.cjs        paket şeması, kimlikler, fotoğraf kaydı, yer adları, metin üslubu (HATA olmamalı)
 node tools/test-play.cjs           bütün ülkelerde her soru ve ipucu üretilir, cevap ve metin denetlenir
 node tools/verify-data.cjs  verify-names.cjs  verify-scripts.cjs  test-geom.cjs     Vietnam ve Güney Asya verisi, geometri
 node tools/route-regions.cjs       yol çizgisi ↔ paket (Rusya); Türkiye için: route-regions.cjs turkiye
@@ -261,7 +263,7 @@ python3 tools/bundle.py            isteğe bağlı: dist/vietnam-atlas.html (tek
 - **css ya da js değiştiyse `build-pages.cjs` çalışmadan yayınlama:** dosyalar bir gün önbellekte kalır, yeni sürüm `?v=` damgasıyla gelir.
 - Ekran görüntüsü: 1280, 390, 320 ve yan yatmış telefon (740×360); açık ve koyu tema. Taşma, kesik yazı, boş kart, kırık harf ara.
 - Yayın: `git push origin main`. Alan adı ve reklam: `tools/set_domain.py`, `REKLAM-REHBERI.md`.
-- Üreticiler (yalnız gerektiğinde): `build-relief.py` + `dump-relief-geo.cjs`, `build-fonts.py`, `build-script-fonts.py` (Güney Asya'ya yeni sözcük eklenince), `build-icons.py` (simgeler, og-image).
+- Üreticiler (yalnız gerektiğinde): `build-places.cjs` (yer adları; kaynak paketler başında), `build-relief.py` + `dump-relief-geo.cjs`, `build-fonts.py`, `build-script-fonts.py` (Güney Asya'ya yeni sözcük eklenince), `build-icons.py` (simgeler, og-image).
 
 ## 12. Sık düşülen tuzaklar
 
@@ -324,5 +326,9 @@ Türkiye'ye belediye adı ve bölgesel görünüm; konu sınırı 3 (Türkiye 4)
 - Japonya alan kodları resmî listeye göre tamamlandı (04, 082, 011-016). Rusya'da eski yol numaraları aranabiliyor, çünkü 2013 görüntülerinde hâlâ onlar var.
 - Fotoğraf sorularının cevap kümeleri tek tek okundu, on üç kart düzeltildi: fotoğrafın çekildiği ya da metnin saydığı yerler eksikti (pamuk Antalya, sağdan direksiyon Saha ve Buryatya, soya Paraná, yağ palmiyesi Aceh ...).
 - Üç ayrı ilin fotoğrafını tek soruda toplayan "kova" kartı bölündü: Trabzon, Bartın, Konya.
+- **Levhada okunan yer adları aranabiliyor** (`js/places.js`): Türkiye'nin 922 ilçesi, Endonezya'nın 489 kabupaten ve şehri, Japonya'nın 1751 belediyesi, Brezilya'nın 5569 belediyesi, Rusya, Meksika, Vietnam, Güney Kore ve Hindistan'ın şehirleri.
+  Yön levhasında en çok görünen şey şehir adıdır; adın ilini bilmek oyunda doğrudan cevaptır. Yalnız aramada çalışır, soru olmaz, haritada yazmaz: "az ve keskin" bozulmaz.
+- Hindistan posta kodu tablosu 164.912 postanelik açık dizinle (npm `india-pincode`) karşılaştırıldı (sapma on binde beş); iki eyalete bölünen aralıklar üçüncü haneyle ayrıldı.
+- Rehber sayfalarına (`rehber/*.html`) uygulamadaki fotoğraflar eklendi; künye her birinin altında.
 
 **Öneriler (karar değil).** Türkiye'nin alan kodu sayfasına gerçek dükkân tabelası; Japonya'da diğer şirketlerin direk levhası; Brezilya'nın merdiven direği için yuvaları görünen bir fotoğraf. Liste: `FOTOGRAF-LISTESI.md`.

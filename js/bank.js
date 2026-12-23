@@ -203,9 +203,10 @@
       }
       p.places.forEach(pl => { const s2 = score(norm(pl)); if (s2 > 0) res.push({ type: 'place', id: p.id, label: pl, sub: shortName(p), s: s2 }); });
     });
+    if (g.Places && !isNum) g.Places.find('VN_PLACES', raw, 10).forEach(x => res.push({ type: 'place', id: x.id, label: x.name, sub: shortName(D.pById[x.id]), s: x.exact ? 3 : 1.2 }));
     res.sort((a, b) => b.s - a.s);
     const seen = new Set(), out = [];
-    res.forEach(r => { const k = r.type + r.id + r.label; if (!seen.has(k)) { seen.add(k); out.push(r); } });
+    res.forEach(r => { const k = (r.type === 'cap' ? 'place' : r.type) + r.id + norm(r.label); if (!seen.has(k)) { seen.add(k); out.push(r); } });
     return out.slice(0, 10);
   }
 
