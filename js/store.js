@@ -9,7 +9,7 @@
       items: {},                                   // anahtar -> {b: kutu 0-5, n: deneme, ok: doğru, t: son zaman}
       stats: { answered: 0, correct: 0, hinted: 0, days: {}, bestRun: 0 },
       set: {
-        theme: null, basemap: 'atlas',
+        theme: null, basemap: 'renk',
         color: 'region', label: 'name', quizColors: true, quiz: null, sim: null,
         asColor: 'script', asLabel: 'name', asQuizColors: true, asQuiz: null, asSim: null,
         prefs: {},
@@ -18,6 +18,7 @@
       sim: { games: 0, best: 0, history: [] },
       simAs: { games: 0, best: 0, history: [] },
       simBy: {},
+      daily: { last: null, days: {} },              // günün turu: son sonuç + gün → puan
       sessions: []
     };
   }
@@ -56,6 +57,10 @@
           history: Array.isArray(s.history) ? s.history.slice(-30) : []
         };
       });
+    }
+    if (o.daily && typeof o.daily === 'object') {
+      out.daily.last = o.daily.last && typeof o.daily.last === 'object' && Array.isArray(o.daily.last.r) ? o.daily.last : null;
+      out.daily.days = o.daily.days && typeof o.daily.days === 'object' ? o.daily.days : {};
     }
     out.sessions = Array.isArray(o.sessions) ? o.sessions.slice(-60) : [];
     return out;

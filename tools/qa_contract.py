@@ -40,7 +40,7 @@ def main():
                       const btns = document.querySelectorAll('#map-settings-btn').length;
                       const pop = !!document.querySelector('#map-settings-pop');
                       const over = document.documentElement.scrollWidth > window.innerWidth + 2;
-                      const maps = document.querySelectorAll('.stage .map').length;
+                      const maps = document.querySelectorAll('.stage.map, .stage .map').length;
                       return {btns, pop, over, maps, ok: !!document.querySelector('.layout')};
                     }""")
                     probs = []

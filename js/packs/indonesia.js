@@ -1,1114 +1,383 @@
-/* packs/indonesia.js — Endonezya: yerel yazı ve bölgesel görünüm (plaka YOK: oyunda bulanık)
-   Şema ve kurallar: KURALLAR.md  ·  Bu dosya VERİDİR: uydurma alan yok, olmayan bilgi boş kalır. */
+/* packs/indonesia.js — Endonezya: alan kodları, sokak levhalarındaki yerel yazılar, bölgesel görünüm (çatı, palmiye, savan).
+   Şema ve kurallar: KURALLAR.md. Bu dosya veridir: uydurma alan yok, olmayan bilgi boş kalır. */
 (function (g) {
   'use strict';
   g.registerCountryPack({
-   "id": "indonesia",
-   "name": "Endonezya",
-   "code": "ID",
-   "area": "Asya",
-   "tone": "teal",
-   "geoVar": "ID_GEO",
-   "themeId": "id",
-   "themeCfg": {
-    "aria": "Endonezya haritası. Yakınlaştırmak için + ve - tuşları, kaydırmak için ok tuşları.",
-    "fit": "Tüm Endonezya’yı göster",
-    "grid": {
-     "lat": [
-      -12,
-      8,
-      4
-     ],
-     "lon": [
-      94,
-      144,
-      6
-     ],
-     "txt": [
-      -10,
-      6,
-      4
-     ],
-     "refLon": 118,
-     "refLat": -2
+    id: 'indonesia',
+    name: 'Endonezya',
+    code: 'ID',
+    area: 'Asya',
+    tone: 'teal',
+    sample: 'ꦗꦮ',
+    kunye: [['Trafik', 'Soldan akar'], ['Yazı', 'Latin, bazı adalarda yerel yazı'], ['İnternet adresi', '.id'], ['Telefon', '+62']],
+    geoVar: 'ID_GEO',
+    themeId: 'id',
+    themeCfg: {
+      aria: 'Endonezya haritası. Yakınlaştırmak için + ve - tuşları, kaydırmak için ok tuşları.',
+      fit: 'Tüm Endonezya’yı göster',
+      grid: { lat: [-12, 8, 4], lon: [94, 144, 6], txt: [-10, 6, 4], refLon: 118, refLat: -2 },
+      excludeWorld: ['Indonesia', 'Malaysia', 'Philippines', 'Australia'],
+      bg: [
+        [102, 3.8, 'MALEZYA', 'c'],
+        [114.5, 2.8, 'BORNEO (MY)', 'c'],
+        [143.5, -5.8, 'PAPUA YENİ GİNE', 'c'],
+        [125.9, -8.8, 'DOĞU TİMOR', 'c'],
+        [132, -14, 'AVUSTRALYA', 'c'],
+        [109.5, 2, 'Natuna Denizi', 's'],
+        [111, -5.6, 'Cava Denizi', 's'],
+        [126.5, -5.2, 'Banda Denizi', 's']
+      ]
     },
-    "excludeWorld": [
-     "Indonesia",
-     "Malaysia",
-     "Philippines",
-     "Australia"
+    srsPrefix: 'id',
+    simKmScale: 620,
+    maxFitZoom: 7,
+    labelSize: 8.8,
+    unitLabel: 'il',
+    unitLabelCap: 'İl',
+    codeLabel: 'Alan kodu',
+    codePrefix: 2,
+    codeModeLabel: 'Kodun ilk iki hanesi',
+    phone: {
+      cc: '62',
+      lang: 'id',
+      tag: 'Telp.',
+      fmt: { "3": '(#) 1ddd ddd', "4": '(#) 1dd ddd' },
+      names: ['Toko Sumber Rejeki', 'Apotek Sehat', 'Bengkel Jaya Motor', 'Warung Bu Sri', 'Fotokopi Abadi', 'Laundry Bersih', 'Toko Bangunan Makmur', 'Rumah Makan Selera']
+    },
+    line: 'Alan kodu, yerel yazı, çatı biçimi',
+    blurb: 'Tabeladaki alan kodu adayı ve şehri verir. Kod yoksa levhadaki ikinci yazıya, çatı biçimine ve bitki örtüsüne bak.',
+    note: { title: 'Haritada 33 il var', text: 'Endonezya bugün 38 ile ayrılıyor. 2012’de kurulan Kuzey Kalimantan ve 2022’de Papua’da kurulan dört il, haritada eski illerinin içinde duruyor.' },
+    regions: [
+      { id: 'sumatra', tr: 'Sumatra', key: 'SUM', color: 0, cue: 'Batısında boynuz, kuzeyinde eyer çatılı evler; doğusunda uçsuz bucaksız yağ palmiyesi.' },
+      { id: 'jawa', tr: 'Cava', key: 'JAV', color: 2, cue: 'En kalabalık ada. Bazı şehirlerde sokak adının altında ikinci bir yazı bulunur.' },
+      { id: 'balint', tr: 'Bali ve Nusa Tenggara', lbl: 'Bali, Nusa Tenggara', key: 'BNT', color: 5, cue: 'Bali’de tapınak kapıları ve pirinç terasları; doğudaki adalarda kuru savan.' },
+      { id: 'kalimantan', tr: 'Kalimantan (Borneo)', key: 'KAL', color: 4, cue: 'Kazıklar üstünde ahşap evler, yağ palmiyesi, geniş nehirler.', lbl: 'Kalimantan' },
+      { id: 'sulawesi', tr: 'Sulawesi', key: 'SLW', color: 1, cue: 'Güneyinde tekne çatılı Toraja evleri ve kazıklı Bugis evleri.' },
+      { id: 'malpap', tr: 'Maluku ve Papua', lbl: 'Maluku, Papua', key: 'MPP', color: 7, cue: 'Papua dağlarında saz kubbeli yuvarlak evler.' }
     ],
-    "bg": [
-     [
-      102,
-      3.8,
-      "MALEZYA",
-      "c"
-     ],
-     [
-      114.5,
-      2.8,
-      "BORNEO (MY)",
-      "c"
-     ],
-     [
-      143.5,
-      -5.8,
-      "PAPUA YENİ GİNE",
-      "c"
-     ],
-     [
-      125.9,
-      -8.8,
-      "DOĞU TİMOR",
-      "c"
-     ],
-     [
-      132,
-      -14,
-      "AVUSTRALYA",
-      "c"
-     ],
-     [
-      109.5,
-      2,
-      "Natuna Denizi",
-      "s"
-     ],
-     [
-      111,
-      -5.6,
-      "Cava Denizi",
-      "s"
-     ],
-     [
-      126.5,
-      -5.2,
-      "Banda Denizi",
-      "s"
-     ]
+    units: [
+      { id: 'aceh', name: 'Aceh', short: 'Aceh', cap: 'Banda Aceh', reg: 'sumatra', codes: ['0651', '0641', '0645', '0655'] },
+      { id: 'sumatera-utara', name: 'Kuzey Sumatra', short: 'Sumut', cap: 'Medan', reg: 'sumatra', codes: ['061', '0622', '0623', '0631', '0634'] },
+      { id: 'sumatera-barat', name: 'Batı Sumatra', short: 'Sumbar', cap: 'Padang', reg: 'sumatra', codes: ['0751', '0752', '0755'] },
+      { id: 'riau', name: 'Riau', short: 'Riau', cap: 'Pekanbaru', reg: 'sumatra', codes: ['0761', '0765', '0766'] },
+      { id: 'kepulauan-riau', name: 'Kepulauan Riau', short: 'Kepri', cap: 'Tanjungpinang', reg: 'sumatra', codes: ['0771', '0778', '0777'] },
+      { id: 'jambi', name: 'Jambi', short: 'Jambi', cap: 'Jambi', reg: 'sumatra', codes: ['0741', '0743', '0746', '0748'] },
+      { id: 'bengkulu', name: 'Bengkulu', short: 'Bengkulu', cap: 'Bengkulu', reg: 'sumatra', codes: ['0736', '0732', '0737'] },
+      { id: 'sumatera-selatan', name: 'Güney Sumatra', short: 'Sumsel', cap: 'Palembang', reg: 'sumatra', codes: ['0711', '0712', '0713', '0731', '0733'] },
+      { id: 'bangka-belitung', name: 'Bangka Belitung', short: 'Babel', cap: 'Pangkalpinang', reg: 'sumatra', codes: ['0717', '0716', '0719'] },
+      { id: 'lampung', name: 'Lampung', short: 'Lampung', cap: 'Bandar Lampung', reg: 'sumatra', codes: ['0721', '0724', '0725', '0728'] },
+      { id: 'banten', name: 'Banten', short: 'Banten', cap: 'Serang', reg: 'jawa', codes: ['0254', '0252', '0253'] },
+      { id: 'jakarta-raya', name: 'DKI Jakarta', short: 'Jakarta', cap: 'Jakarta', reg: 'jawa', codes: ['021'] },
+      { id: 'jawa-barat', name: 'Batı Cava', short: 'Jabar', cap: 'Bandung', reg: 'jawa', codes: ['022', '0231', '0251', '0260', '0262', '0263', '0265', '0266', '0267'] },
+      { id: 'jawa-tengah', name: 'Orta Cava', short: 'Jateng', cap: 'Semarang', reg: 'jawa', codes: ['024', '0271', '0272', '0281', '0283', '0285', '0291', '0293', '0295', '0298'] },
+      { id: 'yogyakarta', name: 'DI Yogyakarta', short: 'DIY', cap: 'Yogyakarta', reg: 'jawa', codes: ['0274'] },
+      { id: 'jawa-timur', name: 'Doğu Cava', short: 'Jatim', cap: 'Surabaya', reg: 'jawa', codes: ['031', '0321', '0328', '0331', '0333', '0335', '0341', '0342', '0351', '0354', '0356'] },
+      { id: 'bali', name: 'Bali', short: 'Bali', cap: 'Denpasar', reg: 'balint', codes: ['0361', '0362', '0363', '0365', '0366'] },
+      { id: 'nusa-tenggara-barat', name: 'Batı Nusa Tenggara (NTB)', short: 'NTB', cap: 'Mataram', reg: 'balint', codes: ['0370', '0371', '0373', '0374', '0376'] },
+      { id: 'nusa-tenggara-timur', name: 'Doğu Nusa Tenggara (NTT)', short: 'NTT', cap: 'Kupang', reg: 'balint', codes: ['0380', '0381', '0382', '0385', '0387'] },
+      { id: 'kalimantan-barat', name: 'Batı Kalimantan', short: 'Kalbar', cap: 'Pontianak', reg: 'kalimantan', codes: ['0561', '0534', '0562', '0564', '0565'] },
+      { id: 'kalimantan-tengah', name: 'Orta Kalimantan', short: 'Kalteng', cap: 'Palangka Raya', reg: 'kalimantan', codes: ['0536', '0513', '0531', '0532'] },
+      { id: 'kalimantan-selatan', name: 'Güney Kalimantan', short: 'Kalsel', cap: 'Banjarbaru', reg: 'kalimantan', codes: ['0511', '0512', '0517', '0518', '0527'] },
+      { id: 'kalimantan-timur', name: 'Doğu Kalimantan', short: 'Kaltim', cap: 'Samarinda', reg: 'kalimantan', codes: ['0541', '0542', '0548', '0551', '0556'] },
+      { id: 'sulawesi-utara', name: 'Kuzey Sulawesi', short: 'Sulut', cap: 'Manado', reg: 'sulawesi', codes: ['0431', '0434', '0438'] },
+      { id: 'gorontalo', name: 'Gorontalo', short: 'Gorontalo', cap: 'Gorontalo', reg: 'sulawesi', codes: ['0435'] },
+      { id: 'sulawesi-tengah', name: 'Orta Sulawesi', short: 'Sulteng', cap: 'Palu', reg: 'sulawesi', codes: ['0451', '0452', '0453', '0461'] },
+      { id: 'sulawesi-barat', name: 'Batı Sulawesi', short: 'Sulbar', cap: 'Mamuju', reg: 'sulawesi', codes: ['0426', '0422', '0428'] },
+      { id: 'sulawesi-selatan', name: 'Güney Sulawesi', short: 'Sulsel', cap: 'Makassar', reg: 'sulawesi', codes: ['0411', '0413', '0421', '0423', '0471', '0481'] },
+      { id: 'sulawesi-tenggara', name: 'Güneydoğu Sulawesi', short: 'Sultra', cap: 'Kendari', reg: 'sulawesi', codes: ['0401', '0402', '0403', '0405'] },
+      { id: 'maluku', name: 'Maluku', short: 'Maluku', cap: 'Ambon', reg: 'malpap', codes: ['0911', '0914', '0916', '0918'] },
+      { id: 'maluku-utara', name: 'Kuzey Maluku', short: 'Malut', cap: 'Sofifi', reg: 'malpap', codes: ['0921', '0922', '0923', '0924'] },
+      { id: 'papua-barat', name: 'Batı Papua', short: 'Papua B.', cap: 'Manokwari', reg: 'malpap', codes: ['0951', '0956', '0957', '0986'] },
+      { id: 'papua', name: 'Papua', short: 'Papua', cap: 'Jayapura', reg: 'malpap', codes: ['0967', '0901', '0969', '0971', '0984'] }
+    ],
+    topics: [
+      {
+        key: 'alan',
+        navLabel: 'Alan kodu',
+        icon: 'phone',
+        sample: '0274',
+        title: 'Alan kodları',
+        lead: 'Tabelada «Telp.» yazısından sonra gelen parantez şehri verir: (0274) Yogyakarta. 0’dan sonraki rakam adayı söyler.',
+        desc: 'Numaranın başından ada ve şehir: 021, 0274, 0361.',
+        phones: {
+          head: 'TOKO',
+          color: '#1f6b52',
+          rows: [
+            { pre: 'Telp. ', code: '(0274)', rest: ' 123 456', note: 'Yogyakarta' },
+            { pre: 'Telp. ', code: '(0361)', rest: ' 123 456', note: 'Denpasar, Bali' },
+            { rest: '0812 1234 5678', note: 'cep (08 ile başlar), yer göstermez', dim: true }
+          ]
+        },
+        decoder: {
+          placeholder: 'Kodu ya da şehri yaz',
+          hint: 'Örnek: 0274, (0361) 123 456, Malang',
+          noHit: 'Bu kod listede yok; yalnızca büyük şehirler var. İlk rakamdan adaya bak.',
+          entries: [
+            { key: '021', label: 'DKI Jakarta', short: 'Jakarta', main: '021', ids: ['jakarta-raya'] },
+            { key: '022', label: 'Batı Cava', sub: 'Bandung.', short: 'Bandung', main: '022', ids: ['jawa-barat'] },
+            { key: '0231', label: 'Batı Cava', sub: 'Cirebon.', short: 'Cirebon', main: '0231', ids: ['jawa-barat'] },
+            { key: '024', label: 'Orta Cava', sub: 'Semarang.', short: 'Semarang', main: '024', ids: ['jawa-tengah'] },
+            { key: '0251', label: 'Batı Cava', sub: 'Bogor.', short: 'Bogor', main: '0251', ids: ['jawa-barat'] },
+            { key: '0252', label: 'Banten', sub: 'Lebak.', short: 'Lebak', main: '0252', ids: ['banten'] },
+            { key: '0253', label: 'Banten', sub: 'Pandeglang.', short: 'Pandeglang', main: '0253', ids: ['banten'] },
+            { key: '0254', label: 'Banten', sub: 'Serang, Cilegon.', short: 'Serang, Cilegon', main: '0254', ids: ['banten'] },
+            { key: '0260', label: 'Batı Cava', sub: 'Subang.', short: 'Subang', main: '0260', ids: ['jawa-barat'] },
+            { key: '0262', label: 'Batı Cava', sub: 'Garut.', short: 'Garut', main: '0262', ids: ['jawa-barat'] },
+            { key: '0263', label: 'Batı Cava', sub: 'Cianjur.', short: 'Cianjur', main: '0263', ids: ['jawa-barat'] },
+            { key: '0265', label: 'Batı Cava', sub: 'Tasikmalaya.', short: 'Tasikmalaya', main: '0265', ids: ['jawa-barat'] },
+            { key: '0266', label: 'Batı Cava', sub: 'Sukabumi.', short: 'Sukabumi', main: '0266', ids: ['jawa-barat'] },
+            { key: '0267', label: 'Batı Cava', sub: 'Karawang.', short: 'Karawang', main: '0267', ids: ['jawa-barat'] },
+            { key: '0271', label: 'Orta Cava', sub: 'Solo (Surakarta).', short: 'Solo (Surakarta)', main: '0271', ids: ['jawa-tengah'] },
+            { key: '0272', label: 'Orta Cava', sub: 'Klaten.', short: 'Klaten', main: '0272', ids: ['jawa-tengah'] },
+            { key: '0274', label: 'DI Yogyakarta', short: 'Yogyakarta', main: '0274', ids: ['yogyakarta'] },
+            { key: '0281', label: 'Orta Cava', sub: 'Purwokerto.', short: 'Purwokerto', main: '0281', ids: ['jawa-tengah'] },
+            { key: '0283', label: 'Orta Cava', sub: 'Tegal.', short: 'Tegal', main: '0283', ids: ['jawa-tengah'] },
+            { key: '0285', label: 'Orta Cava', sub: 'Pekalongan.', short: 'Pekalongan', main: '0285', ids: ['jawa-tengah'] },
+            { key: '0291', label: 'Orta Cava', sub: 'Kudus.', short: 'Kudus', main: '0291', ids: ['jawa-tengah'] },
+            { key: '0293', label: 'Orta Cava', sub: 'Magelang.', short: 'Magelang', main: '0293', ids: ['jawa-tengah'] },
+            { key: '0295', label: 'Orta Cava', sub: 'Pati.', short: 'Pati', main: '0295', ids: ['jawa-tengah'] },
+            { key: '0298', label: 'Orta Cava', sub: 'Salatiga.', short: 'Salatiga', main: '0298', ids: ['jawa-tengah'] },
+            { key: '031', label: 'Doğu Cava', sub: 'Surabaya.', short: 'Surabaya', main: '031', ids: ['jawa-timur'] },
+            { key: '0321', label: 'Doğu Cava', sub: 'Mojokerto.', short: 'Mojokerto', main: '0321', ids: ['jawa-timur'] },
+            { key: '0328', label: 'Doğu Cava', sub: 'Sumenep.', short: 'Sumenep', main: '0328', ids: ['jawa-timur'] },
+            { key: '0331', label: 'Doğu Cava', sub: 'Jember.', short: 'Jember', main: '0331', ids: ['jawa-timur'] },
+            { key: '0333', label: 'Doğu Cava', sub: 'Banyuwangi.', short: 'Banyuwangi', main: '0333', ids: ['jawa-timur'] },
+            { key: '0335', label: 'Doğu Cava', sub: 'Probolinggo.', short: 'Probolinggo', main: '0335', ids: ['jawa-timur'] },
+            { key: '0341', label: 'Doğu Cava', sub: 'Malang.', short: 'Malang', main: '0341', ids: ['jawa-timur'] },
+            { key: '0342', label: 'Doğu Cava', sub: 'Blitar.', short: 'Blitar', main: '0342', ids: ['jawa-timur'] },
+            { key: '0351', label: 'Doğu Cava', sub: 'Madiun.', short: 'Madiun', main: '0351', ids: ['jawa-timur'] },
+            { key: '0354', label: 'Doğu Cava', sub: 'Kediri.', short: 'Kediri', main: '0354', ids: ['jawa-timur'] },
+            { key: '0356', label: 'Doğu Cava', sub: 'Tuban.', short: 'Tuban', main: '0356', ids: ['jawa-timur'] },
+            { key: '0361', label: 'Bali', sub: 'Denpasar, Kuta, Ubud.', short: 'Denpasar, Kuta, Ubud', main: '0361', ids: ['bali'] },
+            { key: '0362', label: 'Bali', sub: 'Singaraja.', short: 'Singaraja', main: '0362', ids: ['bali'] },
+            { key: '0363', label: 'Bali', sub: 'Karangasem.', short: 'Karangasem', main: '0363', ids: ['bali'] },
+            { key: '0365', label: 'Bali', sub: 'Negara.', short: 'Negara', main: '0365', ids: ['bali'] },
+            { key: '0366', label: 'Bali', sub: 'Klungkung.', short: 'Klungkung', main: '0366', ids: ['bali'] },
+            { key: '0370', label: 'Batı Nusa Tenggara (NTB)', sub: 'Mataram.', short: 'Mataram', main: '0370', ids: ['nusa-tenggara-barat'] },
+            { key: '0371', label: 'Batı Nusa Tenggara (NTB)', sub: 'Sumbawa.', short: 'Sumbawa', main: '0371', ids: ['nusa-tenggara-barat'] },
+            { key: '0373', label: 'Batı Nusa Tenggara (NTB)', sub: 'Dompu.', short: 'Dompu', main: '0373', ids: ['nusa-tenggara-barat'] },
+            { key: '0374', label: 'Batı Nusa Tenggara (NTB)', sub: 'Bima.', short: 'Bima', main: '0374', ids: ['nusa-tenggara-barat'] },
+            { key: '0376', label: 'Batı Nusa Tenggara (NTB)', sub: 'Doğu Lombok.', short: 'Doğu Lombok', main: '0376', ids: ['nusa-tenggara-barat'] },
+            { key: '0380', label: 'Doğu Nusa Tenggara (NTT)', sub: 'Kupang.', short: 'Kupang', main: '0380', ids: ['nusa-tenggara-timur'] },
+            { key: '0381', label: 'Doğu Nusa Tenggara (NTT)', sub: 'Ende.', short: 'Ende', main: '0381', ids: ['nusa-tenggara-timur'] },
+            { key: '0382', label: 'Doğu Nusa Tenggara (NTT)', sub: 'Maumere.', short: 'Maumere', main: '0382', ids: ['nusa-tenggara-timur'] },
+            { key: '0385', label: 'Doğu Nusa Tenggara (NTT)', sub: 'Manggarai.', short: 'Manggarai', main: '0385', ids: ['nusa-tenggara-timur'] },
+            { key: '0387', label: 'Doğu Nusa Tenggara (NTT)', sub: 'Sumba.', short: 'Sumba', main: '0387', ids: ['nusa-tenggara-timur'] },
+            { key: '0401', label: 'Güneydoğu Sulawesi', sub: 'Kendari.', short: 'Kendari', main: '0401', ids: ['sulawesi-tenggara'] },
+            { key: '0402', label: 'Güneydoğu Sulawesi', sub: 'Buton.', short: 'Buton', main: '0402', ids: ['sulawesi-tenggara'] },
+            { key: '0403', label: 'Güneydoğu Sulawesi', sub: 'Muna.', short: 'Muna', main: '0403', ids: ['sulawesi-tenggara'] },
+            { key: '0405', label: 'Güneydoğu Sulawesi', sub: 'Kolaka.', short: 'Kolaka', main: '0405', ids: ['sulawesi-tenggara'] },
+            { key: '0411', label: 'Güney Sulawesi', sub: 'Makassar.', short: 'Makassar', main: '0411', ids: ['sulawesi-selatan'] },
+            { key: '0413', label: 'Güney Sulawesi', sub: 'Bulukumba.', short: 'Bulukumba', main: '0413', ids: ['sulawesi-selatan'] },
+            { key: '0421', label: 'Güney Sulawesi', sub: 'Pare Pare.', short: 'Pare Pare', main: '0421', ids: ['sulawesi-selatan'] },
+            { key: '0422', label: 'Batı Sulawesi', sub: 'Majene.', short: 'Majene', main: '0422', ids: ['sulawesi-barat'] },
+            { key: '0423', label: 'Güney Sulawesi', sub: 'Tana Toraja.', short: 'Tana Toraja', main: '0423', ids: ['sulawesi-selatan'] },
+            { key: '0426', label: 'Batı Sulawesi', sub: 'Mamuju.', short: 'Mamuju', main: '0426', ids: ['sulawesi-barat'] },
+            { key: '0428', label: 'Batı Sulawesi', sub: 'Polewali.', short: 'Polewali', main: '0428', ids: ['sulawesi-barat'] },
+            { key: '0431', label: 'Kuzey Sulawesi', sub: 'Manado.', short: 'Manado', main: '0431', ids: ['sulawesi-utara'] },
+            { key: '0434', label: 'Kuzey Sulawesi', sub: 'Kotamobagu.', short: 'Kotamobagu', main: '0434', ids: ['sulawesi-utara'] },
+            { key: '0435', label: 'Gorontalo', short: 'Gorontalo', main: '0435', ids: ['gorontalo'] },
+            { key: '0438', label: 'Kuzey Sulawesi', sub: 'Bitung.', short: 'Bitung', main: '0438', ids: ['sulawesi-utara'] },
+            { key: '0451', label: 'Orta Sulawesi', sub: 'Palu.', short: 'Palu', main: '0451', ids: ['sulawesi-tengah'] },
+            { key: '0452', label: 'Orta Sulawesi', sub: 'Poso.', short: 'Poso', main: '0452', ids: ['sulawesi-tengah'] },
+            { key: '0453', label: 'Orta Sulawesi', sub: 'Toli-Toli.', short: 'Toli-Toli', main: '0453', ids: ['sulawesi-tengah'] },
+            { key: '0461', label: 'Orta Sulawesi', sub: 'Banggai.', short: 'Banggai', main: '0461', ids: ['sulawesi-tengah'] },
+            { key: '0471', label: 'Güney Sulawesi', sub: 'Palopo (Luwu).', short: 'Palopo (Luwu)', main: '0471', ids: ['sulawesi-selatan'] },
+            { key: '0481', label: 'Güney Sulawesi', sub: 'Bone.', short: 'Bone', main: '0481', ids: ['sulawesi-selatan'] },
+            { key: '0511', label: 'Güney Kalimantan', sub: 'Banjarmasin.', short: 'Banjarmasin', main: '0511', ids: ['kalimantan-selatan'] },
+            { key: '0512', label: 'Güney Kalimantan', sub: 'Tanah Laut.', short: 'Tanah Laut', main: '0512', ids: ['kalimantan-selatan'] },
+            { key: '0513', label: 'Orta Kalimantan', sub: 'Kapuas.', short: 'Kapuas', main: '0513', ids: ['kalimantan-tengah'] },
+            { key: '0517', label: 'Güney Kalimantan', sub: 'Kandangan.', short: 'Kandangan', main: '0517', ids: ['kalimantan-selatan'] },
+            { key: '0518', label: 'Güney Kalimantan', sub: 'Tanah Bumbu.', short: 'Tanah Bumbu', main: '0518', ids: ['kalimantan-selatan'] },
+            { key: '0527', label: 'Güney Kalimantan', sub: 'Amuntai.', short: 'Amuntai', main: '0527', ids: ['kalimantan-selatan'] },
+            { key: '0531', label: 'Orta Kalimantan', sub: 'Sampit.', short: 'Sampit', main: '0531', ids: ['kalimantan-tengah'] },
+            { key: '0532', label: 'Orta Kalimantan', sub: 'Pangkalan Bun.', short: 'Pangkalan Bun', main: '0532', ids: ['kalimantan-tengah'] },
+            { key: '0534', label: 'Batı Kalimantan', sub: 'Ketapang.', short: 'Ketapang', main: '0534', ids: ['kalimantan-barat'] },
+            { key: '0536', label: 'Orta Kalimantan', sub: 'Palangka Raya.', short: 'Palangka Raya', main: '0536', ids: ['kalimantan-tengah'] },
+            { key: '0541', label: 'Doğu Kalimantan', sub: 'Samarinda.', short: 'Samarinda', main: '0541', ids: ['kalimantan-timur'] },
+            { key: '0542', label: 'Doğu Kalimantan', sub: 'Balikpapan.', short: 'Balikpapan', main: '0542', ids: ['kalimantan-timur'] },
+            { key: '0548', label: 'Doğu Kalimantan', sub: 'Bontang.', short: 'Bontang', main: '0548', ids: ['kalimantan-timur'] },
+            { key: '0551', label: 'Doğu Kalimantan', sub: 'Tarakan.', short: 'Tarakan', main: '0551', ids: ['kalimantan-timur'] },
+            { key: '0556', label: 'Doğu Kalimantan', sub: 'Nunukan.', short: 'Nunukan', main: '0556', ids: ['kalimantan-timur'] },
+            { key: '0561', label: 'Batı Kalimantan', sub: 'Pontianak.', short: 'Pontianak', main: '0561', ids: ['kalimantan-barat'] },
+            { key: '0562', label: 'Batı Kalimantan', sub: 'Singkawang.', short: 'Singkawang', main: '0562', ids: ['kalimantan-barat'] },
+            { key: '0564', label: 'Batı Kalimantan', sub: 'Sanggau.', short: 'Sanggau', main: '0564', ids: ['kalimantan-barat'] },
+            { key: '0565', label: 'Batı Kalimantan', sub: 'Sintang.', short: 'Sintang', main: '0565', ids: ['kalimantan-barat'] },
+            { key: '061', label: 'Kuzey Sumatra', sub: 'Medan.', short: 'Medan', main: '061', ids: ['sumatera-utara'] },
+            { key: '0622', label: 'Kuzey Sumatra', sub: 'Pematang Siantar.', short: 'Pematang Siantar', main: '0622', ids: ['sumatera-utara'] },
+            { key: '0623', label: 'Kuzey Sumatra', sub: 'Asahan.', short: 'Asahan', main: '0623', ids: ['sumatera-utara'] },
+            { key: '0631', label: 'Kuzey Sumatra', sub: 'Sibolga.', short: 'Sibolga', main: '0631', ids: ['sumatera-utara'] },
+            { key: '0634', label: 'Kuzey Sumatra', sub: 'Padang Sidempuan.', short: 'Padang Sidempuan', main: '0634', ids: ['sumatera-utara'] },
+            { key: '0641', label: 'Aceh', sub: 'Langsa.', short: 'Langsa', main: '0641', ids: ['aceh'] },
+            { key: '0645', label: 'Aceh', sub: 'Lhokseumawe.', short: 'Lhokseumawe', main: '0645', ids: ['aceh'] },
+            { key: '0651', label: 'Aceh', sub: 'Banda Aceh.', short: 'Banda Aceh', main: '0651', ids: ['aceh'] },
+            { key: '0655', label: 'Aceh', sub: 'Batı Aceh.', short: 'Batı Aceh', main: '0655', ids: ['aceh'] },
+            { key: '0711', label: 'Güney Sumatra', sub: 'Palembang.', short: 'Palembang', main: '0711', ids: ['sumatera-selatan'] },
+            { key: '0712', label: 'Güney Sumatra', sub: 'Ogan Komering Ilir.', short: 'Ogan Komering Ilir', main: '0712', ids: ['sumatera-selatan'] },
+            { key: '0713', label: 'Güney Sumatra', sub: 'Prabumulih.', short: 'Prabumulih', main: '0713', ids: ['sumatera-selatan'] },
+            { key: '0716', label: 'Bangka Belitung', sub: 'Batı Bangka.', short: 'Batı Bangka', main: '0716', ids: ['bangka-belitung'] },
+            { key: '0717', label: 'Bangka Belitung', sub: 'Pangkal Pinang.', short: 'Pangkal Pinang', main: '0717', ids: ['bangka-belitung'] },
+            { key: '0719', label: 'Bangka Belitung', sub: 'Belitung.', short: 'Belitung', main: '0719', ids: ['bangka-belitung'] },
+            { key: '0721', label: 'Lampung', sub: 'Bandar Lampung.', short: 'Bandar Lampung', main: '0721', ids: ['lampung'] },
+            { key: '0724', label: 'Lampung', sub: 'Kuzey Lampung.', short: 'Kuzey Lampung', main: '0724', ids: ['lampung'] },
+            { key: '0725', label: 'Lampung', sub: 'Metro.', short: 'Metro', main: '0725', ids: ['lampung'] },
+            { key: '0728', label: 'Lampung', sub: 'Batı Lampung.', short: 'Batı Lampung', main: '0728', ids: ['lampung'] },
+            { key: '0731', label: 'Güney Sumatra', sub: 'Lahat.', short: 'Lahat', main: '0731', ids: ['sumatera-selatan'] },
+            { key: '0732', label: 'Bengkulu', sub: 'Rejang Lebong.', short: 'Rejang Lebong', main: '0732', ids: ['bengkulu'] },
+            { key: '0733', label: 'Güney Sumatra', sub: 'Lubuklinggau.', short: 'Lubuklinggau', main: '0733', ids: ['sumatera-selatan'] },
+            { key: '0736', label: 'Bengkulu', short: 'Bengkulu', main: '0736', ids: ['bengkulu'] },
+            { key: '0737', label: 'Bengkulu', sub: 'Kuzey Bengkulu.', short: 'Kuzey Bengkulu', main: '0737', ids: ['bengkulu'] },
+            { key: '0741', label: 'Jambi', short: 'Jambi', main: '0741', ids: ['jambi'] },
+            { key: '0743', label: 'Jambi', sub: 'Batanghari.', short: 'Batanghari', main: '0743', ids: ['jambi'] },
+            { key: '0746', label: 'Jambi', sub: 'Merangin.', short: 'Merangin', main: '0746', ids: ['jambi'] },
+            { key: '0748', label: 'Jambi', sub: 'Kerinci.', short: 'Kerinci', main: '0748', ids: ['jambi'] },
+            { key: '0751', label: 'Batı Sumatra', sub: 'Padang.', short: 'Padang', main: '0751', ids: ['sumatera-barat'] },
+            { key: '0752', label: 'Batı Sumatra', sub: 'Bukittinggi.', short: 'Bukittinggi', main: '0752', ids: ['sumatera-barat'] },
+            { key: '0755', label: 'Batı Sumatra', sub: 'Solok.', short: 'Solok', main: '0755', ids: ['sumatera-barat'] },
+            { key: '0761', label: 'Riau', sub: 'Pekanbaru.', short: 'Pekanbaru', main: '0761', ids: ['riau'] },
+            { key: '0765', label: 'Riau', sub: 'Dumai.', short: 'Dumai', main: '0765', ids: ['riau'] },
+            { key: '0766', label: 'Riau', sub: 'Bengkalis.', short: 'Bengkalis', main: '0766', ids: ['riau'] },
+            { key: '0771', label: 'Kepulauan Riau', sub: 'Tanjungpinang.', short: 'Tanjungpinang', main: '0771', ids: ['kepulauan-riau'] },
+            { key: '0777', label: 'Kepulauan Riau', sub: 'Karimun.', short: 'Karimun', main: '0777', ids: ['kepulauan-riau'] },
+            { key: '0778', label: 'Kepulauan Riau', sub: 'Batam.', short: 'Batam', main: '0778', ids: ['kepulauan-riau'] },
+            { key: '0901', label: 'Papua', sub: 'Timika.', short: 'Timika', main: '0901', ids: ['papua'] },
+            { key: '0911', label: 'Maluku', sub: 'Ambon.', short: 'Ambon', main: '0911', ids: ['maluku'] },
+            { key: '0914', label: 'Maluku', sub: 'Masohi.', short: 'Masohi', main: '0914', ids: ['maluku'] },
+            { key: '0916', label: 'Maluku', sub: 'Tual.', short: 'Tual', main: '0916', ids: ['maluku'] },
+            { key: '0918', label: 'Maluku', sub: 'Saumlaki.', short: 'Saumlaki', main: '0918', ids: ['maluku'] },
+            { key: '0921', label: 'Kuzey Maluku', sub: 'Sofifi.', short: 'Sofifi', main: '0921', ids: ['maluku-utara'] },
+            { key: '0922', label: 'Kuzey Maluku', sub: 'Jailolo.', short: 'Jailolo', main: '0922', ids: ['maluku-utara'] },
+            { key: '0923', label: 'Kuzey Maluku', sub: 'Morotai.', short: 'Morotai', main: '0923', ids: ['maluku-utara'] },
+            { key: '0924', label: 'Kuzey Maluku', sub: 'Tobelo.', short: 'Tobelo', main: '0924', ids: ['maluku-utara'] },
+            { key: '0951', label: 'Batı Papua', sub: 'Sorong.', short: 'Sorong', main: '0951', ids: ['papua-barat'] },
+            { key: '0956', label: 'Batı Papua', sub: 'Fakfak.', short: 'Fakfak', main: '0956', ids: ['papua-barat'] },
+            { key: '0957', label: 'Batı Papua', sub: 'Kaimana.', short: 'Kaimana', main: '0957', ids: ['papua-barat'] },
+            { key: '0967', label: 'Papua', sub: 'Jayapura.', short: 'Jayapura', main: '0967', ids: ['papua'] },
+            { key: '0969', label: 'Papua', sub: 'Wamena.', short: 'Wamena', main: '0969', ids: ['papua'] },
+            { key: '0971', label: 'Papua', sub: 'Merauke.', short: 'Merauke', main: '0971', ids: ['papua'] },
+            { key: '0984', label: 'Papua', sub: 'Nabire.', short: 'Nabire', main: '0984', ids: ['papua'] },
+            { key: '0986', label: 'Batı Papua', sub: 'Manokwari.', short: 'Manokwari', main: '0986', ids: ['papua-barat'] }
+          ]
+        },
+        bandsTitle: '0’dan sonraki rakam',
+        bands: [
+          { key: '02x', title: 'Batı ve orta Cava', sub: '', ids: ['banten', 'jakarta-raya', 'jawa-barat', 'jawa-tengah', 'yogyakarta'] },
+          { key: '03x', title: 'Doğu Cava, Bali, Nusa Tenggara', sub: '', ids: ['jawa-timur', 'bali', 'nusa-tenggara-barat', 'nusa-tenggara-timur'] },
+          { key: '04x', title: 'Sulawesi', sub: '', ids: ['sulawesi-utara', 'gorontalo', 'sulawesi-tengah', 'sulawesi-barat', 'sulawesi-selatan', 'sulawesi-tenggara'] },
+          { key: '05x', title: 'Kalimantan', sub: '', ids: ['kalimantan-barat', 'kalimantan-tengah', 'kalimantan-selatan', 'kalimantan-timur'] },
+          { key: '06x', title: 'Kuzey Sumatra ve Aceh', sub: '', ids: ['aceh', 'sumatera-utara'] },
+          { key: '07x', title: 'Orta ve güney Sumatra', sub: '', ids: ['sumatera-barat', 'riau', 'kepulauan-riau', 'jambi', 'bengkulu', 'sumatera-selatan', 'bangka-belitung', 'lampung'] },
+          { key: '09x', title: 'Maluku ve Papua', sub: '', ids: ['maluku', 'maluku-utara', 'papua-barat', 'papua'] }
+        ],
+        lists: [
+          {
+            title: 'Cava ve Bali',
+            rows: [
+              { key: '021', title: 'Jakarta', sub: 'Çevresindeki Tangerang, Bekasi ve Depok da 021 kullanır.', ids: ['jakarta-raya'] },
+              { key: '022', title: 'Bandung', sub: 'Batı Cava. Diğer şehirleri 023x, 0251 ve 026x.', ids: ['jawa-barat'] },
+              { key: '024', title: 'Semarang', sub: 'Orta Cava. Diğer şehirleri 027x, 028x, 029x; 0271 Solo.', ids: ['jawa-tengah'] },
+              { key: '0274', title: 'Yogyakarta', sub: '027x içinde Yogyakarta’ya ait tek kod.', ids: ['yogyakarta'] },
+              { key: '0254', title: 'Banten', sub: '0252, 0253 ve 0254.', ids: ['banten'] },
+              { key: '031', title: 'Surabaya', sub: 'Doğu Cava. Diğer şehirleri 032x’ten 035x’e kadar; 0341 Malang.', ids: ['jawa-timur'] },
+              { key: '036x', title: 'Bali', sub: '0361 Denpasar, Kuta ve Ubud.', ids: ['bali'] },
+              { key: '037x', title: 'Batı Nusa Tenggara', sub: '0370 Mataram, 0371 Sumbawa.', ids: ['nusa-tenggara-barat'] },
+              { key: '038x', title: 'Doğu Nusa Tenggara', sub: '0380 Kupang, 0387 Sumba.', ids: ['nusa-tenggara-timur'] }
+            ]
+          },
+          {
+            title: 'Sumatra',
+            rows: [
+              { key: '061', title: 'Medan', sub: 'Kuzey Sumatra. Diğer şehirleri 062x ve 063x.', ids: ['sumatera-utara'] },
+              { key: '064x 065x', title: 'Aceh', sub: '0651 Banda Aceh.', ids: ['aceh'] },
+              { key: '071x', title: 'Güney Sumatra', sub: '0711 Palembang.', ids: ['sumatera-selatan'] },
+              { key: '0717', title: 'Bangka Belitung', sub: '0715 ile 0719 arası adalar.', ids: ['bangka-belitung'] },
+              { key: '072x', title: 'Lampung', sub: '0721 Bandar Lampung.', ids: ['lampung'] },
+              { key: '0736', title: 'Bengkulu', sub: '0732, 0736 ve 0737.', ids: ['bengkulu'] },
+              { key: '074x', title: 'Jambi', sub: '0741 Jambi.', ids: ['jambi'] },
+              { key: '075x', title: 'Batı Sumatra', sub: '0751 Padang.', ids: ['sumatera-barat'] },
+              { key: '076x', title: 'Riau', sub: '0761 Pekanbaru.', ids: ['riau'] },
+              { key: '077x', title: 'Kepulauan Riau', sub: '0778 Batam.', ids: ['kepulauan-riau'] }
+            ]
+          },
+          {
+            title: 'Kalimantan, Sulawesi ve doğusu',
+            rows: [
+              { key: '0511', title: 'Güney Kalimantan', sub: 'Banjarmasin.', ids: ['kalimantan-selatan'] },
+              { key: '0536', title: 'Orta Kalimantan', sub: 'Palangka Raya. 053x’in çoğu burada.', ids: ['kalimantan-tengah'] },
+              { key: '054x 055x', title: 'Doğu Kalimantan', sub: '0541 Samarinda, 0542 Balikpapan, 0551 Tarakan.', ids: ['kalimantan-timur'] },
+              { key: '056x', title: 'Batı Kalimantan', sub: '0561 Pontianak.', ids: ['kalimantan-barat'] },
+              { key: '0401', title: 'Güneydoğu Sulawesi', sub: 'Kendari.', ids: ['sulawesi-tenggara'] },
+              { key: '0411', title: 'Güney Sulawesi', sub: 'Makassar. 041x, 047x ve 048x burada; 0423 Toraja.', ids: ['sulawesi-selatan'] },
+              { key: '0426', title: 'Batı Sulawesi', sub: 'Mamuju.', ids: ['sulawesi-barat'] },
+              { key: '0431', title: 'Kuzey Sulawesi', sub: 'Manado.', ids: ['sulawesi-utara'] },
+              { key: '0435', title: 'Gorontalo', sub: '', ids: ['gorontalo'] },
+              { key: '045x 046x', title: 'Orta Sulawesi', sub: '0451 Palu.', ids: ['sulawesi-tengah'] },
+              { key: '091x', title: 'Maluku', sub: '0911 Ambon.', ids: ['maluku'] },
+              { key: '092x', title: 'Kuzey Maluku', sub: '0921 Sofifi.', ids: ['maluku-utara'] },
+              { key: '0967', title: 'Papua', sub: 'Jayapura. 0971 Merauke.', ids: ['papua'] },
+              { key: '0951', title: 'Batı Papua', sub: 'Sorong. 0986 Manokwari.', ids: ['papua-barat'] }
+            ]
+          }
+        ],
+        drillPreset: 'code',
+        mapMode: 'code',
+        labelMode: 'code'
+      },
+      {
+        key: 'yazi',
+        sample: 'ꦗꦮ',
+        navLabel: 'Yazılar',
+        icon: 'langs',
+        drillPreset: 'visual',
+        mapMode: 'reg',
+        labelMode: 'short',
+        title: 'Yerel yazılar',
+        lead: 'Bazı şehirlerde sokak levhasında Latin harfli adın yanında yerel yazıyla ikinci bir satır olur. Her levhada yoktur ama görürsen bölge bellidir.',
+        desc: 'Sokak adının altındaki yerel yazıdan bölge.',
+        visualsTitle: '',
+        visuals: [
+          { id: 'v-jawa', title: 'Cava yazısı', set: 'id-jawa', ids: ['yogyakarta', 'jawa-tengah'], sub: 'Latin adın altında: Yogyakarta ve Solo.' },
+          { id: 'v-sunda', title: 'Sunda yazısı', set: 'id-sunda', ids: ['jawa-barat'], sub: 'Latin adın altında: Bandung ve Bogor, Batı Cava.' },
+          { id: 'v-bali', title: 'Bali yazısı', set: 'id-bali', ids: ['bali'], sub: 'Latin satırın altında ya da üstünde: Bali.' },
+          { id: 'v-lontara', title: 'Lontara', set: 'id-lontara', ids: ['sulawesi-selatan'], sub: 'Sivri, birbirinden kopuk işaretler: Makassar, Güney Sulawesi.' }
+        ],
+        practice: 'visual',
+        ask: 'Bu yazı nerede görülür?',
+        rulesTitle: 'İlk üçü birbirine benzer',
+        rules: [{ title: 'Harfi değil yeri ayır', body: 'Cava, Sunda ve Bali yazıları ilk bakışta aynı görünür. Levhada başka bir ipucu ara: şehir adı, posta kodu, tapınak kapısı. Lontara sivri işaretleriyle kolay ayrılır.' }]
+      },
+      {
+        key: 'yerel',
+        navLabel: 'Görünüm',
+        icon: 'camera',
+        drillPreset: 'visual',
+        mapMode: 'reg',
+        labelMode: 'short',
+        title: 'Bölgesel görünüm',
+        lead: 'Yazı yoksa çatıya ve doğaya bak. Çatı biçimi çoğu yerde adayı doğrudan söyler.',
+        desc: 'Çatı biçimi, kazıklı ev, palmiye, savan.',
+        visualsTitle: '',
+        visuals: [
+          { id: 'v-gadang', title: 'Boynuz çatı', set: 'id-gadang', ids: ['sumatera-barat'], sub: 'Uçları ayrı ayrı yukarı sivrilir: Batı Sumatra. Padang’da kamu binalarında da görülür.' },
+          { id: 'v-bolon', title: 'Eyer çatı', set: 'id-bolon', ids: ['sumatera-utara'], sub: 'Kazıklar üstünde, ortası çökük tek dev çatı: Kuzey Sumatra.' },
+          { id: 'v-tongkonan', title: 'Tekne çatı', set: 'id-tongkonan', ids: ['sulawesi-selatan'], sub: 'İki ucu yukarı kalkık tek parça çatı: Toraja, Güney Sulawesi.' },
+          { id: 'v-pura', title: 'İkiye bölünmüş kapı', set: 'id-pura', ids: ['bali'], sub: 'Ortası açık taş kule çifti: Bali tapınakları.' },
+          { id: 'v-honai', title: 'Saz kubbeli yuvarlak ev', set: 'id-honai', ids: ['papua'], sub: 'Papua’nın dağ köyleri; kıyıda yoktur.' },
+          { id: 'v-betang', title: 'Çok uzun kazıklı ev', set: 'id-betang', ids: ['kalimantan-tengah', 'kalimantan-barat'], sub: 'Tek çatı altında onlarca metre: Orta ve Batı Kalimantan.' },
+          { id: 'v-banjar', title: 'Ortası yükselen dik çatı', set: 'id-banjar', ids: ['kalimantan-selatan'], sub: 'Ahşap Banjar evi: Güney Kalimantan.' },
+          { id: 'v-bugis', title: 'Katlı alınlıklı kazıklı ev', set: 'id-bugis', ids: ['sulawesi-selatan'], sub: 'Ön cephede üst üste üçgenler: Güney Sulawesi kıyısı.' },
+          {
+            id: 'v-sawit',
+            title: 'Yağ palmiyesi',
+            set: 'id-sawit',
+            ids: ['riau', 'jambi', 'sumatera-selatan', 'sumatera-utara', 'kalimantan-tengah', 'kalimantan-barat', 'kalimantan-timur'],
+            sub: 'Yol boyunca kilometrelerce sıralı palmiye: Sumatra ve Kalimantan.'
+          },
+          { id: 'v-savan', title: 'Kuru savan', set: 'id-savan', ids: ['nusa-tenggara-barat', 'nusa-tenggara-timur'], sub: 'Otlak, seyrek ağaç, sığır: Sumbawa, Sumba ve Timor.' },
+          { id: 'v-teras', title: 'Pirinç terasları', set: 'id-teras', ids: ['bali'], sub: 'Su dolu basamaklar, hindistan cevizi palmiyeleri: Bali. Cava’nın dağlarında da olur.', quiz: false }
+        ],
+        practice: 'visual'
+      }
     ]
-   },
-   "srsPrefix": "id",
-   "simKmScale": 620,
-   "maxFitZoom": 7,
-   "labelSize": 8.8,
-   "unitLabel": "il",
-   "unitLabelCap": "İl",
-   "codeLabel": "Kod",
-   "line": "33 il · yerel yazı ve bölgesel görünüm",
-   "blurb": "Plaka yok: oyunda plakalar bulanık. Bölgeyi söyleyen iki şey var: tabelalardaki yerel yazılar (Java, Sunda, Bali, Lontara) ve bölgesel görünüm (çatılar, kazık evler, palmiye plantasyonları, savan, teras). Telefon kodları pratikte işe yaramaz, o yüzden yok.",
-   "overviewLead": "33 ili haritada öğren; kartta o ilde görülen yerel ipucu yazar. Haritada Kuzey Kalimantan (2012) Doğu Kalimantan içinde, 2022'de ayrılan yeni Papua illeri de Papua içinde gösterilir.",
-   "regions": [
-    {
-     "id": "sumatra",
-     "tr": "Sumatra",
-     "key": "SUM",
-     "color": 0,
-     "cue": "Batı Sumatra'da boynuz çatılı Minangkabau evleri, Kuzey Sumatra'da eyer çatılı Toba Batak evleri, doğu kesimde yağ palmiyesi plantasyonları."
-    },
-    {
-     "id": "jawa",
-     "tr": "Cava (Java)",
-     "key": "JAV",
-     "color": 2,
-     "cue": "Tabelalarda Latin adın altında Java yazısı (Yogyakarta, Solo) ya da Sunda yazısı (Bandung, Bogor)."
-    },
-    {
-     "id": "balint",
-     "tr": "Bali ve Nusa Tenggara",
-     "key": "BNT",
-     "color": 5,
-     "cue": "Bali: Bali yazılı tabelalar, tapınak kapıları, pirinç terasları. Doğuda (Sumbawa, Sumba, Timor): kuru savan."
-    },
-    {
-     "id": "kalimantan",
-     "tr": "Kalimantan (Borneo)",
-     "key": "KAL",
-     "color": 4,
-     "cue": "Kalimantan: kazıklar üstünde uzun Dayak ve Banjar evleri, yağ palmiyesi plantasyonları."
-    },
-    {
-     "id": "sulawesi",
-     "tr": "Sulawesi",
-     "key": "SLW",
-     "color": 1,
-     "cue": "Güney Sulawesi: Makassar'da Lontara yazılı tabelalar, Toraja'da tekne çatılı tongkonan evleri."
-    },
-    {
-     "id": "malpap",
-     "tr": "Maluku ve Papua",
-     "key": "MPP",
-     "color": 7,
-     "cue": "Papua dağ bölgesinde saz kubbe çatılı honai evleri."
-    }
-   ],
-   "units": [
-    {
-     "id": "aceh",
-     "name": "Aceh",
-     "short": "Aceh",
-     "local": "",
-     "cap": "Banda Aceh",
-     "reg": "sumatra",
-     "cue": ""
-    },
-    {
-     "id": "sumatera-utara",
-     "name": "Kuzey Sumatra (Sumut)",
-     "short": "Sumut",
-     "local": "",
-     "cap": "Medan",
-     "reg": "sumatra",
-     "cue": "Toba Batak evleri (rumah bolon): eyer gibi ortası çökük dev çatı."
-    },
-    {
-     "id": "sumatera-barat",
-     "name": "Batı Sumatra (Sumbar)",
-     "short": "Sumbar",
-     "local": "",
-     "cap": "Padang",
-     "reg": "sumatra",
-     "cue": "Boynuz gibi yukarı kalkık çatılı Minangkabau evleri (rumah gadang); Padang'da kamu binalarında da bu çatı sık görülür."
-    },
-    {
-     "id": "riau",
-     "name": "Riau",
-     "short": "Riau",
-     "local": "",
-     "cap": "Pekanbaru",
-     "reg": "sumatra",
-     "cue": "Yağ palmiyesi plantasyonları yol kenarında kilometrelerce sürer."
-    },
-    {
-     "id": "kepulauan-riau",
-     "name": "Kepulauan Riau (Kepri)",
-     "short": "Kepri",
-     "local": "",
-     "cap": "Tanjungpinang",
-     "reg": "sumatra",
-     "cue": ""
-    },
-    {
-     "id": "jambi",
-     "name": "Jambi",
-     "short": "Jambi",
-     "local": "",
-     "cap": "Jambi",
-     "reg": "sumatra",
-     "cue": "Yağ palmiyesi plantasyonları yol kenarında kilometrelerce sürer."
-    },
-    {
-     "id": "bengkulu",
-     "name": "Bengkulu",
-     "short": "Bengkulu",
-     "local": "",
-     "cap": "Bengkulu",
-     "reg": "sumatra",
-     "cue": ""
-    },
-    {
-     "id": "sumatera-selatan",
-     "name": "Güney Sumatra (Sumsel)",
-     "short": "Sumsel",
-     "local": "",
-     "cap": "Palembang",
-     "reg": "sumatra",
-     "cue": "Yol kenarlarında kilometrelerce yağ palmiyesi plantasyonu."
-    },
-    {
-     "id": "bangka-belitung",
-     "name": "Bangka Belitung",
-     "short": "Babel",
-     "local": "",
-     "cap": "Pangkalpinang",
-     "reg": "sumatra",
-     "cue": ""
-    },
-    {
-     "id": "lampung",
-     "name": "Lampung",
-     "short": "Lampung",
-     "local": "",
-     "cap": "Bandar Lampung",
-     "reg": "sumatra",
-     "cue": ""
-    },
-    {
-     "id": "banten",
-     "name": "Banten",
-     "short": "Banten",
-     "local": "",
-     "cap": "Serang",
-     "reg": "jawa",
-     "cue": ""
-    },
-    {
-     "id": "jakarta-raya",
-     "name": "DKI Jakarta",
-     "short": "Jakarta",
-     "local": "",
-     "cap": "Jakarta",
-     "reg": "jawa",
-     "cue": ""
-    },
-    {
-     "id": "jawa-barat",
-     "name": "Batı Cava (Jabar)",
-     "short": "Jabar",
-     "local": "",
-     "cap": "Bandung",
-     "reg": "jawa",
-     "cue": "Bandung ve Bogor tabelalarında Latin adın altında Sunda yazısı."
-    },
-    {
-     "id": "jawa-tengah",
-     "name": "Orta Cava (Jateng)",
-     "short": "Jateng",
-     "local": "",
-     "cap": "Semarang",
-     "reg": "jawa",
-     "cue": "Solo (Surakarta) tabelalarında Latin adın altında Java yazısı."
-    },
-    {
-     "id": "yogyakarta",
-     "name": "DI Yogyakarta",
-     "short": "DIY",
-     "local": "",
-     "cap": "Yogyakarta",
-     "reg": "jawa",
-     "cue": "Tabelalarda Latin adın altında Java yazısı; Malioboro ve saray çevresinde belirgin."
-    },
-    {
-     "id": "jawa-timur",
-     "name": "Doğu Cava (Jatim)",
-     "short": "Jatim",
-     "local": "",
-     "cap": "Surabaya",
-     "reg": "jawa",
-     "cue": ""
-    },
-    {
-     "id": "bali",
-     "name": "Bali",
-     "short": "Bali",
-     "local": "",
-     "cap": "Denpasar",
-     "reg": "balint",
-     "cue": "Bali yazılı tabelalar, ortadan bölünmüş tapınak kapıları (candi bentar) ve basamaklı pirinç terasları."
-    },
-    {
-     "id": "nusa-tenggara-barat",
-     "name": "Batı Nusa Tenggara (NTB)",
-     "short": "NTB",
-     "local": "",
-     "cap": "Mataram",
-     "reg": "balint",
-     "cue": "Sumbawa'da kuru savan: otlak, seyrek ağaç, sığır ve uzakta Tambora."
-    },
-    {
-     "id": "nusa-tenggara-timur",
-     "name": "Doğu Nusa Tenggara (NTT)",
-     "short": "NTT",
-     "local": "",
-     "cap": "Kupang",
-     "reg": "balint",
-     "cue": "Kuru savan ve seyrek ağaçlı otlaklar (Sumba, Timor, Flores)."
-    },
-    {
-     "id": "kalimantan-barat",
-     "name": "Batı Kalimantan (Kalbar)",
-     "short": "Kalbar",
-     "local": "",
-     "cap": "Pontianak",
-     "reg": "kalimantan",
-     "cue": "Dayak uzun evleri (betang) ve yağ palmiyesi plantasyonları."
-    },
-    {
-     "id": "kalimantan-tengah",
-     "name": "Orta Kalimantan (Kalteng)",
-     "short": "Kalteng",
-     "local": "",
-     "cap": "Palangka Raya",
-     "reg": "kalimantan",
-     "cue": "Kazıklar üstünde çok uzun tek çatılı Dayak evleri (betang) ve geniş yağ palmiyesi plantasyonları."
-    },
-    {
-     "id": "kalimantan-selatan",
-     "name": "Güney Kalimantan (Kalsel)",
-     "short": "Kalsel",
-     "local": "",
-     "cap": "Banjarbaru / Banjarmasin",
-     "reg": "kalimantan",
-     "cue": "Ortasında yükselen dik çatı bölümü olan ahşap Banjar evleri (bubungan tinggi)."
-    },
-    {
-     "id": "kalimantan-timur",
-     "name": "Doğu Kalimantan (Kaltim)",
-     "short": "Kaltim",
-     "local": "",
-     "cap": "Samarinda",
-     "reg": "kalimantan",
-     "cue": "Geniş yağ palmiyesi plantasyonları ve nehir boyu yerleşimler."
-    },
-    {
-     "id": "sulawesi-utara",
-     "name": "Kuzey Sulawesi (Sulut)",
-     "short": "Sulut",
-     "local": "",
-     "cap": "Manado",
-     "reg": "sulawesi",
-     "cue": ""
-    },
-    {
-     "id": "gorontalo",
-     "name": "Gorontalo",
-     "short": "Gorontalo",
-     "local": "",
-     "cap": "Gorontalo",
-     "reg": "sulawesi",
-     "cue": ""
-    },
-    {
-     "id": "sulawesi-tengah",
-     "name": "Orta Sulawesi (Sulteng)",
-     "short": "Sulteng",
-     "local": "",
-     "cap": "Palu",
-     "reg": "sulawesi",
-     "cue": ""
-    },
-    {
-     "id": "sulawesi-barat",
-     "name": "Batı Sulawesi (Sulbar)",
-     "short": "Sulbar",
-     "local": "",
-     "cap": "Mamuju",
-     "reg": "sulawesi",
-     "cue": ""
-    },
-    {
-     "id": "sulawesi-selatan",
-     "name": "Güney Sulawesi (Sulsel)",
-     "short": "Sulsel",
-     "local": "",
-     "cap": "Makassar",
-     "reg": "sulawesi",
-     "cue": "Makassar'da Lontara yazılı tabelalar; Toraja'da tekne çatılı tongkonan, kıyıda katlı alınlıklı Bugis evleri."
-    },
-    {
-     "id": "sulawesi-tenggara",
-     "name": "Güneydoğu Sulawesi (Sultra)",
-     "short": "Sultra",
-     "local": "",
-     "cap": "Kendari",
-     "reg": "sulawesi",
-     "cue": ""
-    },
-    {
-     "id": "maluku",
-     "name": "Maluku",
-     "short": "Maluku",
-     "local": "",
-     "cap": "Ambon",
-     "reg": "malpap",
-     "cue": ""
-    },
-    {
-     "id": "maluku-utara",
-     "name": "Kuzey Maluku (Malut)",
-     "short": "Malut",
-     "local": "",
-     "cap": "Sofifi / Ternate",
-     "reg": "malpap",
-     "cue": ""
-    },
-    {
-     "id": "papua-barat",
-     "name": "Batı Papua",
-     "short": "Papua B.",
-     "local": "",
-     "cap": "Manokwari",
-     "reg": "malpap",
-     "cue": ""
-    },
-    {
-     "id": "papua",
-     "name": "Papua",
-     "short": "Papua",
-     "local": "",
-     "cap": "Jayapura",
-     "reg": "malpap",
-     "cue": "Dağ bölgesinde yuvarlak, saz kubbe çatılı honai evleri."
-    }
-   ],
-   "topics": [
-    {
-     "key": "yazi",
-     "navLabel": "Yazılar",
-     "icon": "langs",
-     "drillPreset": "visual",
-     "mapMode": "reg",
-     "labelMode": "short",
-     "title": "Tabeladaki yerel yazı",
-     "lead": "Endonezya'da bazı bölgelerde Latin sokak adının yanında yerel yazı da bulunur: Java, Sunda, Bali ve Lontara. Her tabelada olmaz ama görürsen bölgeyi doğrudan söyler. Fotoğraflardaki sarı kutu satırın tam yerini gösterir.",
-     "desc": "Latin adın yanındaki yerel yazıdan bölgeyi bul.",
-     "decoder": {
-      "title": "Ne gördün?",
-      "placeholder": "Örn. Java yazısı, Sunda yazısı, Lontara…",
-      "hint": "Gördüğün yazıyı yaz: hangi bölge olduğu haritada boyanır.",
-      "quizPrompt": "Bu ipucu hangi bölgede?",
-      "noHit": "Bu ipucu listede yok.",
-      "entries": [
-       {
-        "key": "Java yazısı",
-        "label": "Java yazısı (aksara Jawa) → Yogyakarta ve Orta Cava",
-        "sub": "Latin sokak adının altında ikinci satır. Yogyakarta'da Malioboro ve saray çevresinde, Orta Cava'da Solo (Surakarta) gibi şehirlerde.",
-        "keys": [
-         "java",
-         "jawa",
-         "aksara jawa",
-         "javanese",
-         "hanacaraka",
-         "yogyakarta",
-         "solo",
-         "surakarta"
-        ],
-        "ids": [
-         "yogyakarta",
-         "jawa-tengah"
-        ],
-        "main": "Java yazısı",
-        "prompt": "Latin adın altında Java yazısı hangi bölgede görülür?"
-       },
-       {
-        "key": "Sunda yazısı",
-        "label": "Sunda yazısı (aksara Sunda) → Batı Cava",
-        "sub": "Bandung ve Bogor sokak tabelalarında Latin adın altında.",
-        "keys": [
-         "sunda",
-         "aksara sunda",
-         "sundanese",
-         "bandung",
-         "bogor",
-         "braga"
-        ],
-        "ids": [
-         "jawa-barat"
-        ],
-        "main": "Sunda yazısı",
-        "prompt": "Latin adın altında Sunda yazısı hangi bölgede görülür?"
-       },
-       {
-        "key": "Bali yazısı",
-        "label": "Bali yazısı (aksara Bali) → Bali",
-        "sub": "Latin yazının yanında Bali yazısı. Resmî düzene göre Latin yazının üstüne konur (2018 tarihli Bali yönetmeliği); eski tabelalarda altta da görülür.",
-        "keys": [
-         "bali",
-         "aksara bali",
-         "balinese"
-        ],
-        "ids": [
-         "bali"
-        ],
-        "main": "Bali yazısı",
-        "prompt": "Latin adın yanında Bali yazısı hangi bölgede görülür?"
-       },
-       {
-        "key": "Lontara",
-        "label": "Lontara yazısı → Güney Sulawesi",
-        "sub": "Latin başlığın altında sivri, birbirinden kopuk işaretler. Makassar çevresinde.",
-        "keys": [
-         "lontara",
-         "aksara lontara",
-         "makassar"
-        ],
-        "ids": [
-         "sulawesi-selatan"
-        ],
-        "main": "Lontara",
-        "prompt": "Lontara yazısı hangi bölgede görülür?"
-       }
-      ]
-     },
-     "flows": [
-      {
-       "title": "Latin adın altına ya da üstüne bak",
-       "body": "Sokak adının (Jl. …) altında ya da üstünde ikinci bir yazı satırı var mı? Varsa bu yerel yazıdır ve en güçlü ipucudur. Java yazısı Yogyakarta ve Solo, Sunda yazısı Bandung ve Bogor, Bali yazısı Bali, Lontara Makassar çevresi."
-      },
-      {
-       "title": "Harfleri değil yeri ayırt et",
-       "body": "Java, Sunda ve Bali yazıları ilk bakışta yakın görünür. Harfe takılmadan tabelanın bulunduğu bölgeye bak; Lontara sivri ve kopuk işaretleriyle daha kolay ayrılır."
-      }
-     ],
-     "rulesTitle": "Karışabilecekler",
-     "rules": [
-      {
-       "title": "Yerel yazılar birbirine benzer görünür",
-       "ids": [
-        "yogyakarta",
-        "jawa-tengah",
-        "jawa-barat",
-        "bali",
-        "sulawesi-selatan"
-       ],
-       "body": "Java, Sunda ve Bali yazıları ilk bakışta yakın görünebilir. Harfe güvenmeden önce tabelanın yerine bak: bölgeyi esas belirleyen odur. Lontara ise sivri ve kopuk işaretleriyle daha kolay ayrılır.",
-       "traps": [
-        [
-         "Java yazısı",
-         "Yogyakarta, Solo"
-        ],
-        [
-         "Sunda yazısı",
-         "Bandung, Bogor"
-        ],
-        [
-         "Bali yazısı",
-         "Bali"
-        ],
-        [
-         "Lontara",
-         "Makassar"
-        ]
-       ]
-      }
-     ],
-     "visualsTitle": "Fotoğraflı ipuçları ",
-     "visuals": [
-      {
-       "id": "v-jawa",
-       "title": "Yogyakarta ve Solo: Java yazısı",
-       "badge": "Java",
-       "set": "id-jawa",
-       "ids": [
-        "yogyakarta",
-        "jawa-tengah"
-       ],
-       "sub": "Latin sokak adının altında ikinci satır olarak Java yazısı. Sarı kutu o satırı gösterir.",
-       "tags": [
-        "Jl. + Java yazısı"
-       ]
-      },
-      {
-       "id": "v-sunda",
-       "title": "Bandung ve Bogor: Sunda yazısı",
-       "badge": "Sunda",
-       "set": "id-sunda",
-       "ids": [
-        "jawa-barat"
-       ],
-       "sub": "Batı Cava'da da Latin adın altında yerel yazı var; harfler Java yazısından farklıdır.",
-       "tags": [
-        "Jl. + Sunda yazısı"
-       ]
-      },
-      {
-       "id": "v-bali",
-       "title": "Bali: Bali yazısı",
-       "badge": "Bali",
-       "set": "id-bali",
-       "ids": [
-        "bali"
-       ],
-       "sub": "Bali yazısı bazı tabelalarda Latin satırın altında (ilk fotoğraf), bazılarında üstünde (ikinci fotoğraf) durur.",
-       "tags": [
-        "Bali yazısı"
-       ]
-      },
-      {
-       "id": "v-lontara",
-       "title": "Makassar: Lontara yazısı",
-       "badge": "Lontara",
-       "set": "id-lontara",
-       "ids": [
-        "sulawesi-selatan"
-       ],
-       "sub": "Güney Sulawesi'nin yerel yazısı: Latin başlığın altında sivri, birbirinden kopuk işaretler.",
-       "tags": [
-        "Lontara"
-       ]
-      }
-     ],
-     "practice": "visual"
-    },
-    {
-     "key": "yerel",
-     "navLabel": "Bölgesel görünüm",
-     "icon": "camera",
-     "drillPreset": "visual",
-     "mapMode": "reg",
-     "labelMode": "short",
-     "title": "Bölgeyi gösteren ev ve doğa",
-     "lead": "Endonezya'da yazı yoksa bölgeyi çoğu zaman ev biçimi ve doğa söyler. Sumatra'da boynuz ve eyer çatılar, Kalimantan'da kazıklar üstünde uzun Dayak ve Banjar evleri ile bitmeyen yağ palmiyesi, Sulawesi'de Bugis ve Toraja evleri, Bali'de teraslar ve tapınak kapıları, Papua'da saz kubbe honai, doğu adalarda kuru savan. Önce doğaya (palmiye, savan, teras), sonra yapıya bak.",
-     "desc": "Ev biçiminden ve doğadan bölgeyi bul.",
-     "decoder": {
-      "title": "Ne gördün?",
-      "placeholder": "Örn. gonjong, betang, yağ palmiyesi, honai, savan…",
-      "hint": "Gördüğün ipucunu yaz: hangi bölge olduğu haritada boyanır.",
-      "quizPrompt": "Bu ipucu hangi bölgede?",
-      "noHit": "Bu ipucu listede yok.",
-      "entries": [
-       {
-        "key": "Boynuz çatı",
-        "label": "Boynuz gibi sivri çatı (gonjong) → Batı Sumatra",
-        "sub": "Rumah gadang: çatı uçları ayrı ayrı yukarı sivrilir. Padang'da kamu binalarının çoğunda da bu çatı görülür.",
-        "keys": [
-         "gonjong",
-         "bagonjong",
-         "rumah gadang",
-         "minangkabau",
-         "boynuz",
-         "padang"
-        ],
-        "ids": [
-         "sumatera-barat"
-        ],
-        "main": "Boynuz çatı",
-        "prompt": "Boynuz gibi sivri çatılı evler hangi bölgede?"
-       },
-       {
-        "key": "Eyer çatı",
-        "label": "Eyer gibi çökük dev çatı (rumah bolon) → Kuzey Sumatra",
-        "sub": "Toba Batak evi: ortası çökük, iki ucu yukarı kalkık büyük çatı; ev kazıklar üzerindedir.",
-        "keys": [
-         "rumah bolon",
-         "bolon",
-         "batak",
-         "toba",
-         "eyer"
-        ],
-        "ids": [
-         "sumatera-utara"
-        ],
-        "main": "Eyer çatı",
-        "prompt": "Eyer gibi çökük dev çatılı evler hangi bölgede?"
-       },
-       {
-        "key": "Tekne çatı",
-        "label": "Tekne biçimli çatı (tongkonan) → Toraja, Güney Sulawesi",
-        "sub": "Tek parça, tekne gibi iki ucu yukarı kalkık çatı.",
-        "keys": [
-         "tongkonan",
-         "toraja",
-         "tekne"
-        ],
-        "ids": [
-         "sulawesi-selatan"
-        ],
-        "main": "Tekne çatı",
-        "prompt": "Tekne biçimli çatılı evler hangi bölgede?"
-       },
-       {
-        "key": "Bölünmüş kapı",
-        "label": "Ortadan bölünmüş taş kapı (candi bentar) → Bali",
-        "sub": "İki yarım kule, arası açık: Bali Hindu tapınaklarının girişi.",
-        "keys": [
-         "candi bentar",
-         "pura",
-         "tapınak",
-         "kapı",
-         "kule"
-        ],
-        "ids": [
-         "bali"
-        ],
-        "main": "Bölünmüş kapı",
-        "prompt": "Ortadan ikiye bölünmüş taş kapı hangi bölgenin işaretidir?"
-       },
-       {
-        "key": "Saz kubbe ev",
-        "label": "Yuvarlak, saz kubbe çatılı ev (honai) → Papua dağ bölgesi",
-        "sub": "Honai: yuvarlak plan, tahta ya da örme duvar ve yere kadar inen kalın saz çatı. Papua yaylalarında (Baliem Vadisi, Wamena çevresi) köylerde görülür; kıyı Papua'sında ve ada genelinde yoktur.",
-        "keys": [
-         "honai",
-         "kubbe ev",
-         "saz ev",
-         "papua",
-         "baliem",
-         "wamena",
-         "yuvarlak ev"
-        ],
-        "ids": [
-         "papua"
-        ],
-        "main": "Saz kubbe ev",
-        "prompt": "Yuvarlak plan, saz kubbe çatılı honai evleri hangi bölgenin işaretidir?"
-       },
-       {
-        "key": "Betang",
-        "label": "Kazıklar üstünde çok uzun tek çatılı ev (betang) → Orta Kalimantan ve Dayak bölgesi",
-        "sub": "Dayak halkının uzun evi: kazıklar üstünde yükseltilmiş, onlarca metre uzun, tek çatı altında birçok aile. Fotoğraflar Orta Kalimantan'dan; Batı Kalimantan'da da betang vardır.",
-        "keys": [
-         "betang",
-         "dayak",
-         "uzun ev",
-         "longhouse",
-         "kalimantan",
-         "borneo"
-        ],
-        "ids": [
-         "kalimantan-tengah",
-         "kalimantan-barat"
-        ],
-        "main": "Betang",
-        "prompt": "Kazıklar üstünde çok uzun tek çatılı Dayak evi (betang) hangi bölgelerde görülür?"
-       },
-       {
-        "key": "Banjar evi",
-        "label": "Dik, yükselen orta çatılı ahşap ev (bubungan tinggi) → Güney Kalimantan",
-        "sub": "Banjar halkının geleneksel evi: ahşap, kazıklar üstünde, ortada yukarı yükselen sivri çatı bölümü. Güney Kalimantan'da Martapura ve Hulu Sungai çevresi.",
-        "keys": [
-         "banjar",
-         "bubungan tinggi",
-         "banjarmasin",
-         "martapura",
-         "kalsel"
-        ],
-        "ids": [
-         "kalimantan-selatan"
-        ],
-        "main": "Banjar evi",
-        "prompt": "Ortasında yükselen sivri çatılı Banjar evi hangi bölgenin işaretidir?"
-       },
-       {
-        "key": "Bugis evi",
-        "label": "Kazıklar üstünde yükseltilmiş, katlı alınlıklı ahşap ev → Güney Sulawesi kıyısı",
-        "sub": "Bugis-Makassar evi (rumah panggung): ahşap, kazıklar üstünde, ön cephede katlı üçgen alınlık. Güney Sulawesi'de Bulukumba, Bone, Makassar çevresinde.",
-        "keys": [
-         "bugis",
-         "bugis-makassar",
-         "rumah panggung",
-         "panggung",
-         "bulukumba",
-         "makassar",
-         "bone"
-        ],
-        "ids": [
-         "sulawesi-selatan"
-        ],
-        "main": "Bugis evi",
-        "prompt": "Kazıklar üstünde yükseltilmiş, katlı alınlıklı Bugis evi hangi bölgenin işaretidir?"
-       },
-       {
-        "key": "Yağ palmiyesi",
-        "label": "Yol boyunca uzayan yağ palmiyesi plantasyonları → Sumatra ve Kalimantan",
-        "sub": "Sıralı yağ palmiyeleri (kelapa sawit) Endonezya'nın en yaygın tarım görüntülerinden biridir; Sumatra (Riau, Jambi, Sumatra Selatan, Kuzey Sumatra) ve Kalimantan'da kilometrelerce sürer. Java'da ve doğuda seyrektir.",
-        "keys": [
-         "sawit",
-         "yağ palmiyesi",
-         "palmiye",
-         "plantasyon",
-         "palm oil",
-         "kelapa sawit"
-        ],
-        "ids": [
-         "riau",
-         "jambi",
-         "sumatera-selatan",
-         "sumatera-utara",
-         "kalimantan-tengah",
-         "kalimantan-barat",
-         "kalimantan-timur"
-        ],
-        "main": "Yağ palmiyesi",
-        "prompt": "Kilometrelerce süren yağ palmiyesi plantasyonları en çok hangi bölgelerde görülür?"
-       },
-       {
-        "key": "Kurak savan",
-        "label": "Kuru otlak ve seyrek ağaçlı savan → Nusa Tenggara (Sumbawa, Sumba, Timor)",
-        "sub": "Doğuya gittikçe yağış azalır: yeşil orman yerine otlak, dağınık ağaç ve sığır sürüleri görülür. Fotoğraflar Dompu (Sumbawa); Sumba ve Timor'da da benzer savan vardır. Sumatra ve Kalimantan'ın bitişik yağmur ormanından belirgin biçimde ayrılır.",
-        "keys": [
-         "savan",
-         "savana",
-         "otlak",
-         "kurak",
-         "sumbawa",
-         "dompu",
-         "nusa tenggara",
-         "sumba",
-         "timor"
-        ],
-        "ids": [
-         "nusa-tenggara-barat",
-         "nusa-tenggara-timur"
-        ],
-        "main": "Kurak savan",
-        "prompt": "Kuru otlak ve seyrek ağaçlı savan görüntüsü hangi bölgenin işaretidir?"
-       },
-       {
-        "key": "Pirinç terası",
-        "label": "Basamaklı su dolu pirinç terasları → Bali (ve Java dağlık kesimleri)",
-        "sub": "Yamaca basamak basamak oyulmuş, su dolu çeltik tarlaları. Fotoğraf Ubud çevresinden (Bali); Java'nın dağlık kesimlerinde de teras görülür, ama Bali'de hindistan cevizi palmiyeleriyle birlikte tipiktir.",
-        "keys": [
-         "teras",
-         "pirinç",
-         "sawah",
-         "tegalalang",
-         "ubud",
-         "ceviz palmiyesi"
-        ],
-        "ids": [
-         "bali"
-        ],
-        "main": "Pirinç terası",
-        "prompt": "Basamaklı su dolu pirinç terasları hangi bölgenin işaretidir?"
-       }
-      ]
-     },
-     "flows": [
-      {
-       "title": "Önce doğaya bak",
-       "body": "Kilometrelerce yağ palmiyesi: Sumatra ya da Kalimantan. Basamaklı su dolu teras: Bali (Java dağlarında da olur). Kuru otlak ve seyrek ağaç: Nusa Tenggara. Yoğun yağmur ormanı ve nehir kıyısı yerleşimi: Kalimantan, Papua kıyısı."
-      },
-      {
-       "title": "Sonra yapıya bak",
-       "body": "Boynuz çatı: Batı Sumatra. Eyer çatı: Kuzey Sumatra. Tekne çatı: Toraja. Katlı alınlıklı kazık ev: Bugis, Güney Sulawesi kıyısı. Çok uzun tek çatılı kazık ev: Dayak betang (Kalimantan). Ortada yükselen dik çatı: Banjar. Yuvarlak saz kubbe: Papua dağ bölgesi. Bölünmüş taş kapı: Bali."
-      },
-      {
-       "title": "Kalimantan ve Sulawesi evlerini ayır",
-       "body": "İkisi de kazıklar üstünde ahşap evdir. Çok uzun tek çatı ve Dayak süsleri: Kalimantan. Katlı üçgen alınlıklı ev: Bugis. Ortada yükselen sivri çatı: Banjar (Güney Kalimantan)."
-      }
-     ],
-     "rulesTitle": "Karışabilecekler",
-     "rules": [
-      {
-       "title": "Üç çatı, üç farklı bölge",
-       "ids": [
-        "sumatera-barat",
-        "sumatera-utara",
-        "sulawesi-selatan"
-       ],
-       "body": "Üçü de yukarı kalkan çatıdır ama biçimleri farklıdır; fotoğraflara bakıp ayırt et.",
-       "traps": [
-        [
-         "Birkaç ayrı sivri boynuz",
-         "Batı Sumatra (gonjong)"
-        ],
-        [
-         "Ortası çökük tek dev eyer çatı",
-         "Kuzey Sumatra (Toba Batak)"
-        ],
-        [
-         "Tek parça tekne gibi çatı",
-         "Toraja, Güney Sulawesi (tongkonan)"
-        ]
-       ]
-      },
-      {
-       "title": "Kazık üstünde ahşap ev: Kalimantan mı Sulawesi mi?",
-       "ids": [
-        "kalimantan-tengah",
-        "kalimantan-selatan",
-        "sulawesi-selatan"
-       ],
-       "body": "Üçü de kazıklar üstünde yükseltilmiş ahşap evdir. Çatı biçimine bak.",
-       "traps": [
-        [
-         "Çok uzun, tek çatılı ev",
-         "Dayak betang: Orta Kalimantan"
-        ],
-        [
-         "Ortada yükselen dik çatı bölümü",
-         "Banjar evi: Güney Kalimantan"
-        ],
-        [
-         "Ön cephede katlı üçgen alınlık",
-         "Bugis evi: Güney Sulawesi"
-        ]
-       ]
-      },
-      {
-       "title": "Palmiye mi, savan mı?",
-       "ids": [
-        "riau",
-        "jambi",
-        "kalimantan-tengah",
-        "nusa-tenggara-barat",
-        "nusa-tenggara-timur"
-       ],
-       "body": "Batıdaki ve Kalimantan'daki yeşil, nemli plantasyon ile doğudaki kuru otlak karıştırılmaz: yağmur doğuya doğru azalır.",
-       "traps": [
-        [
-         "Sıra sıra yağ palmiyesi",
-         "Sumatra ya da Kalimantan"
-        ],
-        [
-         "Kuru otlak, seyrek ağaç, sığır",
-         "Nusa Tenggara (Sumbawa, Sumba, Timor)"
-        ]
-       ]
-      }
-     ],
-     "visualsTitle": "Nasıl görünür? ",
-     "visuals": [
-      {
-       "id": "v-gadang",
-       "title": "Batı Sumatra: boynuz çatılı ev",
-       "badge": "Gonjong",
-       "set": "id-gadang",
-       "ids": [
-        "sumatera-barat"
-       ],
-       "sub": "Rumah gadang: çatı uçları boynuz gibi yukarı sivrilir. Padang'da kamu binalarında da görülür.",
-       "tags": [
-        "gonjong"
-       ]
-      },
-      {
-       "id": "v-bolon",
-       "title": "Kuzey Sumatra: Toba Batak evi",
-       "badge": "Bolon",
-       "set": "id-bolon",
-       "ids": [
-        "sumatera-utara"
-       ],
-       "sub": "Rumah bolon: kazıklar üzerinde, eyer gibi çökük dev çatı.",
-       "tags": [
-        "rumah bolon"
-       ]
-      },
-      {
-       "id": "v-tongkonan",
-       "title": "Toraja: tekne çatılı ev",
-       "badge": "Tongkonan",
-       "set": "id-tongkonan",
-       "ids": [
-        "sulawesi-selatan"
-       ],
-       "sub": "Tongkonan: iki ucu yukarı kalkık, tekne biçimli çatı.",
-       "tags": [
-        "tongkonan"
-       ]
-      },
-      {
-       "id": "v-pura",
-       "title": "Bali: bölünmüş tapınak kapısı",
-       "badge": "Pura",
-       "set": "id-pura",
-       "ids": [
-        "bali"
-       ],
-       "sub": "Candi bentar: ortadan ikiye ayrılmış kule çifti, Bali Hindu tapınaklarının girişi.",
-       "tags": [
-        "candi bentar"
-       ]
-      },
-      {
-       "id": "v-honai",
-       "title": "Papua dağ köyü: honai",
-       "badge": "Honai",
-       "set": "id-honai",
-       "ids": [
-        "papua"
-       ],
-       "sub": "Yuvarlak plan, kalın saz kubbe çatı. Fotoğraflar Papua yaylalarından (Baliem Vadisi ve Yali bölgesi).",
-       "tags": [
-        "honai",
-        "Papua"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-betang",
-       "title": "Orta Kalimantan: Dayak betang evi",
-       "badge": "Betang",
-       "set": "id-betang",
-       "ids": [
-        "kalimantan-tengah",
-        "kalimantan-barat"
-       ],
-       "sub": "Kazıklar üstünde, tek çatı altında çok uzun ahşap ev. Her iki fotoğraf Orta Kalimantan'dan.",
-       "tags": [
-        "betang",
-        "Dayak"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-banjar",
-       "title": "Güney Kalimantan: Banjar evi",
-       "badge": "Banjar",
-       "set": "id-banjar",
-       "ids": [
-        "kalimantan-selatan"
-       ],
-       "sub": "Ortasında yükselen dik çatı bölümü olan ahşap ev (bubungan tinggi).",
-       "tags": [
-        "Banjar",
-        "bubungan tinggi"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-bugis",
-       "title": "Güney Sulawesi: Bugis evi",
-       "badge": "Bugis",
-       "set": "id-bugis",
-       "ids": [
-        "sulawesi-selatan"
-       ],
-       "sub": "Kazıklar üstünde yükseltilmiş ahşap ev; ön cephede katlı üçgen alınlık.",
-       "tags": [
-        "Bugis",
-        "rumah panggung"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-sawit",
-       "title": "Sumatra: yağ palmiyesi plantasyonu",
-       "badge": "Sawit",
-       "set": "id-sawit",
-       "ids": [
-        "riau",
-        "jambi",
-        "sumatera-selatan",
-        "sumatera-utara",
-        "kalimantan-tengah",
-        "kalimantan-barat",
-        "kalimantan-timur"
-       ],
-       "sub": "Yol kenarlarında kilometrelerce palmiye. Fotoğraflar Güney Sumatra'dan; aynı görüntü Kalimantan'da da vardır.",
-       "tags": [
-        "sawit",
-        "palmiye"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-savan",
-       "title": "Sumbawa: kuru savan",
-       "badge": "Savan",
-       "set": "id-savan",
-       "ids": [
-        "nusa-tenggara-barat",
-        "nusa-tenggara-timur"
-       ],
-       "sub": "Otlak, seyrek ağaç, sığır ve uzakta volkan. Fotoğraflar Dompu'dan (Sumbawa); Nusa Tenggara'nın kurak adalarının tipik görünümü.",
-       "tags": [
-        "savan",
-        "Nusa Tenggara"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "v-teras",
-       "title": "Bali: pirinç terasları",
-       "badge": "Teras",
-       "set": "id-teras",
-       "ids": [
-        "bali"
-       ],
-       "sub": "Su dolu basamaklı çeltik tarlaları, hindistan cevizi palmiyeleri. Fotoğraf Tegalalang, Ubud.",
-       "tags": [
-        "teras",
-        "Bali"
-       ],
-       "quiz": false
-      }
-     ],
-     "practice": "visual"
-    }
-   ]
-   });
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

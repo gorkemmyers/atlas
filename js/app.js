@@ -1,5 +1,5 @@
-/* app.js — kabuk: üst bölge sekmeleri, bölgenin çalışma alanı çubuğu, yönlendirme, tema, yazı tipi.
-   Adresler: #ana (ana sayfa) · #<bölge> (genel bakış) · #<bölge>-<alan> (ör. #vietnam-pratik). Bölgeler regions.js'te. */
+/* app.js — kabuk: tek üst çubuk (marka, ülke seçici, ülkenin sekmeleri, araçlar), yönlendirme, tema.
+   Adresler: #ana · #gunluk (günün turu) · #<ülke> (ülke sayfası) · #<ülke>-<alan> (ör. #vietnam-pratik). Ülkeler regions.js'te. */
 (function (g) {
   'use strict';
   var U = g.U, UI = g.UI, Store = g.Store, R = g.Regions, h = U.h;
@@ -42,7 +42,7 @@
       rid = rid || (app.region && app.region.id);
       return '#' + (rid ? R.hash(rid, sid) : 'ana');
     },
-    /* açık bölgenin Öğren (Keşfet + konular) şeridi: alt çubuk 5 sekmede kalır, konular burada gezilir */
+    /* açık ülkenin Öğren şeridi (Harita + konular): ana sekmeler 5'te kalır, konular burada gezilir */
     topics: function () {
       var r = app.region;
       if (!r) return null;
@@ -98,64 +98,28 @@
     applyMode();
   }
 
-  var appEl, brandEl, viewEl, regionsEl, switchBtn, quickWrap, tabsEl, themeBtn, pickEl = null, mounted = null, builtFor = undefined;
+  var appEl, brandEl, viewEl, switchBtn, tabsEl, themeBtn, pickEl = null, mounted = null, builtFor = undefined;
 
-  /* ---- bölge sekmeleri ve ölçeklenebilir seçici ---- */
+  /* ---- ülke seçici ---- */
   function badge(r) { return h('i', { 'class': 'rbadge tone-' + r.tone }, r.code); }
   function regionHaystack(r) {
     return U.fold([r.name, r.short, r.code, r.area, r.line, r.blurb]
       .concat((r.sections || []).map(function (s) { return s.label + ' ' + (s.desc || ''); })).join(' '));
   }
-  function orderedOthers(curRegion) {
-    var rec = Array.isArray(Store.data.set.recent) ? Store.data.set.recent : [];
-    var seen = {}, out = [];
-    if (curRegion) seen[curRegion.id] = 1;
-    rec.forEach(function (id) {
-      var r = R.byId[id];
-      if (r && !seen[r.id]) { seen[r.id] = 1; out.push(r); }
-    });
-    R.list.forEach(function (r) {
-      if (!seen[r.id]) { seen[r.id] = 1; out.push(r); }
-    });
-    return out;
-  }
-  function buildRegions() {
+  function buildSwitch() {
     switchBtn = h('button', {
-      type: 'button', 'class': 'rswitch', id: 'region-pick',
-      'aria-haspopup': 'dialog', 'aria-label': 'Bölge seç veya değiştir',
+      type: 'button', 'class': 'rswitch', id: 'region-pick', 'aria-haspopup': 'dialog',
       onclick: function () { openPicker(); }
     });
-    quickWrap = h('div', { 'class': 'rquick', 'aria-label': 'Hızlı geçiş' });
-    regionsEl = h('nav', { 'class': 'regions', 'aria-label': 'Bölge geçişi' }, switchBtn, quickWrap);
-    watchStrip(quickWrap);
-    return regionsEl;
+    return h('nav', { 'class': 'regions', 'aria-label': 'Ülke seçimi' }, switchBtn);
   }
   function paintSwitch(region) {
     U.clear(switchBtn);
     switchBtn.className = 'rswitch' + (region ? ' on tone-' + region.tone : '');
-    if (region) {
-      switchBtn.appendChild(badge(region));
-      switchBtn.appendChild(h('span', { 'class': 'rswitch-txt' }, region.short));
-      switchBtn.title = region.name + ' — başka bölge seç';
-    } else {
-      switchBtn.appendChild(h('span', { 'class': 'rbadge rbadge-home', 'aria-hidden': 'true' }, UI.icon('compass', 15)));
-      switchBtn.appendChild(h('span', { 'class': 'rswitch-txt' }, 'Bölgeler (' + R.list.length + ')'));
-      switchBtn.title = 'Tüm bölgeler ve arama';
-    }
-    switchBtn.appendChild(UI.icon('chevd', 14));
-  }
-  function paintQuick(region) {
-    U.clear(quickWrap);
-    var list = orderedOthers(region);
-    var maxQuick = R.list.length <= 5 ? list.length : 4;
-    list.slice(0, maxQuick).forEach(function (r) {
-      quickWrap.appendChild(h('a', { 'class': 'rtab tone-' + r.tone, href: '#' + r.id, 'data-id': r.id, title: r.name },
-        h('i', { 'class': 'rdot', 'aria-hidden': 'true' }), h('span', { 'class': 'rname' }, r.short)));
-    });
-    if (list.length > maxQuick) {
-      quickWrap.appendChild(h('button', { type: 'button', 'class': 'rtab rtab-more', onclick: function () { openPicker({ focusSearch: true }); } },
-        '+' + (list.length - maxQuick) + ' diğer'));
-    }
+    switchBtn.appendChild(region ? badge(region) : UI.icon('globe', 22));
+    switchBtn.appendChild(h('span', { 'class': 'rswitch-txt' }, region ? region.short : 'Ülke seç'));
+    switchBtn.setAttribute('aria-label', region ? region.name + ', başka ülke seç' : 'Ülke seç');
+    switchBtn.appendChild(UI.icon('chevd', 16));
   }
   /* kaydırılabilir şerit: kırpılan kenarda solma + etkin sekmeyi görünür tut (UI.seg ile aynı mantık) */
   function watchStrip(el) {
@@ -168,7 +132,7 @@
     else g.requestAnimationFrame(function () { fade(); revealOn(el); });
   }
   function revealOn(el) {
-    var on = el.querySelector('.rtab.on, .tab.on, .tb-btn.on');
+    var on = el.querySelector('.tab.on, .tb-btn.on');
     if (!on || el.scrollWidth <= el.clientWidth + 1) return;
     var er = el.getBoundingClientRect(), br = on.getBoundingClientRect();
     if (!er.width) return;
@@ -190,79 +154,48 @@
   function openPicker(opts) {
     opts = opts || {};
     closePicker();
-    var cur = app.region ? app.region.id : 'ana';
-    var areas = R.groups();
-    var activeArea = 'all';
+    var cur = app.region ? app.region.id : 'ana', firstHref = null;
     var searchIn = h('input', {
-      type: 'search', id: 'pk-search', 'class': 'input',
-      placeholder: 'Ülke, kod veya konu ara…', autocomplete: 'off', spellcheck: 'false',
-      'aria-label': 'Bölge ara'
+      type: 'search', id: 'pk-search', 'class': 'input', placeholder: 'Ülke ya da konu ara',
+      autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Ülke ya da konu ara'
     });
     var listEl = h('div', { 'class': 'pk-list', id: 'pk-list' });
-    var areaBar = null;
-    if (areas.length > 1) {
-      areaBar = h('div', { 'class': 'pk-areas' },
-        [h('button', { type: 'button', 'class': 'chip on', 'data-area': 'all', onclick: function () { setArea('all'); } }, 'Tümü')].concat(
-          areas.map(function (gr) {
-            return h('button', { type: 'button', 'class': 'chip', 'data-area': gr.area, onclick: function () { setArea(gr.area); } }, gr.area);
-          })));
-    }
-    function setArea(a) {
-      activeArea = a;
-      if (areaBar) U.$$('.chip', areaBar).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-area') === a); });
-      renderList();
-    }
     function row(href, id, lead, name, sub, extra) {
       return h('a', { 'class': 'pk-row' + (id === cur ? ' on' : ''), href: href, 'aria-current': id === cur ? 'page' : null, onclick: closePicker },
-        lead,
-        h('span', { 'class': 'pk-t' }, h('b', {}, name), sub ? h('small', {}, sub) : null),
+        lead, h('span', { 'class': 'pk-t' }, h('b', {}, name), sub ? h('small', {}, sub) : null),
         extra ? h('span', { 'class': 'pk-meta' }, extra) : null);
     }
-    var firstMatchHref = null;
     function renderList() {
       U.clear(listEl);
       var q = U.fold(searchIn.value.trim());
-      firstMatchHref = null;
-      if (!q && activeArea === 'all') {
-        listEl.appendChild(row('#ana', 'ana', h('i', { 'class': 'rbadge rbadge-home' }, UI.icon('home', 16)), 'Ana sayfa', 'Tüm bölgeler ve özet'));
-      }
-      var shown = 0;
-      areas.forEach(function (gr) {
-        if (activeArea !== 'all' && gr.area !== activeArea) return;
+      firstHref = null;
+      if (!q) listEl.appendChild(row('#ana', 'ana', h('i', { 'class': 'rbadge rbadge-home' }, UI.icon('home', 16)), 'Ana sayfa', 'Dünya haritası ve günün turu'));
+      R.groups().forEach(function (gr) {
         var hits = gr.regions.filter(function (r) { return !q || regionHaystack(r).indexOf(q) >= 0; });
         if (!hits.length) return;
-        if (areas.length > 1 || q) listEl.appendChild(h('div', { 'class': 'pk-sec' }, gr.area));
+        listEl.appendChild(h('div', { 'class': 'pk-sec' }, gr.area));
         hits.forEach(function (r) {
-          shown++;
-          if (!firstMatchHref) firstMatchHref = '#' + r.id;
           var pr = R.progress(r);
-          var pct = pr.seen ? Math.round(pr.mean * 100) + '%' : null;
-          listEl.appendChild(row('#' + r.id, r.id, badge(r), r.name, r.line, pct));
+          if (!firstHref) firstHref = '#' + r.id;
+          listEl.appendChild(row('#' + r.id, r.id, badge(r), r.name, r.line, pr.seen ? '%' + Math.round(pr.mean * 100) : null));
         });
       });
-      if (!shown) listEl.appendChild(h('p', { 'class': 'micro pk-empty' }, 'Eşleşen bölge bulunamadı.'));
+      if (q && !firstHref) listEl.appendChild(h('p', { 'class': 'micro pk-empty' }, 'Bu aramayla eşleşen ülke yok.'));
     }
     searchIn.addEventListener('input', renderList);
     searchIn.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && firstMatchHref) { e.preventDefault(); closePicker(); location.hash = firstMatchHref; }
+      if (e.key === 'Enter' && firstHref) { e.preventDefault(); var to = firstHref; closePicker(); location.hash = to; }
     });
     renderList();
-
-    var card = h('div', { 'class': 'picker', id: 'picker-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bölge seç' },
-      h('div', { 'class': 'pk-head' },
-        h('h3', {}, 'Bölgeler', h('small', {}, ' (' + R.list.length + ')')),
+    var card = h('div', { 'class': 'picker', id: 'picker-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ülke seç' },
+      h('div', { 'class': 'pk-head' }, h('h3', {}, 'Ülkeler'),
         h('button', { type: 'button', 'class': 'icon-btn', 'aria-label': 'Kapat', onclick: closePicker }, UI.icon('x', 18))),
-      h('div', { 'class': 'search' }, UI.icon('search', 18), searchIn),
-      areaBar,
-      listEl);
+      h('div', { 'class': 'search' }, UI.icon('search', 18), searchIn), listEl);
     pickEl = h('div', { 'class': 'modal-back picker-back', onmousedown: function (e) { if (e.target === pickEl) closePicker(); } }, card);
     document.body.appendChild(pickEl);
     document.addEventListener('keydown', pickKey, true);
-    if (opts.focusSearch || (app.mode === 'wide' && R.list.length > 3)) searchIn.focus();
-    else {
-      var on = U.$('.pk-row.on', card) || U.$('.pk-row', card);
-      if (on) on.focus();
-    }
+    if (opts.focusSearch || app.mode === 'wide') searchIn.focus();
+    else { var on = U.$('.pk-row.on', card) || U.$('.pk-row', card); if (on) on.focus(); }
   }
 
   /* ---- bölgenin çalışma alanları (en fazla 5 ana sekme: Genel · Öğren · Pratik · Simülasyon · İlerleme) ---- */
@@ -295,17 +228,9 @@
     if (!region) return;
     var vis = primaryTabs(region);
     tabsEl.style.setProperty('--n', vis.length);
-    tabsEl.setAttribute('aria-label', region.name + ' çalışma alanları');
-    var prevGroup = null;
+    tabsEl.setAttribute('aria-label', region.name + ' bölümleri');
     vis.forEach(function (sx) {
-      var gstart = prevGroup && sx.group === 'train' && prevGroup !== 'train';
-      prevGroup = sx.group || prevGroup;
-      tabsEl.appendChild(h('a', {
-        'class': 'tab' + (gstart ? ' tab-sep' : ''),
-        href: sx.href,
-        'data-id': sx.id,
-        'data-group': sx.group || ''
-      }, UI.icon(sx.icon, 20), h('span', {}, sx.label)));
+      tabsEl.appendChild(h('a', { 'class': 'tab', href: sx.href, 'data-id': sx.id, 'data-group': sx.group || '' }, UI.icon(sx.icon, 22), h('span', {}, sx.label)));
     });
   }
   /* etkin alan alt çubukta hangi ana sekmeyi yakar: discover/learn → 'ogren', diğerleri kendi kimliği */
@@ -328,7 +253,6 @@
       lastLearnByRegion[region.id] = sec.id;
     }
     paintSwitch(region);
-    paintQuick(region);
     if (builtFor !== (region ? region.id : null)) buildSections(region);
     if (region) {
       var lt = learnTarget(region);
@@ -343,11 +267,10 @@
     });
     tabsEl.classList.toggle('is-empty', !region);
     appEl.classList.toggle('no-subnav', !region);
-    revealOn(quickWrap);
     revealOn(tabsEl);
   }
 
-  /* “Kaldığın yerden devam et” ve hızlı bölge sırası için son gezilenleri hatırla */
+  /* “Kaldığın yer” için son açılan ekranı hatırla */
   function remember(region, sec) {
     if (!region) return;
     var rec = Array.isArray(Store.data.set.recent) ? Store.data.set.recent.filter(function (x) { return x !== region.id; }) : [];
@@ -359,12 +282,9 @@
   }
 
   var STATIC_VIEWS = {
-    kaynaklar: { view: 'sources', title: 'Kaynaklar ve atıf — Atlas' },
-    hakkimizda: { view: 'about', title: 'Hakkımızda — Atlas' },
-    gizlilik: { view: 'privacy', title: 'Gizlilik ve Çerez Politikası — Atlas' },
-    'kullanim-kosullari': { view: 'terms', title: 'Kullanım Koşulları — Atlas' },
-    iletisim: { view: 'contact', title: 'İletişim — Atlas' }
+    gunluk: { view: 'daily', title: 'Günün turu | Atlas' }
   };
+  g.PAGES_ORDER.forEach(function (id) { STATIC_VIEWS[id] = { view: 'page:' + id, title: g.PAGES[id].title + ' | Atlas' }; });
 
   function route() {
     var raw = location.hash.replace(/^#/, '');
@@ -390,13 +310,13 @@
       document.body.removeAttribute('data-region');
       document.body.removeAttribute('data-tone');
     }
-    document.title = region ? (sec.id === 'genel' ? region.name : region.short + ' — ' + sec.label) + ' — Atlas' : (staticRec ? staticRec.title : 'Atlas — GeoGuessr bölge tahmin rehberi');
+    document.title = region ? (sec.id === 'genel' ? region.name : region.short + ', ' + sec.label) + ' | Atlas' : (staticRec ? staticRec.title : 'Atlas | GeoGuessr bölge tahmini');
     remember(region, sec);
     try {
       mounted = g.Views[vname].mount(viewEl, app);
     } catch (e) {
       console.error(e);
-      viewEl.appendChild(UI.empty('Bu ekran açılamadı', String(e && e.message || e), [h('button', { type: 'button', 'class': 'btn', onclick: function () { location.reload(); } }, 'Yeniden yükle')]));
+      viewEl.appendChild(UI.empty('Bu sayfa açılamadı', 'Sayfayı yenile; düzelmezse iletişim sayfasından haber ver. (' + String(e && e.message || e) + ')', [h('button', { type: 'button', 'class': 'btn', onclick: function () { location.reload(); } }, 'Yeniden yükle')]));
     }
     app.inst = mounted;
   }
@@ -416,39 +336,33 @@
     if (!themeBtn) return;
     U.clear(themeBtn);
     var dark = isDark();
-    themeBtn.appendChild(UI.icon(dark ? 'sun' : 'moon', 18));
+    themeBtn.appendChild(UI.icon(dark ? 'sun' : 'moon', 20));
     themeBtn.setAttribute('aria-label', dark ? 'Açık temaya geç' : 'Koyu temaya geç');
     themeBtn.title = dark ? 'Açık tema' : 'Koyu tema';
   }
 
-  /* marka işareti: bölgeden bağımsız hedef (tahmin işareti) */
+  /* marka işareti: kilometre taşı (A harfi Overpass 800'den çizim) */
+  var MARK_A = 'M8.34 28 12.86 16.4H15.13L19.66 28H17.07L16.18 25.67H11.8L10.93 28ZM12.6 23.48H15.38L14.33 20.77Q14.28 20.64 14.21 20.48Q14.14 20.32 14.09 20.15Q14.03 19.99 13.99 19.86Q13.95 19.99 13.89 20.15Q13.83 20.32 13.76 20.48Q13.7 20.64 13.65 20.77Z';
   function brandMark() {
-    return U.s('svg', { 'class': 'mark', viewBox: '0 0 32 32', 'aria-hidden': 'true' },
-      U.s('circle', { cx: 16, cy: 16, r: 13, 'class': 'mark-ring' }),
-      U.s('circle', { cx: 16, cy: 16, r: 6.5, 'class': 'mark-dot' }));
-  }
-
-  function loadFonts() {
-    try {
-      var l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap';
-      document.head.appendChild(l);
-    } catch (e) { /* çevrimdışı olabilir */ }
+    return U.s('svg', { 'class': 'mark', viewBox: '0 0 28 32', 'aria-hidden': 'true' },
+      U.s('path', { 'class': 'mk-body', d: 'M1 14A13 13 0 0 1 27 14V29a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z' }),
+      U.s('path', { 'class': 'mk-cap', d: 'M1 14A13 13 0 0 1 27 14Z' }),
+      U.s('path', { 'class': 'mk-line', d: 'M1 14A13 13 0 0 1 27 14V29a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z' }),
+      U.s('path', { 'class': 'mk-a', d: MARK_A }));
   }
 
   function boot() {
     initMode();
     appEl = document.getElementById('app');
     U.clear(appEl);
-    brandEl = h('a', { 'class': 'brand', id: 'brand-home', href: '#ana', 'aria-label': 'Atlas — ana sayfa' }, brandMark(),
-      h('span', { 'class': 'brand-t' }, h('b', {}, 'Atlas'), h('small', {}, 'GeoGuessr rehberi')));
+    brandEl = h('a', { 'class': 'brand', id: 'brand-home', href: '#ana', 'aria-label': 'Atlas, ana sayfa' }, brandMark(),
+      h('span', { 'class': 'brand-t' }, h('b', {}, 'Atlas')));
     appEl.appendChild(brandEl);
-    appEl.appendChild(buildRegions());
-    tabsEl = h('nav', { 'class': 'tabs is-empty', 'aria-label': 'Çalışma alanları' });
+    appEl.appendChild(buildSwitch());
+    tabsEl = h('nav', { 'class': 'tabs is-empty', 'aria-label': 'Bölümler' });
     watchStrip(tabsEl);
     appEl.appendChild(tabsEl);
-    var findBtn = h('button', { type: 'button', 'class': 'icon-btn', id: 'btn-region-search', 'aria-label': 'Bölge ara', title: 'Bölge ara (/)', onclick: function () { openPicker({ focusSearch: true }); } }, UI.icon('search', 18));
+    var findBtn = h('button', { type: 'button', 'class': 'icon-btn', id: 'btn-region-search', 'aria-label': 'Ülke ara', title: 'Ülke ara', onclick: function () { openPicker({ focusSearch: true }); } }, UI.icon('search', 20));
     themeBtn = h('button', { type: 'button', 'class': 'icon-btn', id: 'theme-btn', onclick: function () {
       var t = isDark() ? 'light' : 'dark'; Store.data.set.theme = t; Store.save(); applyTheme(t);
     } });
@@ -472,7 +386,6 @@
     window.addEventListener('beforeunload', function () { Store.flush(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) Store.flush(); });
     route();
-    loadFonts();
     if (g.Ads && g.Ads.boot) g.Ads.boot();
   }
 

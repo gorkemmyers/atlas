@@ -80,7 +80,18 @@ def main() -> int:
     CFG_PATH.write_text(src, encoding="utf-8")
     print("Güncellendi: js/site-config.js")
 
-    subprocess.run([sys.executable, str(ROOT / "tools" / "generate_seo_pages.py")], check=True)
+    if args.domain:                       # duran sayfalar ve sitemap adresi robots.txt'ten okur
+        rb = ROOT / "robots.txt"
+        rb.write_text(re.sub(r"(Sitemap:\s*)\S+", rf"\g<1>{dom}/sitemap.xml", rb.read_text(encoding="utf-8")), encoding="utf-8")
+        print("Güncellendi: robots.txt")
+    if args.adsense is not None:          # doğrulama etiketi index.html'de durur, build-pages bütün sayfalara kopyalar
+        ix = ROOT / "index.html"
+        tag = f'<meta name="google-adsense-account" content="{cid}">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={cid}" crossorigin="anonymous"></script>\n' if cid else ""
+        ix.write_text(re.sub(r"(<!-- ADSENSE:HEAD:START -->\n).*?(<!-- ADSENSE:HEAD:END -->)", lambda m: m.group(1) + tag + m.group(2), ix.read_text(encoding="utf-8"), flags=re.S), encoding="utf-8")
+        (ROOT / "ads.txt").write_text(f"google.com, {cid[3:]}, DIRECT, f08c47fec0942fa0\n" if cid else "# AdSense kimliği alınınca tools/set_domain.py doldurur\n", encoding="utf-8")
+        print("Güncellendi: index.html, ads.txt")
+
+    subprocess.run(["node", str(ROOT / "tools" / "build-pages.cjs")], check=True)
     subprocess.run([sys.executable, str(ROOT / "tools" / "bundle.py")], check=True)
     print("Tamamlandı. Şimdi 'git add . && git commit && git push' ile canlıya alabilirsin.")
     return 0

@@ -1,22 +1,21 @@
 /* regions.js — bölge kayıt defteri.
    Yeni bölge eklemek: verisini ve ekranlarını yaz, sonra aşağıdaki LIST'e BİR kayıt ekle.
-   Üst bölge sekmeleri, ana sayfa, genel bakış ve alt çalışma alanı çubuğu bu kayıttan kurulur.
+   Ülke seçici, ana sayfa, ülke sayfası ve sekmeler bu kayıttan kurulur.
 
    Kayıt alanları
      id        kısa ASCII kimlik, tire içermez (adres: #<id> ya da #<id>-<alan>)
-     name      tam ad · short: sekmede görünen kısa ad · code: iki harfli kısaltma
-     area      ana sayfada grup başlığı (AREAS içinden)
-     tone      renk kimliği: blue · green · red · amber · violet · teal (css: --tone-*)
-     blurb     genel bakışta bir iki cümle · line: ana sayfada tek satır
-     sections  çalışma alanları; ilki her zaman 'genel' (view: 'overview'). { id, label, icon, view, desc }
-               alt çubukta bu sırayla görünür (telefonda en çok 6). İsteğe bağlı alanlar:
-                 tab     view: 'guide' için konu: 'regions' | 'area' | 'names'
-                 drill   konu sayfasındaki “Alıştır” düğmesinin açtığı Pratik ön ayarı (Bank.PRESETS kimliği)
-                 hidden  alt çubukta görünmez, adresi ve bağlantıları çalışır (Pratik, Keşfet gibi)
-                 ov      gizli olsa da genel bakıştaki listede görünür
-     plan      önerilen çalışma sırası: { title, text, to: alan kimliği, launch: ekrana verilen ön ayar }
-     keys()    bölgenin tüm tekrar öğesi anahtarları (ilerleme için)
-     geo()     silüet için harita verisi ({ bbox, m: { co, in } }); haritası yoksa null döndür, bölge kodu plakası gösterilir */
+     name      tam ad · short: üst çubuktaki kısa ad · code: iki harfli kısaltma (kilometre taşı rozeti)
+     area      ülke seçicideki grup başlığı (AREAS içinden)
+     tone      renk kimliği: blue · green · red · amber · violet · teal · indigo · rose · olive (css: --tone-*)
+     line      ana sayfadaki tek satır: hangi ipuçlarıyla çalışılıyor · blurb: ülke sayfasındaki iki cümle
+     sample    ana sayfa levhasındaki örnek (tabelada görülen kod ya da yazı)
+     kunye     ülkeyi tanımaya yarayan dört bilgi: [[ad, değer], …]
+     sections  bölümler; ilki her zaman 'genel'. { id, label, icon, view, group, desc, sample|photo }
+                 tab     konu ekranında hangi konu · drill: “Bu konuyu alıştır” düğmesinin açtığı Pratik ön ayarı
+                 hidden  şeritte görünmez, adresi çalışır
+     geo/geom  harita verisi · theme: MapView teması · fill(id): birimin renk sınıfı · uname/ushort(id): ad
+     zones()   haritadaki büyük bölgeler: [{ t: haritadaki ad, name: tam ad, cls, ids, font? }]
+     keys()    ülkenin tüm tekrar öğesi anahtarları (ilerleme için) */
 (function (g) {
   'use strict';
   var U = g.U, SRS = g.SRS, s = U.s, h = U.h;
@@ -26,62 +25,50 @@
 
   var GENEL = { id: 'genel', label: 'Genel', icon: 'home', view: 'overview', group: 'overview' };
 
-  function vnKeys() {
-    var B = g.Bank, all = [];
-    B.CATS.forEach(function (c) { c.kinds.forEach(function (k) { all = all.concat(B.itemKeys(k, {})); }); });
-    return all;
-  }
-  function asKeys() { return g.ASBank ? g.ASBank.allKeys() : []; }
-
   var LIST = [
     {
       id: 'vietnam', name: 'Vietnam', short: 'Vietnam', code: 'VN', area: 'Asya', tone: 'blue',
-      line: '63 il: bölgeler, alan kodları ve il adı mantığı',
-      blurb: 'Tabelalardaki üç ana ipucu: il adı, alan kodu ve bölge.',
-      note: { title: 'Neden 63 il, 34 değil?', text: 'Vietnam 1 Temmuz 2025’te 63 ili 34 idari birime indirdi. Street View görüntüleri, tabelalar ve telefon alan kodları bu tarihten öncesine ait olduğu için uygulama eski 63 ili kullanır.' },
+      line: 'Alan kodu, il adı, bölge',
+      blurb: 'Dükkân tabelalarının çoğunda telefon numarası yazar; numaranın başı ili verir. Adres satırındaki il adı da kuzeyi güneyden ayırır.',
+      sample: '0236', unitCount: 63, unitLabel: 'il', theme: 'vn',
+      kunye: [['Trafik', 'Sağdan akar'], ['Yazı', 'Latin: ă, đ, ơ, ư'], ['İnternet adresi', '.vn'], ['Telefon', '+84']],
+      note: { title: 'Neden 63 il, 34 değil?', text: 'Vietnam 1 Temmuz 2025’te 63 ili 34’e indirdi. Street View görüntüleri, tabelalar ve alan kodları eskiye ait olduğu için burada eski 63 il var.' },
       sections: [
         GENEL,
-        { id: 'kesfet', label: 'Keşfet', icon: 'map', view: 'explore', group: 'discover', desc: 'İl kartı, alan kodu, komşular ve ad kökü.' },
-        { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', desc: '8 bölge ve il tablosu.' },
-        { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', desc: '“02”den sonraki hane ve kod aileleri.' },
-        { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', desc: 'Bình, Quảng, Hà-… ad kuralları.' },
-        { id: 'pratik', label: 'Pratik', icon: 'target', view: 'practice', group: 'train', desc: 'Harita, şıklı ve yazılı tekrar.' },
-        { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: 'Tabela ve telefon ipucuyla haritada konum bul.' },
-        { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: 'Ustalık haritası ve zayıf noktalar.' }
+        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir il seç, kartını aç.' },
+        { id: 'bolgeler', label: 'Bölgeler', icon: 'layers', view: 'guide', tab: 'regions', drill: 'bolge', group: 'learn', desc: '8 bölgenin arazisi, bitkisi ve illeri.' },
+        { id: 'alankodlari', label: 'Alan kodları', icon: 'phone', view: 'guide', tab: 'area', drill: 'alan', group: 'learn', sample: '0236', desc: 'Numaranın başından il; 02’den sonraki hane bölgeyi verir.' },
+        { id: 'iladlari', label: 'İl adları', icon: 'tag', view: 'guide', tab: 'names', drill: 'ad', group: 'learn', sample: 'Bình', desc: 'Bình, Quảng, Hà ile başlayan adlar nerede toplanır.' },
+        { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
+        { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: '' },
+        { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: '' }
       ],
-      plan: [
-        { title: 'Haritayı keşfet', text: '63 ili bölgelere, alan kodlarına veya ad köklerine göre boya; illeri incele.', to: 'kesfet' },
-        { title: 'Bölgeleri oturt', text: 'Kuzey, Orta, Güney ve 8 bölgenin ana ipuçlarını öğren.', to: 'bolgeler' },
-        { title: 'Alan kodunu çöz', text: '02 + sonraki hane bölgeyi verir: 20x kuzeydoğu, 25x güney orta kıyı, 29x Mekong.', to: 'alankodlari' },
-        { title: 'İl adının mantığı', text: 'Bình, Quảng, Hà-, Bắc- kurallarıyla adı yerle eşleştir.', to: 'iladlari' },
-        { title: 'Pratikte pekiştir', text: 'Harita turu, alan kodları ve karma tekrarla hızlan.', to: 'pratik' },
-        { title: 'Simülasyonda sına', text: 'İpucundan ili tahmin et ve haritaya iğneyi bırak.', to: 'simulasyon' }
-      ],
-      keys: vnKeys, geo: function () { return g.VN_GEO; }
+      keys: function () { return g.Play.allKeys('vietnam'); }, geo: function () { return g.VN_GEO; }, geom: function () { return g.Geom; },
+      uname: function (id) { return g.VN_DATA.pById[id].vi; }, ushort: function (id) { return g.Bank.shortName(g.VN_DATA.pById[id]); },
+      fill: function (id) { var p = g.VN_DATA.pById[id]; return p ? 'q' + g.Bank.regIdx[p.region] : 'qn'; },
+      zones: function () { return g.VN_DATA.regions.map(function (x, i) { return { t: x.short || x.tr, name: x.tr, cls: 'q' + i, cue: x.cue, ids: g.VN_DATA.provinces.filter(function (p) { return p.region === x.id; }).map(function (p) { return p.id; }) }; }); }
     },
     {
       id: 'guneyasya', name: 'Güney Asya', short: 'Güney Asya', code: 'GA', area: 'Asya', tone: 'green',
-      line: '17 yazı, 42 yer: tabeladaki yazıdan eyaleti tahmin et',
-      blurb: 'Yazı şeklinden eyaleti ve ülkeyi ayırt et: Hindistan, Bangladeş, Nepal, Butan, Sri Lanka ve Myanmar.',
+      line: 'Tabeladaki yazıdan eyalet',
+      blurb: 'Tabeladaki yazının biçimi eyaleti büyük ölçüde verir. Hindistan’la birlikte Pakistan, Bangladeş, Nepal, Butan, Sri Lanka ve Myanmar da haritada.',
+      sample: 'தமிழ்', unitCount: 42, unitLabel: 'yer', theme: 'as',
+      kunye: [['Trafik', 'Soldan akar; Myanmar sağdan'], ['Yazı', '17 ayrı yazı'], ['İnternet adresi', '.in .pk .bd .np .bt .lk .mm'], ['Telefon', '+91 Hindistan']],
       sections: [
         GENEL,
-        { id: 'kesfet', label: 'Keşfet', icon: 'map', view: 'exploreAs', group: 'discover', desc: 'Baskın yazı, tabela örnekleri ve komşular.' },
-        { id: 'alfabe', label: 'Alfabeler', icon: 'langs', view: 'guideAs', tab: 'scripts', drill: 'yer', group: 'learn', desc: '17 yazı, 5 aile ve hızlı karar akışı.' },
-        { id: 'tabelalar', label: 'Tabelalar', icon: 'book', view: 'guideAs', tab: 'pairs', drill: 'cift', group: 'learn', desc: 'Karışan yazı çiftleri ve sınır ayrımları.' },
-        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'esy', group: 'learn', desc: '9 coğrafi kuşak ve 42 yer tablosu.' },
-        { id: 'pratik', label: 'Pratik', icon: 'target', view: 'practiceAs', group: 'train', desc: 'Yazıdan yer bul, çiftleri ayır ve harita.' },
-        { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'simAs', group: 'train', desc: 'Yerel tabela ipucuyla haritada konum bul.' },
-        { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progressAs', group: 'train', desc: 'Ustalık haritası ve zayıf noktalar.' }
+        { id: 'kesfet', label: 'Harita', icon: 'map', view: 'map', group: 'discover', desc: 'Bir eyalet seç, yazısını gör.' },
+        { id: 'alfabe', label: 'Alfabeler', icon: 'langs', view: 'guideAs', tab: 'scripts', drill: 'yer', group: 'learn', sample: 'ಕ த ক', desc: '17 yazı nasıl ayırt edilir, nerede kullanılır.' },
+        { id: 'tabelalar', label: 'Karışanlar', icon: 'book', view: 'guideAs', tab: 'pairs', drill: 'cift', group: 'learn', sample: 'తెలుగు ಕನ್ನಡ', desc: 'Birbirine benzeyen yazılar ve aralarındaki fark.' },
+        { id: 'bolgeler', label: 'Eyaletler', icon: 'layers', view: 'guideAs', tab: 'places', drill: 'harita', group: 'learn', desc: 'Hangi eyalette hangi yazı var, tablo hâlinde.' },
+        { id: 'pratik', label: 'Pratik', icon: 'target', view: 'drill', group: 'train', desc: '' },
+        { id: 'simulasyon', label: 'Simülasyon', icon: 'pin', view: 'sim', group: 'train', desc: '' },
+        { id: 'ilerleme', label: 'İlerleme', icon: 'chart', view: 'progress', group: 'train', desc: '' }
       ],
-      plan: [
-        { title: 'Haritayı keşfet', text: 'Baskın yazıya göre boyalı haritada dolaş; Hindi kuşağını ve güney dörtlüsünü gör.', to: 'kesfet' },
-        { title: 'Yazı şekillerini tanı', text: 'Üst çizgi, yuvarlaklık ve ayırt edici harflerle karar akışını öğren.', to: 'alfabe' },
-        { title: 'Benzer yazıları ayır', text: 'Bengal–Assam, Telugu–Kannada, Malayalam–Sinhala farklarını gör.', to: 'tabelalar' },
-        { title: 'Eyaletleri oturt', text: '9 kuşak ve 42 yer tablosuyla yazıları haritaya bağla.', to: 'bolgeler' },
-        { title: 'Pratikte pekiştir', text: 'Önce “Yazıdan yer bul” ve “Benzer yazıları ayır” ile yazıları haritaya bağla.', to: 'pratik', launch: { preset: 'yer' } },
-        { title: 'Simülasyonda sına', text: 'Yerel veya yol tabelasına bakıp haritaya iğneyi bırak.', to: 'simulasyon' }
-      ],
-      keys: asKeys, geo: function () { return g.AS_GEO; }
+      keys: function () { return g.Play.allKeys('guneyasya'); }, geo: function () { return g.AS_GEO; }, geom: function () { return g.ASGeom || (g.ASGeom = g.Geom.make(g.AS_GEO)); },
+      uname: function (id) { return g.AS_DATA.pById[id].en; }, ushort: function (id) { return g.AS_DATA.pById[id].short; },
+      fill: function (id) { return g.AS_DATA.pById[id] ? g.ASBank.mainCls(id) : 'qn'; },
+      /* haritada yazının adı değil kendisi görünür */
+      zones: function () { var A = g.AS_DATA; return A.SCRIPTS.map(function (x) { return { t: x.nat, name: x.tr, font: 'sp-' + x.id, cls: 's' + x.cls, ids: A.PLACES.filter(function (p) { return p.main[0] === x.id; }).map(function (p) { return p.id; }) }; }).filter(function (z) { return z.ids.length; }); }
     }
   ];
 
@@ -128,8 +115,9 @@
     }
     if (RALIAS[rid]) rid = RALIAS[rid];
     var r = byId[rid];
-    var sec = r ? section(r, sid) : null;
-    return r && sec ? { region: r, section: sec, canon: hash(r.id, sec.id) } : null;
+    /* kaldırılmış ya da yanlış yazılmış bölüm: ülkenin kendi sayfası */
+    var sec = r ? section(r, sid) || GENEL : null;
+    return r ? { region: r, section: sec, canon: hash(r.id, sec.id) } : null;
   }
 
   /* ana sayfa grupları: AREAS sırasıyla, listede olup AREAS'ta olmayanlar sona */
@@ -149,6 +137,12 @@
     return { total: keys.length, seen: SRS.seenCount(keys), mastered: mastered, mean: SRS.mean(keys) };
   }
 
+  /* ana sayfadaki levha sırası (mozaik bu sıraya göre dizilir); yeni ülke sona eklenir */
+  var ORDER = ['russia', 'vietnam', 'turkiye', 'mexico', 'guneyasya', 'brazil', 'japan', 'indonesia', 'guneykore'];
+  function order() {
+    return LIST.slice().sort(function (a, b) { var i = ORDER.indexOf(a.id), j = ORDER.indexOf(b.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+  }
+
   /* son çalışılan yer (Genel hariç) */
   function last() {
     var L = g.Store && g.Store.data.set.last;
@@ -156,20 +150,8 @@
     return p && !p.hub ? p : null;
   }
 
-  /* bölge silüeti: kıyı çizgisi dolgusu + ince iç sınırlar. Renk: --rg-c (ton sınıfından) */
-  function silhouette(r, cls) {
-    var G = r.geo && r.geo();
-    /* haritası henüz yoksa: bölge kodu, yol tabelası plakası gibi */
-    if (!G || !G.bbox || !G.m) return h('span', { 'class': 'sil sil-code' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }, h('b', {}, r.code));
-    var bb = G.bbox, w = bb[2] - bb[0], hh = bb[3] - bb[1], pad = Math.max(w, hh) * 0.03;
-    return s('svg', {
-      'class': 'sil' + (cls ? ' ' + cls : ''), viewBox: (bb[0] - pad) + ' ' + (bb[1] - pad) + ' ' + (w + 2 * pad) + ' ' + (hh + 2 * pad),
-      preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true', focusable: 'false'
-    }, s('path', { d: G.m.co, 'class': 'sil-f' }), s('path', { d: G.m['in'], 'class': 'sil-l' }));
-  }
-
   g.Regions = {
-    list: LIST, byId: byId, areas: AREAS, alias: ALIAS, hash: hash, section: section, tabs: tabs, parse: parse, groups: groups, progress: progress, last: last, silhouette: silhouette,
+    list: LIST, byId: byId, areas: AREAS, alias: ALIAS, hash: hash, section: section, tabs: tabs, parse: parse, groups: groups, progress: progress, last: last, order: order,
     genelSection: GENEL,
     addCountry: function (spec) {
       if (!spec || byId[spec.id]) return;

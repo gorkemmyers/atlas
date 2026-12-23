@@ -423,15 +423,6 @@
   add('jp-toh-1', 'Tohoku-Epco Bakagawa River Branch 180318.jpg', 'Yauchi', 'CC BY-SA 4.0',
     'Aomori, Nakadomari: Tohoku Elektrik direğinde sarı yatay levha. Solda şirket logosu, yanında hat adı 馬鹿川枝線; altında kalın dikey bir çizgi (1 rakamına benziyor).');
   /* ---- Rusya: yol numarası levhaları (Commons'taki resmî levha çizimleri, GOST R 52290-2004; fotoğraf değil, hepsi gözle görüldü) ---- */
-  add('ru-route-1', 'RU road sign 6.14.1 A.svg', 'Nikolaev_ec06ffa5', 'Public domain',
-    'Yol numarası levhası (6.14.1, GOST R 52290-2004 çizimi): mavi kare, beyaz harf ve sayı. Örnek: M5.');
-  add('ru-route-2', 'RU road sign 6.14.2 B.svg', 'Nikolaev_ec06ffa5', 'Public domain',
-    'Yol numarası levhasının oklu biçimi (6.14.2): numara solda, sağda yön oku. Örnek: M10.');
-  add('ru-route-3', 'A331-RUS.svg', 'Nima Farid', 'Public domain',
-    'Federal yol levhası çizimi: mavi zemin, beyaz çerçeve, A harfli numara (A331).');
-  add('ru-route-4', 'M11-Green-RUS.svg', 'Miko101', 'Public domain',
-    'M11 levhası çizimi: bu yolda zemin mavi değil yeşil (eski levha maviydi).');
-  S['ru-route'] = ['ru-route-1', 'ru-route-2', 'ru-route-3', 'ru-route-4'];
 
   /* ---- Güney Kore: levhalarda Hangul ad + Latin satır (hepsi gözle görüldü; yazı küçük olduğundan crop + marks) ---- */
   add('kr-border-1', 'Gyeonggi-Gangwon Border sign in Seoul-Yangyang Expwy Magok TN(Yangyyang Dir).jpg', 'Jhcbs1019', 'CC BY-SA 4.0',
@@ -485,12 +476,6 @@
     'Andhra Pradesh, NH 5: her sütunda üstte Telugu yazılı ad, ortada uzaklık sayısı, altta İngilizce ad (KAVALI 46, VIJAYAWADA 265, BALASORE 1284, KOLKATTA 1516).');
   add('in-dir-ta-1', 'NH-Coimbatore-Road-Sign.JPG', 'Rsrikanth05', 'CC BY-SA 3.0',
     'Coimbatore çevresi (Tamil Nadu): her levhada üstte Tamil, ortada Hindi (Devanagari), altta İngilizce ad (Coimbatore, Erode, Salem).');
-  add('in-mile-1', 'Milestone Balamuri Coorg Karnataka India Feb24 A7C 09388.jpg', 'Timothy A. Gonsalves', 'CC BY-SA 4.0',
-    'Balamuri (Kodagu, Karnataka): turuncu üst bant, beyaz gövdede Kannada yazısıyla yer adı ve altında uzaklık (3.31).');
-  add('in-mile-2', 'Penamaluru Mile stone.jpg', 'Usmanzaffer786', 'CC BY-SA 3.0',
-    'Penamaluru (Andhra Pradesh) mil taşı: yer adı Telugu yazısıyla, altında uzaklık sayısı (1).');
-  add('in-mile-3', 'Purana Kangra milestone.JPG', 'Vssun', 'CC BY-SA 3.0',
-    'Purana Kangra (Himachal Pradesh) mil taşı: Devanagari yazısıyla yer adı (पुराना कांगड़ा), altında sıfır noktası (0); üstte kırmızıyla yükseklik (710 metre).');
 
   /* ---- Japonya: direk gövde şeridi ve levhalar (gerçek fotoğraf; hepsi gözle görüldü) ---- */
   add('jp-wrap-1', 'Sento by Takanori Ishikawa in Kyoto.jpg', 'Takanori Ishikawa', 'CC BY 2.0',
@@ -507,7 +492,7 @@
     'А-147 yolu, 16. kilometre: mavi plakada kilometre sayısı (16), altında РОСАВТОДОР (federal yol kurumu).');
   add('ru-km-2', 'Р-256 highway (Russia) 544km (Altai Republic).jpg', 'А. В. Кузичкин', 'CC BY-SA 4.0',
     'Р-256 yolu (Altay Cumhuriyeti), 544. kilometre: yol kenarındaki direkte mavi kilometre plakası (544).');
-  S['ru-route-real'] = ['ru-route-5', 'ru-route-6'];
+  S['ru-route'] = ['ru-route-5', 'ru-route-6'];
   S['ru-km'] = ['ru-km-1', 'ru-km-2'];
 
   /* ---- Rusya: bölgesel görünümler (ahşap ev, gaz ve ısıtma borusu, sağdan direksiyon, cami, stupa, volkan; çekim yeri Commons açıklaması/kategorisiyle doğrulandı) ---- */
@@ -609,31 +594,12 @@
   S['tr-yol'] = ['tr-yol-2', 'tr-yol-1', 'tr-yol-3'];
 
   /* Telefon numarası fotoğrafları (gerçek tabelalar; çoğunda alan kodu yazılmaz, yalnız yerel numara) */
-  add('br-tel-2', 'Mister Pizza - Cabo Frio.jpg', 'Eduardo P', 'CC BY-SA 3.0',
-    'Cabo Frio (Rio de Janeiro eyaleti): pizzacı tabelasında yalnızca yerel numara (2643.1983). DDD yazılı değil.');
-  add('br-tel-3', 'China in Box - Laranjeiras.jpg', 'Eduardo P', 'CC BY-SA 3.0',
-    'Rio de Janeiro, Laranjeiras: restoran tabelasında yalnız yerel numara (2556 2600), DDD yok. Dört hane + dört hane.');
-  add('br-tel-4', 'Mister Pizza - Botafogo.JPG', 'Eduardo P', 'CC BY-SA 3.0',
-    'Rio de Janeiro, Botafogo: pizzacı tabelasında yerel numara (2535·3333), DDD yok. Solda ayrı bir numara daha var (4002·3000).');
-  add('br-tel-5', 'Grande China.jpg', 'Eduardo P', 'CC BY-SA 3.0',
-    'Rio de Janeiro, Vila Isabel: restoran tabelasında iki yerel numara (2576-5149 ve 2578-3944), DDD yok.');
   /* ---- Brezilya: direk (gerçek fotoğraf) ---- */
   add('br-pole-1', 'Padre Cícero.jpg', 'Joelkaula', 'CC BY-SA 4.0',
     'Fortaleza (Ceará): dikdörtgen kesitli beton direk, gövdede dikey sıra küçük delikler, tepede çapraz kollar. Kuzeydoğu şehirlerinde görülen «merdiven» (çift T) tür; alt kısımdaki yuvalar teller yüzünden görünmüyor.');
   add('br-pole-2', 'Avbrasil.jpg', 'Andrevruas', 'CC BY-SA 4.0',
     'Belo Horizonte (Minas Gerais): kalın, yuvarlak, düz yüzeyli beton direk; tepede trafo ve sokak lambası kolu. Güneydoğu şehirlerinde yaygın tür.');
-  S['br-direk-foto'] = ['br-pole-1', 'br-pole-2'];
 
-  add('mx-tel-1', 'Puerto Vallarta dentist office.jpg', 'Stan Shebs', 'CC BY-SA 3.0',
-    'Puerto Vallarta (Jalisco): tabelada cep numarası «044 322…» ile yazılmış. 044 eski önektir, 322 Puerto Vallarta\'nın bölge kodudur (LADA).');
-  add('mx-tel-2', "Esquina de El X'cau, Mérida, Yucatán (01).JPG", 'Inri', 'CC0',
-    'Mérida (Yucatán): «SE RENTA» afişinde yalnızca yerel numaralar (9 28 61 30…). LADA (999) yazılı değil.');
-  add('tr-tel-1', "Urfalı Bedir'in Yeri kafe, İzmir'in Konak, Türkiye, 26 Mayıs 2005.jpg", 'akalan68', 'CC BY 3.0',
-    'İzmir, Konak: lokanta tabelasında «Tel: 489 48 61 - 441 24 75», yalnızca yerel numara. Alan kodu (0 232) yazılı değil.');
-  add('tr-tel-2', 'PonPon Çocuk Kulübü - panoramio.jpg', 'Aziz Akbiyik', 'CC BY-SA 3.0',
-    'Feneryolu Sokağı levhasında yerel numaralar (414 17 87 - 418 33 77). Alan kodu yok.');
-  add('kr-tel-1', '2012-05-11 shop signs in Insadong.jpg', 'Mario Sánchez Prada', 'CC BY-SA 2.0',
-    'Seul, Insadong: dükkân tabelasında yalnızca yerel numara (T.734-6622). Seul kodu 02 yazılı değil.');
 
   /* Brezilya: kilometre levhası ve ek bölgesel görünüm (gözle doğrulandı) */
   add('br-km-1', 'Rodovia BR-485 km 7.jpg', 'Py4nf', 'CC BY 4.0',
@@ -689,13 +655,6 @@
   S['as-orya'].push('in-dir-or-1');
 
   /* ---- Japonya: bölgesel gövde şeridi (gerçek fotoğraf; gözle görüldü) ---- */
-  add('jp-str-kyu-1', 'The Birthplace of the Prime minister HIROTA Kohki.jpg', 'Hot cake syrup', 'CC BY-SA 3.0',
-    'Fukuoka (Kyushu): sarı-siyah şerit, siyah bölümlerde kabartma noktalar (yansıtıcı bantta tanecik doku) görünüyor. Kyushu’da şeridin ortasındaki koyu yansıtıcılar için verilen ipucuyla uyumlu.');
-  add('jp-str-kan-1', 'Hana Hostel (14176139664).jpg', 'tenz1225', 'CC BY-SA 2.0',
-    'Kyoto (Kansai): koyu direkte dört geniş sarı-turuncu dikey çubuk, aralarında siyah. Şerit düz dikey tür; bu fotoğraf renk solmasını göstermez, yalnız düz dikey biçimi.');
-  S['jp-str-kyu'] = ['jp-str-kyu-1'];
-  S['jp-str-kan'] = ['jp-str-kan-1'];
-  S['jp-str'] = ['jp-str-kyu-1', 'jp-str-kan-1'];
 
   /* ---- Görünüm: özgün boyut (d), kırpma (crop) ve işaretler (marks). Kırpma levhayı büyütür; işaretler yazının NEREDE olduğunu gösterir. ---- */
   function view(k, d, crop, marks) {
@@ -730,34 +689,12 @@
     [0.054, 0.328, 0.17, 0.048, 'Üst satır: Tamil yazısı (கோயமுத்தூர்).'],
     [0.054, 0.378, 0.17, 0.045, 'Orta satır: Hindi, Devanagari yazısı (कोयम्बटोर).'],
     [0.054, 0.428, 0.17, 0.048, 'Alt satır: İngilizce (Coimbatore).']]);
-  view('in-mile-1', [3959, 5938], [0.22, 0.3, 0.58, 0.62], [
-    [0.3, 0.36, 0.42, 0.105, 'Turuncu üst bant: köy yolu rengi.'],
-    [0.305, 0.51, 0.41, 0.08, 'Yer adı Kannada yazısıyla.'],
-    [0.31, 0.63, 0.39, 0.13, 'Uzaklık: 3.31.']]);
-  view('in-mile-2', [540, 484], null, [
-    [0.28, 0.27, 0.46, 0.2, 'Yer adı Telugu yazısıyla (పెనమలూరు).'],
-    [0.46, 0.51, 0.15, 0.2, 'Uzaklık sayısı: 1.']]);
-  view('in-mile-3', [3072, 2304], [0.2, 0.0, 0.55, 0.85], [
-    [0.34, 0.215, 0.31, 0.08, 'Kırmızı yazı: yükseklik, 710 metre.'],
-    [0.36, 0.31, 0.27, 0.28, 'Yer adı Devanagari yazısıyla: पुराना कांगड़ा (Purana Kangra).'],
-    [0.44, 0.6, 0.1, 0.17, 'Sıfır: bu taş mesafe sayımının başlangıcıdır.']]);
   view('jp-wrap-1', [1280, 960], [0.0, 0.0, 0.5, 0.95], [
     [0.088, 0.05, 0.04, 0.26, 'Levhalar: küçük beyaz, yazı dikey akıyor (üstteki levhada numara).'],
     [0.052, 0.525, 0.105, 0.37, 'Gövde şeridi: kalın sarı-siyah dikey şerit, direğin alt kısmında.']]);
   view('jp-wrap-2', [4256, 2832], [0.03, 0.0, 0.3, 0.92], [
     [0.12, 0.31, 0.055, 0.3, 'Levhalar: sarı-beyaz, dikey yazılı.'],
     [0.115, 0.69, 0.065, 0.115, 'Gövde şeridi: sarı-siyah dikey şerit.']]);
-  view('jp-str-kyu-1', [2012, 1403], [0.52, 0.66, 0.2, 0.3], [
-    [0.606, 0.747, 0.064, 0.138, 'Gövde şeridi: sarı-siyah dikey; siyah bölümlerde kabartma noktalı yansıtıcı doku.']]);
-  view('jp-str-kan-1', [2584, 4592], [0.7, 0.76, 0.2, 0.18], [
-    [0.772, 0.801, 0.082, 0.108, 'Gövde şeridi: dört geniş sarı-turuncu dikey çubuk, aralarında siyah.']]);
-  view('br-tel-3', [2570, 1869], [0.0, 0.3, 0.55, 0.4], [
-    [0.05, 0.465, 0.235, 0.09, 'Yerel numara: 2556 2600. Parantez içinde DDD yok.']]);
-  view('br-tel-4', [1024, 768], [0.0, 0.0, 1, 0.6], [
-    [0.765, 0.37, 0.19, 0.05, 'Yerel numara: 2535·3333. DDD yazılı değil.'],
-    [0.245, 0.2, 0.14, 0.07, 'Soldaki ayrı numara: 4002·3000.']]);
-  view('br-tel-5', [3240, 4320], [0.0, 0.15, 0.8, 0.3], [
-    [0.088, 0.233, 0.208, 0.042, 'İki yerel numara: 2576-5149 ve 2578-3944. DDD yok.']]);
   view('br-pole-1', [3264, 2448], [0.15, 0.0, 0.3, 0.7], [
     [0.28, 0.01, 0.034, 0.65, 'Beton direk gövdesi: dikdörtgen kesit, dikey sıra küçük delikler; tepede çapraz kollar.']]);
   view('br-pole-2', [3072, 4080], [0.0, 0.0, 0.5, 1], [
@@ -789,12 +726,6 @@
     [0.723, 0.458, 0.1, 0.045, 'D-100: çıkıştaki devlet yolu numarası (Selimpaşa).']]);
   view('tr-yol-3', [2592, 1728], [0.4, 0.1, 0.32, 0.28], [
     [0.502, 0.275, 0.082, 0.04, 'D.400: devlet yolu numarası, levhanın altında çerçeveli.']]);
-  view('br-tel-2', [4320, 3240], [0.05, 0.07, 0.7, 0.35], [[0.14, 0.2, 0.44, 0.1, 'Yerel numara: 2643.1983. DDD yazılı değil.']]);
-  view('mx-tel-1', [1800, 1403], [0.08, 0.3, 0.34, 0.55], [[0.243, 0.535, 0.07, 0.032, 'Cep numarası: 044 322… Burada 322 bölge kodudur (Puerto Vallarta).'], [0.126, 0.73, 0.108, 0.026, 'Yan dükkân: Cel. 044 322-111-… aynı kod.']]);
-  view('mx-tel-2', [4000, 3000], [0.15, 0.55, 0.7, 0.45], [[0.22, 0.86, 0.58, 0.14, 'Yalnızca yerel numaralar; LADA yazılı değil.']]);
-  view('tr-tel-1', [3264, 2448], [0.08, 0.2, 0.86, 0.3], [[0.28, 0.37, 0.42, 0.065, 'Yalnızca yerel numara; alan kodu yazılı değil.']]);
-  view('tr-tel-2', [1680, 2800], [0.18, 0.22, 0.68, 0.22], [[0.27, 0.325, 0.45, 0.04, 'Yalnızca yerel numaralar; alan kodu yazılı değil.']]);
-  view('kr-tel-1', [3595, 2397], [0, 0.68, 0.85, 0.32], [[0.62, 0.9, 0.14, 0.085, 'Yerel numara: 734-6622. Seul kodu 02 yazılı değil.']]);
   view('br-km-1', [4608, 3456], [0.35, 0.05, 0.65, 0.9], [[0.665, 0.23, 0.29, 0.15, 'Üstte yol kodu: BR-485.'], [0.67, 0.5, 0.28, 0.35, 'Altta kilometre: km 7.']]);
   view('br-km-2', [2048, 1536], [0.3, 0.15, 0.65, 0.7], [[0.645, 0.44, 0.09, 0.16, 'Küçük mavi levha: BR-460, km 63.']]);
   view('in-dir-kn-1', [1728, 2538], [0.1, 0.04, 0.85, 0.2], [[0.204, 0.075, 0.335, 0.128, 'Sol panel: Kannada ಶಾಮನೂರು, altında SHAMANUR; ok sola.'], [0.542, 0.075, 0.35, 0.128, 'Sağ panel: Kannada ದಾವಣಗೆರೆ ಟೌನ್, altında DAVANAGERE TOWN; ok sağa.']]);
@@ -902,4 +833,21 @@
   view('tr-canakkale', [2743, 3658], [0, 0.1, 0.96, 0.76], [
     [0.31, 0.37, 0.34, 0.09, 'Üçgenin altında «ÇANAKKALE BELEDİYESİ» yazısı.'],
     [0.16, 0.28, 0.28, 0.12, 'Kenarda KANALİZASYON yazısı.']]);
+
+  /* konu sayfalarındaki kümeler (her küme tek bir yerin ya da tek bir ipucunun fotoğrafları) */
+  S['br-merdiven'] = ['br-pole-1'];
+  S['br-yuvarlak'] = ['br-pole-2'];
+  S['br-arauc'] = ['br-arauc-1', 'br-arauc-2'];
+  S['br-acai'] = ['br-acai-1'];
+  S['br-babacu'] = ['br-babacu-1', 'br-babacu-2'];
+  S['br-cactus'] = ['br-cactus-1', 'br-cactus-2'];
+  S['mx-cardon'] = ['mx-cardon-1', 'mx-cardon-2'];
+  S['mx-saguaro'] = ['mx-saguaro-1'];
+  S['mx-agave'] = ['mx-agave-1', 'mx-agave-2', 'mx-agave-3'];
+  S['mx-maya'] = ['mx-maya-1', 'mx-maya-2'];
+  S['kr-yon'] = ['kr-dir-1'];
+  S['vn-km'] = ['vn-km-1', 'vn-km-2', 'vn-km-3'];
+  S['jp-direk'] = ['jp-wrap-1', 'jp-wrap-2'];
+  S['jp-toh'] = ['jp-toh-1'];
+  S['in-yon'] = ['in-dir-ta-1', 'in-dir-te-1', 'in-dir-kn-1', 'in-dir-ml-1', 'in-dir-bn-1', 'in-dir-gu-1', 'in-dir-pa-1', 'in-dir-or-1', 'in-dir-mr-1'];
 })(typeof window !== 'undefined' ? window : globalThis);

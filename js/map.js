@@ -3,7 +3,14 @@
   'use strict';
   var U = g.U, UI = g.UI;
   var h = U.h, s = U.s;
-  /* Yerleşik vektör atlas zemini (Natural Earth kamu malı); ticari kullanımda harici Esri karosu çağrılmaz. */
+  /* Zemin (hepsi yerel dosya, Natural Earth kamu malı; ağdan karo çağrılmaz):
+       'renk'  bölge renkleri nötr kabartmanın üstünde · 'doga' bitki örtüsü + dağlar · 'sade' düz vektör
+     Kabartma görselleri assets/relief/<ülke>-{c,r,n}.webp; pencereleri js/relief-index.js (tools/build-relief.py üretir). */
+  function reliefOf(G) {
+    var L = g.ATLAS_RELIEF || {}, id;
+    for (id in L) if (g[L[id].geo] === G) return Object.assign({ id: id }, L[id]);
+    return null;
+  }
 
   /* Haritaya özgü temalar: ızgara aralığı, arka plan etiketleri ([boylam, enlem, metin, sınıf]), dünya etiketi hariç tutma */
   var THEMES = {
@@ -21,7 +28,7 @@
       grid: { lat: [4, 40, 4], lon: [60, 104, 4], txt: [8, 36, 4], refLon: 82, refLat: 22 },
       excludeWorld: ['India', 'Pakistan', 'Bangladesh', 'Nepal', 'Bhutan', 'Sri Lanka', 'China', 'Afghanistan', 'Thailand'],
       bg: [
-        [86.5, 32.6, 'ÇİN · TİBET', 'c'], [66.4, 33.6, 'AFGANİSTAN', 'c'], [99.6, 24.9, 'ÇİN', 'c'], [99.6, 18.4, 'TAYLAND', 'c'],
+        [86.5, 32.6, 'TİBET (ÇİN)', 'c'], [66.4, 33.6, 'AFGANİSTAN', 'c'], [99.6, 24.9, 'ÇİN', 'c'], [99.6, 18.4, 'TAYLAND', 'c'],
         [68.4, 15.2, 'Umman Denizi', 's'], [87.6, 14.6, 'Bengal Körfezi', 's'], [80.6, 3.6, 'Hint Okyanusu', 's']
       ]
     }
@@ -52,16 +59,13 @@
     this.ptrs = new Map();
     this.drag = null; this.pinch = null; this.hoverId = null;
     this.labelFn = null; this.labels = []; this.labelOpt = { size: 10.5, fit: 1.6 };
+    this.groups = [];
     this.pins = [];
     this.meshEls = {};
     this._raf = 0;
-    this._tilesOk = false;
-    this._tileCache = new Map();
-    this._tileVariant = '';
-    this._zLayers = {};
-    this._curZ = -1;
-    this._baseZ = -1;
-    this.basemap = 'atlas';
+    this.rel = reliefOf(this.G);
+    var sb = g.Store && g.Store.data && g.Store.data.set && g.Store.data.set.basemap;
+    this.basemap = this.rel ? (sb === 'doga' || sb === 'sade' ? sb : 'renk') : 'sade';
     this.cfg = null;
     if (o.controls && g.Kit) g.Kit.cfg(this);   // her haritada aynı "Harita ayarları" (js/kit.js)
     this._build();
@@ -79,8 +83,9 @@
       host.setAttribute('tabindex', '0');
       host.setAttribute('role', 'application');
       host.setAttribute('aria-label', T.aria);
-      this.tileEl = h('div', { 'class': 'map-tiles', 'aria-hidden': 'true' });
-      host.appendChild(this.tileEl);
+      this.relEl = h('div', { 'class': 'map-relief', 'aria-hidden': 'true' });
+      host.appendChild(this.relEl);
+      this.relImgs = [];
       var svg = this.svg = s('svg', { 'class': 'map-svg', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' });
       svg.style.setProperty('--fs', this.labelOpt.size);
       svg.style.setProperty('--u', 1);
@@ -90,22 +95,12 @@
       this._ensureWorld();
       svg.appendChild(this.gWorld);
 
-      /* ızgara + arka plan etiketleri */
+      /* deniz ve komşu ülke adları */
       var gg = this.gGrid = s('g', { 'class': 'g-grid' });
-      var d = '', lat, lon, p;
-      var gr = T.grid;
-      for (lat = gr.lat[0]; lat <= gr.lat[1]; lat += gr.lat[2]) { p = Geom.toXY(gr.refLon, lat); d += 'M-40000 ' + p.y.toFixed(1) + 'H40000'; }
-      for (lon = gr.lon[0]; lon <= gr.lon[1]; lon += gr.lon[2]) { p = Geom.toXY(lon, gr.refLat); d += 'M' + p.x.toFixed(1) + ' -40000V40000'; }
-      gg.appendChild(s('path', { 'class': 'grid-line', d: d }));
-      var txtX = BB[0] - Math.max(45, (BB[2] - BB[0]) * 0.032);
-      for (lat = gr.txt[0]; lat <= gr.txt[1]; lat += gr.txt[2]) {
-        p = Geom.toXY(gr.refLon, lat);
-        var latStr = lat === 0 ? '0°' : (lat < 0 ? (-lat) + '°G' : lat + '°K');
-        gg.appendChild(s('text', { 'class': 'grid-txt', x: txtX.toFixed(1), y: p.y.toFixed(1) }, latStr));
-      }
-      T.bg.forEach(function (b) {
-        var q = Geom.toXY(b[0], b[1]);
-        gg.appendChild(s('text', { 'class': 'bg-lbl bg-' + b[3], x: q.x.toFixed(1), y: q.y.toFixed(1) }, b[2]));
+      this.bgs = T.bg.map(function (b) {
+        var q = Geom.toXY(b[0], b[1]), sea = b[3].charAt(0) === 's', el = s('text', { 'class': 'bg-lbl bg-' + b[3], x: q.x.toFixed(1), y: q.y.toFixed(1) }, b[2]);
+        gg.appendChild(el);
+        return { el: el, x: q.x, y: q.y, w: b[2].length * (sea ? 6.6 : 8), h: sea ? 17 : 13, on: true };
       });
       svg.appendChild(gg);
 
@@ -114,25 +109,25 @@
       this.gHL = s('g', { 'class': 'g-hl' });
       this.gRt = s('g', { 'class': 'g-rt' });      /* yol çizgileri: vurgunun üstünde, etiketlerin altında */
       this.gLbl = s('g', { 'class': 'g-lbl' });
+      this.gGrp = s('g', { 'class': 'g-grp' });    /* bölge adları (uzaktan bakışta) */
       this.gOv = s('g', { 'class': 'g-ov' });
       svg.appendChild(this.gLand); svg.appendChild(this.gMesh); svg.appendChild(this.gHL); svg.appendChild(this.gRt);
-      svg.appendChild(this.gLbl); svg.appendChild(this.gOv);
+      svg.appendChild(this.gLbl); svg.appendChild(this.gGrp); svg.appendChild(this.gOv);
       host.appendChild(svg);
 
       this._ensureLand();
       this.setMesh(this.o.mesh);
+      this._ensureRelief();
 
       /* kontroller */
       this.tipEl = h('div', { 'class': 'map-tip', hidden: true, 'data-ui': '1' });
       host.appendChild(this.tipEl);
       this.hintEl = h('div', { 'class': 'map-hint', hidden: true, 'data-ui': '1' });
       host.appendChild(this.hintEl);
-      this.attribEl = h('div', { 'class': 'map-attrib', hidden: true, 'data-ui': '1' }, 'Natural Earth · OSM');
-      host.appendChild(this.attribEl);
       if (this.o.controls) {
         this.ctrl = h('div', { 'class': 'map-ctrl', 'data-ui': '1' },
-          this._btn('plus', 'Yakınlaştır', function () { self.zoomBy(1.6); }),
-          this._btn('minus', 'Uzaklaştır', function () { self.zoomBy(1 / 1.6); }),
+          this._btn('plus', 'Yakınlaştır', function () { self.zoomBy(1.6); }, true),
+          this._btn('minus', 'Uzaklaştır', function () { self.zoomBy(1 / 1.6); }, true),
           this._btn('fit', T.fit, function () { self.fitAll(true); }));
         if (this.cfg) g.Kit.cfgMount(this);
         host.appendChild(this.ctrl);
@@ -152,11 +147,11 @@
         host.appendChild(this.locEl);
       }
     },
-    _btn: function (icon, label, fn) {
-      var b = h('button', { type: 'button', 'class': 'map-btn', title: label, 'aria-label': label, onclick: fn }, UI.icon(icon, 18));
+    /* z: yakınlaştırma düğmesi (telefonda gizli: iki parmak ve çift dokunma var) */
+    _btn: function (icon, label, fn, z) {
+      var b = h('button', { type: 'button', 'class': 'map-btn', title: label, 'aria-label': label, 'data-z': z ? '1' : null, onclick: fn }, UI.icon(icon, 18));
       return b;
     },
-    addControl: function (el) { if (this.ctrl) this.ctrl.appendChild(el); },
 
     _ensureWorld: function () {
       var WG = g.WORLD_GEO;
@@ -195,17 +190,44 @@
         this.gWorld.appendChild(lg);
       }
     },
-    setBasemap: function () {
-      this.basemap = 'atlas';
-      if (g.Store && g.Store.data && g.Store.data.set) { g.Store.data.set.basemap = 'atlas'; g.Store.save(); }
-      this._syncTiles();
+    /* ---------------- zemin (kabartma) ---------------- */
+    setBasemap: function (v) {
+      this.basemap = this.rel ? v : 'sade';
+      if (g.Store && g.Store.data && g.Store.data.set) { g.Store.data.set.basemap = v; g.Store.save(); }
+      this._ensureRelief();
     },
-    _syncTiles: function () {
-      if (!this.tileEl) return;
-      this._tilesOk = false;
-      this.host.classList.remove('has-tiles');
-      if (this.attribEl) this.attribEl.hidden = true;
-      this.tileEl.hidden = true;
+    _ensureRelief: function () {
+      var self = this, R = this.rel, b = this.basemap, host = this.host;
+      host.setAttribute('data-base', b);
+      U.clear(this.relEl); this.relImgs = [];
+      host.classList.remove('has-relief');
+      if (!R || b === 'sade') return;
+      [['c', R.c], [b === 'doga' ? 'n' : 'r', R.n]].forEach(function (q) {
+        var img = h('img', { 'class': 'rl rl-' + q[0], alt: '', decoding: 'async', draggable: 'false' });
+        var rec = { el: img, win: q[1], w: 0, h: 0 };
+        img.addEventListener('load', function () {
+          if (self._disposed || self.relImgs.indexOf(rec) < 0) return;
+          rec.w = img.naturalWidth; rec.h = img.naturalHeight; rec.ok = true;
+          img.style.width = rec.w + 'px'; img.style.height = rec.h + 'px';
+          img.classList.add('ok');
+          if (self.relImgs.every(function (x) { return x.ok; })) host.classList.add('has-relief');
+          self._relief();
+        });
+        self.relImgs.push(rec);
+        self.relEl.appendChild(img);
+        img.src = U.asset('assets/relief/' + R.id + '-' + q[0] + '.webp');
+      });
+    },
+    _relief: function () {
+      var c = this.cam, W = this.W, H = this.H;
+      /* çok yakında görsel bulanıklaşır: düz renge yumuşak geçiş (--deep 0 → 1) */
+      var deep = U.clamp((c.k / this.fitK - 5) / 9, 0, 1);
+      if (deep !== this._deep) { this._deep = deep; this.host.style.setProperty('--deep', deep.toFixed(2)); }
+      this.relImgs.forEach(function (r) {
+        if (!r.ok) return;
+        var w = r.win, sx = c.k * (w[2] - w[0]) / r.w, sy = c.k * (w[3] - w[1]) / r.h;
+        r.el.style.transform = 'translate3d(' + ((w[0] - c.cx) * c.k + W / 2).toFixed(2) + 'px,' + ((w[1] - c.cy) * c.k + H / 2).toFixed(2) + 'px,0) scale(' + sx.toFixed(6) + ',' + sy.toFixed(6) + ')';
+      });
     },
 
     _ensureLand: function () {
@@ -263,13 +285,23 @@
       this._fitMetrics();
       if (refit && !this.touched) this.fitAll(false); else this._apply(false);
     },
-    _clampK: function (k) { return Math.min(this.o.maxK, Math.max(this.fitK * 0.42, k)); },
+    _clampK: function (k) {
+      var lo = this.fitK * 0.6, R = this.rel, v;
+      if (R) { v = this._vis(); lo = Math.max(lo, Math.min(this.fitK, Math.max(v.w / (R.c[2] - R.c[0]), v.h / (R.c[3] - R.c[1])))); }
+      return Math.min(this.o.maxK, Math.max(lo, k));
+    },
     _set: function (cx, cy, k) {
       k = this._clampK(k);
       var v = this._vis(), ox = (v.cx - this.W / 2) / k, oy = (v.cy - this.H / 2) / k, BB = this.BB;
       var padX = Math.max(420, (BB[2] - BB[0]) * 0.48), padY = Math.max(420, (BB[3] - BB[1]) * 0.48);
-      cx = U.clamp(cx + ox, BB[0] - padX, BB[2] + padX) - ox;
-      cy = U.clamp(cy + oy, BB[1] - padY, BB[3] + padY) - oy;
+      var x0 = BB[0] - padX, x1 = BB[2] + padX, y0 = BB[1] - padY, y1 = BB[3] + padY, R = this.rel;
+      if (R) {
+        var hw = v.w / k / 2, hh = v.h / k / 2, mx = (R.c[0] + R.c[2]) / 2, my = (R.c[1] + R.c[3]) / 2;
+        x0 = Math.max(x0, R.c[0] + hw); x1 = Math.min(x1, R.c[2] - hw); if (x0 > x1) x0 = x1 = hw * 2 > R.c[2] - R.c[0] ? mx : (BB[0] + BB[2]) / 2;
+        y0 = Math.max(y0, R.c[1] + hh); y1 = Math.min(y1, R.c[3] - hh); if (y0 > y1) y0 = y1 = hh * 2 > R.c[3] - R.c[1] ? (BB[1] + BB[3]) / 2 : my;
+      }
+      cx = U.clamp(cx + ox, x0, x1) - ox;
+      cy = U.clamp(cy + oy, y0, y1) - oy;
       var kch = k !== this.cam.k;
       this.cam.cx = cx; this.cam.cy = cy; this.cam.k = k;
       this._apply(kch);
@@ -279,9 +311,22 @@
       this.svg.setAttribute('viewBox', (c.cx - w / 2).toFixed(2) + ' ' + (c.cy - hh / 2).toFixed(2) + ' ' + w.toFixed(2) + ' ' + hh.toFixed(2));
       if (kChanged) {
         this.svg.style.setProperty('--u', (1 / c.k).toFixed(5));
-        this._labels(); this._pinXf();
+        this._groupVis(); this._labels(true); this._pinXf();
       }
-      this._scale(); this._locator(); this._syncTiles();
+      this._scale(); this._locator(); this._relief();
+    },
+    /* deniz ve komşu adları: birbirine, ülkenin karasına ya da adlarına binen, yer açılana (yakınlaşana) kadar gizlenir */
+    _bgVis: function (zooming) {
+      if (zooming && this._bgK && Math.abs(this.cam.k / this._bgK - 1) < 0.05) return;
+      this._bgK = this.cam.k;
+      var k = this.cam.k, G = this.Geom, placed = (this._lblBox || []).concat(this._grpBox || []);
+      (this.bgs || []).forEach(function (q) {
+        var sx = q.x * k, sy = q.y * k, box = [sx - q.w / 2 - 6, sy - q.h / 2, sx + q.w / 2 + 6, sy + q.h / 2], show = true, i, b;
+        for (i = 0; show && i < placed.length; i++) { b = placed[i]; if (box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]) show = false; }
+        for (i = 0; show && i < 21; i++) if (G.featureAt((sx + q.w * ((i % 7) / 6 - 0.5)) / k, (sy + q.h * 0.42 * (Math.floor(i / 7) - 1)) / k)) show = false;
+        if (show) placed.push(box);
+        if (show !== q.on) { q.on = show; q.el.style.display = show ? '' : 'none'; }
+      });
     },
     _measure: function (initial) {
       var r = this.host.getBoundingClientRect();
@@ -307,6 +352,7 @@
         var t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         self._set(U.lerp(c0.cx, cx, e), U.lerp(c0.cy, cy, e), Math.exp(U.lerp(lk0, lk1, e)));
         self._raf = t < 1 ? requestAnimationFrame(step) : 0;
+        if (t === 1) self._bgVis();
       }
       this._raf = requestAnimationFrame(step);
     },
@@ -322,7 +368,7 @@
       if (!bb) return;
       var pad = o.pad == null ? 40 : o.pad, v = this._vis();
       var bw = Math.max(8, bb[2] - bb[0]), bh = Math.max(8, bb[3] - bb[1]);
-      var k = Math.min((v.w - 2 * pad) / bw, (v.h - 2 * pad) / bh);
+      var k = Math.min((v.w - 2 * (o.padX || pad)) / bw, (v.h - 2 * pad) / bh);
       k = U.clamp(k, this.fitK, o.maxK || 14);
       this.touched = true;
       var c = this._centerFor((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2, k);
@@ -351,10 +397,6 @@
     },
     _toMap: function (sx, sy) { return { x: this.cam.cx + (sx - this.W / 2) / this.cam.k, y: this.cam.cy + (sy - this.H / 2) / this.cam.k }; },
     clientToMap: function (cx, cy) { var r = this.host.getBoundingClientRect(); return this._toMap(cx - r.left, cy - r.top); },
-    mapToClient: function (x, y) {
-      var r = this.host.getBoundingClientRect();
-      return { x: r.left + this.W / 2 + (x - this.cam.cx) * this.cam.k, y: r.top + this.H / 2 + (y - this.cam.cy) * this.cam.k };
-    },
 
     /* ---------------- etiketler ---------------- */
     setLabels: function (fn, o) {
@@ -371,7 +413,7 @@
       Object.keys(tbl).forEach(function (id) {
         var txt = self.labelFn(id);
         if (!txt) return;
-        var f = tbl[id], el = s('text', { 'class': 'lbl', x: f.lp[0], y: f.lp[1], 'data-for': id }, txt);
+        var c = self.labelOpt.cls && self.labelOpt.cls(id), f = tbl[id], el = s('text', { 'class': 'lbl' + (c ? ' ' + c : ''), x: f.lp[0], y: f.lp[1], 'data-for': id, lang: U.langOf(txt) }, txt);
         el.style.display = 'none';
         self.gLbl.appendChild(el);
         self.labels.push({ id: id, el: el, x: f.lp[0], y: f.lp[1], r: f.lp[2], ar: f.ar, w: txt.length * 0.6, on: false, force: false });
@@ -384,20 +426,25 @@
       this.labels.forEach(function (L) { L.force = set.has(L.id); });
       this._labels();
     },
-    _labels: function () {
-      if (!this.labels.length) return;
+    _labels: function (zooming) {
+      if (!this.labels.length) { this._lblBox = []; this._bgVis(zooming); return; }
       var k = this.cam.k, fs = this.labelOpt.size, fit = this.labelOpt.fit, hgt = fs * 1.2, placed = [], i, L, b, show, w, sx, sy, box, j;
       /* önce zorunlular */
       for (i = 0; i < this.labels.length; i++) {
         L = this.labels[i];
+        if (L.force !== L.up) { L.up = L.force; if (!L.force) L.el.setAttribute('y', L.y); }
         if (!L.force) continue;
-        w = L.w * fs; sx = L.x * k; sy = L.y * k;
+        /* zorunlu etiket küçük birimin üstünü kapatmasın: sığmıyorsa birimin tepesine çıkar */
+        b = this.Geom.table()[L.id].bb;
+        L.yy = L.r * k < 11 ? b[1] - 11 / k : L.y + (this.labelOpt.dy || 0) / k;     // dy: işaretin (hedef noktası) üstüne
+        L.el.setAttribute('y', L.yy);
+        w = L.w * fs; sx = L.x * k; sy = L.yy * k;
         placed.push([sx - w / 2 - 2, sy - hgt / 2, sx + w / 2 + 2, sy + hgt / 2]);
       }
       for (i = 0; i < this.labels.length; i++) {
         L = this.labels[i];
         show = L.force;
-        if (!show) {
+        if (!show && !this._far) {
           w = L.w * fs;
           show = (w / 2) <= L.r * k * fit + 3;
           if (show) {
@@ -412,6 +459,55 @@
         }
         if (show !== L.on) { L.on = show; L.el.style.display = show ? '' : 'none'; }
       }
+      this._lblBox = placed;
+      this._bgVis(zooming);
+    },
+
+    /* bölge adları: her gruba tek etiket, bölgenin ağırlık merkezine en yakın birimin iç noktasına.
+       groups: [{ t: ad, ids: [birim…], font: yazı örneği sınıfı (sp-…) }] · o: { size, until: kaç kat yakınlaşınca birim adlarına geçilsin } */
+    setGroups: function (groups, o) {
+      var self = this, tbl = this.Geom.table();
+      o = o || {};
+      U.clear(this.gGrp); this.groups = [];
+      this.grpUntil = o.until || 2.1;
+      var fs = this.grpFs = o.size || 14;
+      this.svg.style.setProperty('--gfs', fs);
+      (groups || []).forEach(function (gr) {
+        var A = 0, x = 0, y = 0, best = null, bd = Infinity;
+        gr.ids.forEach(function (id) { var f = tbl[id]; if (f) { A += f.ar; x += f.lp[0] * f.ar; y += f.lp[1] * f.ar; } });
+        if (!A) return;
+        x /= A; y /= A;
+        gr.ids.forEach(function (id) {
+          var f = tbl[id]; if (!f) return;
+          var d = Math.hypot(f.lp[0] - x, f.lp[1] - y) - f.lp[2] * 0.6;
+          if (d < bd) { bd = d; best = f; }
+        });
+        var words = String(gr.t).split(' '), lines = [gr.t];
+        if (gr.t.length > 12 && words.length > 1) {
+          var cut = 1, bw = Infinity;
+          for (var i = 1; i < words.length; i++) { var m = Math.max(words.slice(0, i).join(' ').length, words.slice(i).join(' ').length); if (m < bw) { bw = m; cut = i; } }
+          lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+        }
+        var el = s('text', { 'class': 'glb' + (gr.font ? ' ' + gr.font : ''), x: best.lp[0], y: best.lp[1] }, lines.map(function (t, i) {
+          return s('tspan', { x: best.lp[0], dy: lines.length > 1 ? (i ? '1.12em' : '-.56em') : '0' }, t);
+        }));
+        self.gGrp.appendChild(el);
+        self.groups.push({ el: el, x: best.lp[0], y: best.lp[1], ar: A, w: Math.max.apply(null, lines.map(function (t) { return t.length; })) * fs * 0.56, h: lines.length * fs * 1.15, on: true });
+      });
+      this.groups.sort(function (a, b) { return b.ar - a.ar; });
+      this._groupVis(); this._labels();
+    },
+    _groupVis: function () {
+      if (!this.groups.length) { this._far = false; this._grpBox = []; return; }
+      var k = this.cam.k, far = k < this.fitK * this.grpUntil, placed = [];
+      this._far = far;
+      this.groups.forEach(function (q) {
+        var sx = q.x * k, sy = q.y * k, box = [sx - q.w / 2 - 3, sy - q.h / 2, sx + q.w / 2 + 3, sy + q.h / 2], show = far;
+        for (var i = 0; show && i < placed.length; i++) { var b = placed[i]; if (box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]) show = false; }
+        if (show) placed.push(box);
+        if (show !== q.on) { q.on = show; q.el.style.display = show ? '' : 'none'; }
+      });
+      this._grpBox = placed;
     },
 
     /* ---------------- vurgu, iğne, çizgi ---------------- */
@@ -654,12 +750,10 @@
       if (this.cfg) this.cfg.destroy();
       this._cancelAnim();
       if (this.ro) this.ro.disconnect();
-      this._tileCache.clear();
-      this._zLayers = {};
       this._on.forEach(function (a) { a[0].removeEventListener(a[1], a[2], a[3]); });
       this._on = [];
       U.clear(this.host);
-      this.host.classList.remove('map', 'is-drag', 'has-tiles', 'map-nolbl', 'map-' + this.o.theme);
+      this.host.classList.remove('map', 'is-drag', 'has-relief', 'map-nolbl', 'map-' + this.o.theme);
     }
   };
 

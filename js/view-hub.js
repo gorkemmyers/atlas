@@ -1,258 +1,123 @@
-/* view-hub.js — Ana sayfa: aranabilir çok ülkeli indeks, devam bandı, günlük özet, yedek */
+/* view-hub.js — Ana sayfa: dünya haritası (Pasifik ortada), bugünkü iş, ülke levhaları, yedek */
 (function (g) {
   'use strict';
-  var U = g.U, UI = g.UI, Store = g.Store, SRS = g.SRS, R = g.Regions, h = U.h, s = U.s;
+  var U = g.U, UI = g.UI, Store = g.Store, SRS = g.SRS, R = g.Regions, h = U.h;
 
-  function haystack(r) {
-    return U.fold([r.name, r.short, r.code, r.area, r.line, r.blurb]
-      .concat((r.sections || []).map(function (s) { return s.label + ' ' + (s.desc || ''); })).join(' '));
-  }
-
-
-  /* ---- Plaka haritası: kara noktalarla çizilen dünya; kapsanan ülkeler yol plakası gibi işaretlenir ---- */
+  /* km taşlarının yeri [boylam, enlem, adı solda mı]. Yeni ülke eklerken buraya bir satır, css'e .pl-<ülke> boyutu, tools/build-relief.py ile görseller. */
   var PIN = {
-    vietnam: [107, 15.5], guneyasya: [79, 22], brazil: [-53, -11], japan: [141.5, 36.5], indonesia: [114, -2.2],
-    guneykore: [126.5, 35.5], mexico: [-102, 23.5], russia: [96, 61], turkiye: [35, 39]
+    turkiye: [35, 38], russia: [97, 60], guneyasya: [79, 21], vietnam: [108, 13.5], indonesia: [115, -4],
+    guneykore: [127, 35.5, 1], japan: [139.5, 37], mexico: [-102, 22], brazil: [-52, -13, 1]
   };
-  var DOTS = null;
-  function landDots() {
-    if (DOTS) return DOTS;
-    var WG = g.WORLD_GEO, STEP = 2.5, LON0 = -180, LAT_N = 76, LAT_S = -58, polys = [], out = [];
-    DOTS = { step: STEP, lat: [LAT_S, LAT_N], pts: out };
-    if (!WG || !WG.l) return DOTS;
-    WG.l.forEach(function (q) {
-      if (!q || q.length < 4) return;
-      var xs = [], ys = [], x = q[0], y = q[1], mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, j;
-      xs.push(x / 100); ys.push(y / 100);
-      for (j = 2; j + 1 < q.length; j += 2) { x += q[j]; y += q[j + 1]; xs.push(x / 100); ys.push(y / 100); }
-      xs.forEach(function (v, i) { if (v < mnx) mnx = v; if (v > mxx) mxx = v; if (ys[i] < mny) mny = ys[i]; if (ys[i] > mxy) mxy = ys[i]; });
-      polys.push({ xs: xs, ys: ys, b: [mnx, mny, mxx, mxy] });
-    });
-    for (var lat = LAT_N - STEP / 2; lat > LAT_S; lat -= STEP) {
-      for (var lon = LON0 + STEP / 2; lon < 180; lon += STEP) {
-        var inside = false;
-        for (var i = 0; i < polys.length; i++) {
-          var P = polys[i], b = P.b;
-          if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
-          var c = false, n = P.xs.length;
-          for (var a = 0, d = n - 1; a < n; d = a++) {
-            if (((P.ys[a] > lat) !== (P.ys[d] > lat)) && (lon < (P.xs[d] - P.xs[a]) * (lat - P.ys[a]) / (P.ys[d] - P.ys[a]) + P.xs[a])) c = !c;
-          }
-          if (c) inside = !inside;
-        }
-        if (inside) out.push([lon, lat]);
+  function badge(r) { return h('i', { 'class': 'rbadge tone-' + r.tone }, r.code); }
+  function img(cls, name, eager) {
+    return h('img', { 'class': cls, src: U.asset('assets/relief/' + name + '.webp'), alt: '', decoding: 'async', loading: eager ? 'eager' : 'lazy', draggable: 'false' });
+  }
+  function pct(v) { return v.toFixed(2) + '%'; }
+  function pin(r, inset) {
+    var at = PIN[r.id];
+    if (!at) return null;
+    var lon = at[0] < -20 ? at[0] + 360 : at[0], lat = at[1], am = lon > 200;
+    var el = h('a', { 'class': 'wh-pin' + (am ? ' is-am' : '') + (at[2] ? ' is-l' : ''), href: '#' + r.id, 'aria-label': r.name + ': ' + r.line }, badge(r), h('span', {}, r.name));
+    el.style.setProperty('--x1', pct((lon - 14) / 316 * 100)); el.style.setProperty('--y1', pct((78 - lat) / 128 * 100));
+    el.style.setProperty('--x2', pct(inset ? (lon - 238) / 92 * 100 : (lon - 22) / 128 * 100)); el.style.setProperty('--y2', pct(inset ? (42 - lat) / 80 * 100 : (76 - lat) / 92 * 100));
+    return el;
+  }
+
+  function mount(root, app) {
+    var page = h('div', { 'class': 'page', id: 'hub' });
+    root.appendChild(page);
+
+    function hero() {
+      var am = R.list.filter(function (r) { var p = PIN[r.id]; return p && p[0] < -20; });
+      return h('section', { 'class': 'wh', 'aria-label': 'Dünya haritası' },
+        h('div', { 'class': 'wh-stage' }, img('wh-img', 'world', true), R.list.map(function (r) { return pin(r); }),
+          am.length ? h('div', { 'class': 'wh-inset' }, img('wh-img', 'world', true), am.map(function (r) { return pin(r, true); })) : null),
+        h('div', { 'class': 'wh-copy' },
+          h('h1', {}, 'Ülkeyi bildin, sıra bölgesinde'),
+          h('p', { 'class': 'lead' }, 'Tabela, yol numarası, alan kodu ve bitki örtüsünden bölge bulmayı çalış. GeoGuessr için, Türkçe ve ücretsiz.'),
+          dayBtn()));
+    }
+    function dayBtn() {
+      var t = g.Daily.today();
+      return h('div', { 'class': 'wh-day' },
+        h('a', { 'class': 'btn btn-primary btn-lg', href: '#gunluk', id: 'hub-daily' }, UI.icon('pin', 20), t.done ? 'Bugünkü sonucun' : 'Günün turunu oyna'),
+        h('span', {}, t.done ? h('b', {}, U.fmtInt(t.score)) : null, t.done ? ' / ' + U.fmtInt(t.max) + ' puan' : 'Beş ülkeden beş ipucu, herkese aynı'));
+    }
+
+    /* kaldığın yer + bugünkü sayılar (ilk gelende boş) */
+    function nowRow() {
+      var st = Store.data.stats, last = R.last(), out = [];
+      if (last) {
+        out.push(h('a', { 'class': 'now', id: 'hub-cont', href: '#' + last.canon }, badge(last.region),
+          h('span', { 'class': 'now-t' }, h('b', {}, last.region.short + ', ' + last.section.label), h('small', {}, 'Kaldığın yer')), UI.icon('chev', 20)));
       }
-    }
-    return DOTS;
-  }
-
-  function plateMap() {
-    var D = landDots(), W = 1200, st = D.step, H = Math.round(W * (D.lat[1] - D.lat[0]) / 360), k = W / 360;
-    function X(lon) { return (lon + 180) * k; }
-    function Y(lat) { return (D.lat[1] - lat) * k; }
-    var r = (st * k * 0.36).toFixed(2), d = [];
-    D.pts.forEach(function (p) { d.push('M' + (X(p[0]) - r).toFixed(1) + ' ' + Y(p[1]).toFixed(1) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0'); });
-    var svg = s('svg', { 'class': 'pm-svg', viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true', focusable: 'false' },
-      s('path', { d: d.join(''), 'class': 'pm-dots' }));
-    var wrap = h('div', { 'class': 'pm', role: 'group', 'aria-label': 'Kapsanan ülkeler haritası' }, svg);
-    R.list.forEach(function (r0) {
-      var at = PIN[r0.id]; if (!at) return;
-      wrap.appendChild(h('a', {
-        'class': 'pm-pin tone-' + r0.tone, href: '#' + r0.id, title: r0.name + ': ' + r0.line,
-        style: { left: (X(at[0]) / W * 100).toFixed(2) + '%', top: (Y(at[1]) / H * 100).toFixed(2) + '%' }
-      }, h('b', {}, r0.code), h('span', { 'class': 'pm-tip' }, h('strong', {}, r0.name), h('small', {}, r0.line))));
-    });
-    return wrap;
-  }
-
-  function mount(root) {
-    var inn = h('div', { 'class': 'page-in hub-in' });
-    root.appendChild(h('div', { 'class': 'page', id: 'hub' }, inn));
-
-    var state = { query: '', area: 'all', started: false };
-    var groupsHost = null, filterBar = null;
-
-    function quickLinks(r) {
-      var want = ['kesfet', 'pratik', 'simulasyon'];
-      var links = want.map(function (sid) { return R.section(r, sid); }).filter(Boolean);
-      if (!links.length) return null;
-      return h('div', { 'class': 'rg-quick' }, links.map(function (sx) {
-        return h('a', { 'class': 'rg-q', href: '#' + R.hash(r.id, sx.id) }, UI.icon(sx.icon, 14), sx.label);
-      }));
+      if (st.answered) {
+        out.push(h('div', { 'class': 'now now-kpis' },
+          h('div', {}, h('b', {}, SRS.today()), h('small', {}, 'bugünkü soru')),
+          h('div', {}, h('b', {}, SRS.streak()), h('small', {}, 'gün üst üste')),
+          h('div', {}, h('b', {}, U.fmtPct(st.correct / st.answered)), h('small', {}, 'doğru oranı'))));
+      }
+      return out.length ? h('section', { 'class': 'hub-now', 'aria-label': 'Kaldığın yer' }, out) : null;
     }
 
-    function card(r) {
+    function plate(r) {
       var pr = R.progress(r);
-      var pct = pr.seen ? Math.round(pr.mean * 100) : 0;
-      return h('article', { 'class': 'rg-card tone-' + r.tone, 'data-id': r.id },
-        h('a', { 'class': 'rg-main', href: '#' + r.id },
-          h('span', { 'class': 'rg-sil' }, R.silhouette(r)),
-          h('span', { 'class': 'rg-txt' },
-            h('span', { 'class': 'rg-head' },
-              h('b', { 'class': 'rg-name' }, r.name),
-              h('i', { 'class': 'rbadge tone-' + r.tone }, r.code),
-              pr.seen ? h('span', { 'class': 'rg-pct' }, '%' + pct) : null),
-            h('span', { 'class': 'rg-line' }, r.line),
-            pr.seen
-              ? h('span', { 'class': 'rg-prog' },
-                  h('span', { 'class': 'bar' }, h('i', { style: { width: pct + '%' } })),
-                  h('small', {}, U.fmtInt(pr.seen) + ' / ' + U.fmtInt(pr.total) + ' öğe'))
-              : h('span', { 'class': 'rg-prog' }, h('small', {}, U.fmtInt(pr.total) + ' öğe')))),
-        quickLinks(r));
-    }
-
-    function renderGroups() {
-      if (!groupsHost) return;
-      U.clear(groupsHost);
-      var q = U.fold(state.query.trim());
-      var groups = R.groups(), shown = 0;
-      groups.forEach(function (gr) {
-        if (state.area !== 'all' && gr.area !== state.area) return;
-        var list = gr.regions.filter(function (r) {
-          if (state.started && !R.progress(r).seen) return false;
-          if (q && haystack(r).indexOf(q) < 0) return false;
-          return true;
-        });
-        if (!list.length) return;
-        shown += list.length;
-        groupsHost.appendChild(h('section', { 'class': 'rg-group', 'aria-label': gr.area },
-          h('h2', {}, gr.area, h('small', {}, list.length + ' bölge')),
-          h('div', { 'class': 'rg-grid' }, list.map(card))));
-      });
-      if (!shown) {
-        groupsHost.appendChild(UI.empty('Eşleşen bölge yok', 'Aramayı temizleyip tüm bölgeleri görebilirsin.',
-          [h('button', { type: 'button', 'class': 'btn btn-sm', onclick: function () {
-            state.query = ''; state.area = 'all'; state.started = false; render();
-          } }, 'Filtreleri sıfırla')]));
-      }
-    }
-
-    function paintFilters() {
-      if (!filterBar) return;
-      U.$$('.chip', filterBar).forEach(function (b) {
-        var f = b.getAttribute('data-f');
-        var on = f === 'started' ? state.started : (!state.started && state.area === f);
-        b.classList.toggle('on', on);
-      });
+      return h('a', { 'class': 'pl pl-' + r.id + ' tone-' + r.tone, href: '#' + r.id, 'data-id': r.id },
+        img('pl-img', r.id + '-p'),
+        pr.seen ? h('span', { 'class': 'pl-pct', title: 'Ustalık' }, '%' + Math.round(pr.mean * 100)) : null,
+        h('span', { 'class': 'pl-t' }, h('b', {}, r.name), h('small', {}, r.line)),
+        r.sample ? h('i', { 'class': 'pl-s', 'aria-hidden': 'true' }, r.sample) : null);
     }
 
     function render() {
-      U.clear(inn);
-      var st = Store.data.stats, acc = st.answered ? st.correct / st.answered : 0;
-      var kpis = st.answered ? h('div', { 'class': 'hub-kpis' },
-        h('span', { 'class': 'hub-kpi' }, h('b', {}, SRS.today()), ' bugün'),
-        h('span', { 'class': 'hub-kpi' }, h('b', {}, SRS.streak()), ' gün seri'),
-        h('span', { 'class': 'hub-kpi' }, h('b', {}, U.fmtPct(acc)), ' doğruluk')) : null;
-
-      inn.appendChild(h('header', { 'class': 'hub-head' },
-        h('div', { 'class': 'hub-top' },
-          h('div', { 'class': 'hub-title' },
-            h('h1', {}, 'GeoGuessr Atlası'),
-            h('p', { 'class': 'lead' }, 'Harita keşfi, konu rehberi, pratik ve simülasyon')),
-          kpis)));
-
-      inn.appendChild(h('section', { 'class': 'pm-sec', 'aria-label': 'Dünya haritası' },
-        h('div', { 'class': 'pm-scroll' }, plateMap()),
-        h('p', { 'class': 'pm-note' }, R.list.length + ' bölge, plakaya dokunup ülkeye geç')));
-
-      setTimeout(function () { var sc = inn.querySelector('.pm-scroll'); if (sc && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * 0.85; }, 0);
-
-      var last = R.last();
-      if (last) {
-        var lpr = R.progress(last.region);
-        inn.appendChild(h('a', { 'class': 'cont tone-' + last.region.tone, id: 'hub-cont', href: '#' + last.canon },
-          h('span', { 'class': 'cont-t' },
-            h('small', {}, 'Kaldığın yerden devam et'),
-            h('b', {}, last.region.short + ' — ' + last.section.label)),
-          h('span', { 'class': 'cont-r' },
-            lpr.seen ? h('small', { 'class': 'cont-pct' }, '%' + Math.round(lpr.mean * 100)) : null,
-            UI.icon('arrow', 22))));
-      }
-
-      /* arama + kıta / durum süzgeci */
-      var groups = R.groups();
-      var anyStarted = R.list.some(function (r) { return R.progress(r).seen > 0; });
-      var searchIn = h('input', {
-        type: 'search', id: 'hub-search', 'class': 'input',
-        value: state.query, placeholder: 'Ülke, kod veya konu ara…',
-        autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Bölge ara'
-      });
-      searchIn.addEventListener('input', function () { state.query = searchIn.value; renderGroups(); });
-
-      filterBar = h('div', { 'class': 'hub-filters', id: 'hub-filters' },
-        h('button', { type: 'button', 'class': 'chip', 'data-f': 'all', onclick: function () {
-          state.area = 'all'; state.started = false; paintFilters(); renderGroups();
-        } }, 'Tümü ', h('small', {}, R.list.length)));
-      if (groups.length > 1) {
-        groups.forEach(function (gr) {
-          filterBar.appendChild(h('button', { type: 'button', 'class': 'chip', 'data-f': gr.area, onclick: function () {
-            state.area = gr.area; state.started = false; paintFilters(); renderGroups();
-          } }, gr.area, ' ', h('small', {}, gr.regions.length)));
-        });
-      }
-      if (anyStarted) {
-        filterBar.appendChild(h('button', { type: 'button', 'class': 'chip', 'data-f': 'started', onclick: function () {
-          state.started = !state.started; paintFilters(); renderGroups();
-        } }, 'Çalıştıklarım'));
-      }
-      paintFilters();
-
-      inn.appendChild(h('div', { 'class': 'hub-bar' },
-        h('div', { 'class': 'search hub-search' }, UI.icon('search', 18), searchIn),
-        filterBar));
-
-      groupsHost = h('div', { 'class': 'hub-groups', id: 'hub-groups' });
-      inn.appendChild(groupsHost);
-      renderGroups();
+      U.clear(page);
+      page.appendChild(hero());
+      var inn = h('div', { 'class': 'page-in hub-in' });
+      page.appendChild(inn);
+      var nr = nowRow(); if (nr) inn.appendChild(nr);
+      inn.appendChild(h('section', { 'class': 'sec', style: 'gap:16px', 'aria-label': 'Ülkeler' },
+        h('div', { 'class': 'hub-h' }, h('h2', {}, 'Nereyi çalışacaksın?')),
+        h('div', { 'class': 'plates', id: 'hub-groups' }, R.order().map(plate))));
 
       if (!Store.persistent) {
         inn.appendChild(h('div', { 'class': 'tipcard tipcard-warn' }, h('div', {},
-          h('b', {}, 'Depolama kapalı. '), 'İlerleme bu sekmede geçici tutuluyor; aşağıdan yedek alabilirsin.')));
+          h('b', {}, 'Depolama kapalı. '), 'İlerlemen bu sekme kapanınca silinir; aşağıdan yedek alabilirsin.')));
       }
-
       var hubAd = g.Ads && g.Ads.slot('hubMid');
       if (hubAd) inn.appendChild(hubAd);
 
-      /* veri ve yedek: ana alanı kaplamasın diye kapalı açılır bölüm */
-      inn.appendChild(h('details', { 'class': 'fold hub-backup', id: 'hub-backup' },
-        h('summary', {}, UI.icon('copy', 17), h('span', {}, 'Veri ve yedek'), h('small', { 'class': 'hub-bk-sub' }, 'Dışa veya içe aktar, sıfırla')),
-        h('div', { 'class': 'fold-body' },
-          h('div', { 'class': 'row row-wrap' },
-            h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-export', onclick: function () {
-              U.copy(Store.exportText()).then(function (ok) { UI.toast(ok ? 'Yedek panoya kopyalandı' : 'Kopyalanamadı; metni elle seçmen gerekebilir', ok ? null : 'bad'); });
-            } }, UI.icon('copy', 14), 'Yedeği kopyala'),
-            h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-import', onclick: importFlow }, 'Yedeği yapıştır'),
-            h('button', { type: 'button', 'class': 'btn btn-sm btn-danger-o', id: 'pg-reset', onclick: resetFlow }, UI.icon('trash', 14), 'Sıfırla')),
-          h('p', { 'class': 'micro' }, 'Tüm bölgelerin ilerlemesi bu tarayıcıda saklanır.'))));
-
-      /* okuma/arama motorları ve doğrudan paylaşım için statik ülke rehberleri */
-      var slugs = g.ATLAS_CONFIG && g.ATLAS_CONFIG.guideSlugs;
-      var isWeb = false;
+      /* okuma rehberleri (statik sayfalar) */
+      var slugs = g.ATLAS_CONFIG && g.ATLAS_CONFIG.guideSlugs, isWeb = false;
       try { isWeb = g.location && g.location.protocol !== 'file:'; } catch (e) { isWeb = false; }
       if (slugs && isWeb) {
-        inn.appendChild(h('nav', { 'class': 'hub-guides', 'aria-label': 'Ülke rehber sayfaları' },
-          h('span', { 'class': 'micro' }, 'Okuma rehberleri: '),
-          R.list.map(function (r0) {
-            return slugs[r0.id] ? h('a', { href: slugs[r0.id] }, r0.name) : null;
-          })));
+        inn.appendChild(h('nav', { 'class': 'hub-guides', 'aria-label': 'Okuma rehberleri' },
+          h('b', {}, 'Yazılı rehberler'), R.order().map(function (r) { return slugs[r.id] ? h('a', { href: slugs[r.id] }, r.name) : null; })));
       }
 
+      inn.appendChild(h('details', { 'class': 'fold hub-backup', id: 'hub-backup' },
+        h('summary', {}, 'İlerlemeni taşı ya da sıfırla'),
+        h('div', { 'class': 'fold-body' },
+          h('p', { 'class': 'micro' }, 'İlerlemen yalnızca bu tarayıcıda durur. Başka cihaza geçerken metni kopyala, orada yapıştır.'),
+          h('div', { 'class': 'row row-wrap' },
+            h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-export', onclick: function () {
+              U.copy(Store.exportText()).then(function (ok) { UI.toast(ok ? 'Yedek panoya kopyalandı' : 'Kopyalanamadı; metni elle seç', ok ? null : 'bad'); });
+            } }, UI.icon('copy', 16), 'Yedeği kopyala'),
+            h('button', { type: 'button', 'class': 'btn btn-sm', id: 'pg-import', onclick: importFlow }, 'Yedeği yapıştır'),
+            h('button', { type: 'button', 'class': 'btn btn-sm btn-danger-o', id: 'pg-reset', onclick: resetFlow }, 'Sıfırla')))));
       inn.appendChild(UI.siteFooter());
     }
 
     function importFlow() {
-      var ta = h('textarea', { 'class': 'input', id: 'pg-import-text', rows: 6, placeholder: 'Yedek metnini buraya yapıştır…', spellcheck: 'false', 'aria-label': 'Yedek metni' });
-      var holder = h('div', {}, ta);
-      UI.modal({ title: 'Yedeği geri yükle', body: holder, actions: [{ label: 'Vazgeç', value: null }, { label: 'İçe aktar', primary: true, get: function () { return ta.value; } }] })
+      var ta = h('textarea', { 'class': 'input', id: 'pg-import-text', rows: 6, placeholder: 'Yedek metnini buraya yapıştır', spellcheck: 'false', 'aria-label': 'Yedek metni' });
+      UI.modal({ title: 'Yedeği geri yükle', body: h('div', {}, ta), actions: [{ label: 'Vazgeç', value: null }, { label: 'İçe aktar', primary: true, get: function () { return ta.value; } }] })
         .then(function (txt) {
           if (txt == null || !String(txt).trim()) return;
           var r = Store.importText(txt);
-          if (r.ok) { UI.toast('Yedek yüklendi'); render(); }
-          else UI.toast(r.error, 'bad');
+          if (r.ok) { UI.toast('Yedek yüklendi'); render(); } else UI.toast(r.error, 'bad');
         });
     }
     function resetFlow() {
-      UI.modal({ title: 'İlerleme sıfırlansın mı?', body: h('p', {}, 'Tüm bölgelerin kutuları, istatistikleri ve simülasyon skorları silinir. Bu işlem geri alınamaz.'),
+      UI.modal({ title: 'İlerleme sıfırlansın mı?', body: h('p', {}, 'Bütün ülkelerdeki ilerlemen ve simülasyon rekorların silinir. Geri alınamaz.'),
         actions: [{ label: 'Vazgeç', value: false }, { label: 'Sıfırla', primary: true, danger: true, value: true }] })
         .then(function (v) { if (v) { Store.reset(); render(); UI.toast('İlerleme sıfırlandı'); } });
     }

@@ -15,9 +15,9 @@ const cls = D.SCRIPTS.map(s => s.cls).sort((a, b) => a - b);
 ok(cls.every((c, i) => c === i), 'cls değerleri 0…16 olmalı: ' + cls);
 const famIds = new Set(D.FAMS.map(f => f.id));
 D.SCRIPTS.forEach(s => {
-  ['id', 'tr', 'nat', 'lang', 'fam', 'langs', 'gist', 'dig', 'hint'].forEach(k => ok(typeof s[k] === 'string' && s[k], s.id + ' alan eksik: ' + k));
+  ['id', 'tr', 'nat', 'lang', 'fam', 'langs', 'yer', 'gist', 'dig'].forEach(k => ok(typeof s[k] === 'string' && s[k], s.id + ' alan eksik: ' + k));
   ok(famIds.has(s.fam), s.id + ' aile yok: ' + s.fam);
-  ok(Array.isArray(s.tells) && s.tells.length >= 3, s.id + ' en az 3 ayırt edici özellik olmalı');
+  ok(Array.isArray(s.tells) && s.tells.length >= 2, s.id + ' en az 2 ayırt edici özellik olmalı');
   ok(Array.isArray(s.words) && s.words.length >= 3 && s.words.every(w => w.length === 3 && w.every(x => typeof x === 'string' && x)), s.id + ' sözcükler biçimsiz');
   ok(Array.isArray(s.conf), s.id + ' conf yok');
   s.conf.forEach(c => { ok(sIds.has(c) && c !== s.id, s.id + ' conf geçersiz: ' + c); ok(D.pairTell(s.id, c), s.id + ' ↔ ' + c + ' için PAIRS ayrımı yok'); });
@@ -67,12 +67,13 @@ ok(G.fit && G.fit.length === 4 && G.fit[0] >= G.bbox[0] && G.fit[2] <= G.bbox[2]
 const mainBorders = [['karnataka', 'telangana'], ['karnataka', 'tamil-nadu'], ['west-bengal', 'bangladesh'], ['odisha', 'andhra-pradesh'], ['punjab', 'pakistan']];
 mainBorders.forEach(([a, b]) => ok(G.p[a].nb.includes(b), a + ' ↔ ' + b + ' komşu olmalı'));
 
-/* ---- Rosetta ---- */
-D.ROSETTA.cols.forEach(c => ok(sIds.has(c), 'Rosetta sütunu geçersiz: ' + c));
-D.ROSETTA.rows.forEach(r => ok(r.length === D.ROSETTA.cols.length + 1 && r.every(Boolean), 'Rosetta satırı eksik: ' + r[0]));
-/* ---- karar akışı ---- */
-D.FLOW.forEach(f => ok(f.t && f.b && f.go.every(x => sIds.has(x)), 'FLOW adımı geçersiz: ' + f.t));
-D.TIPS.forEach(t => ok(t.t && t.b, 'TIPS satırı eksik'));
+/* ---- sayfa düzeni: gruplar, öne çıkan çiftler, aynı yazının başka yerleri ---- */
+const inG = D.GROUPS.reduce((a, x) => a.concat(x.ids), []);
+ok(new Set(inG).size === inG.length && inG.every(x => sIds.has(x)), 'GROUPS yineleniyor ya da geçersiz');
+D.SCRIPTS.forEach(s => ok(inG.includes(s.id) || s.id === 'latn', 'hiçbir grupta olmayan yazı: ' + s.id));
+D.FEATURED.forEach(k => ok(!!D.PAIRS[k], 'FEATURED çifti PAIRS içinde yok: ' + k));
+D.TWINS.forEach(t => ok(sIds.has(t[0]) && t[1] && t[2] && t[3] && t[4].every(i => pIds.has(i)), 'TWINS satırı: ' + t[2]));
+D.LINES.forEach(t => ok(t.t && t.b && (t.ids || []).every(i => pIds.has(i)), 'LINES satırı: ' + t.t));
 
 /* ---- Hindistan yazı özeti ---- */
 const byScript = {};

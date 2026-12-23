@@ -11,8 +11,7 @@
     siteUrl: 'https://atlas.gorkemugurguler.workers.dev',
     customDomainReady: false,
     contactEmail: 'gorkemugurguler@gmail.com',
-    lastUpdated: '23 Kasım 2026',
-    disclaimer: 'Atlas, GeoGuessr için hazırlanmış bağımsız ve resmî olmayan bir çalışma rehberidir; GeoGuessr AB ile herhangi bir bağlantısı veya ortaklığı yoktur.',
+    lastUpdated: '23 Aralık 2026',
     ads: {
       enabled: false,       // AdSense onayı gelince true yap
       provider: 'adsense',

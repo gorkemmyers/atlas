@@ -2,12 +2,12 @@
    Uygulamadaki her harita ve her fotoğraf buradan geçer; sekmeler bunları yeniden icat etmez.
 
    1) Kit.cfg(map)       Harita ayarları: her MapView kurulurken OTOMATİK eklenir (map.js).
-                         Aynı düğme, aynı yer, aynı pencere: Zemin · Etiketler · Renk · Renklerin anlamı.
+                         Aynı düğme, aynı yer, aynı pencere: Zemin, Etiketler, Renk, Renkler.
                          Görünümler yalnızca satırları doldurur: map.cfg.labels({...}), map.cfg.colors({...}),
                          map.cfg.legend(fn), map.cfg.lock('labels', 'neden').
    2) Kit.carousel(set)  Kaydırmalı fotoğraf galerisi (parmakla kaydır, dokununca büyüt, yazar/lisans satırı).
    3) Kit.photo(key)     Fotoğraf kayıt defteri (js/photos.js) üzerinden adres ve künye.
-   Çizimler (js/figures.js): kayıt defterindeki girdi {svg, d, legend, cap, by, lic} ise aynı galeri onu da gösterir (Kit.isFig). */
+   Çizim yok: fotoğraf yoksa levha HTML ile kurulur (Play.sign, Guide) ya da hiç gösterilmez. */
 (function (g) {
   'use strict';
   var U = g.U, UI = g.UI, h = U.h;
@@ -55,7 +55,6 @@
     /* isteğe bağlı satır: yol çizgileri olan sayfalar (Rusya/Yollar) doldurur; boşsa satır hiç görünmez */
     routes: function (d) { this.rows.routes = d; this._dirty(); return this; },
     lock: function (id, why) { this.locks[id] = why || LOCK_NOTE; if (this.isOpen) this.render(); return this; },
-    unlock: function (id) { this.locks[id] = null; if (this.isOpen) this.render(); return this; },
     legend: function (fn) { this.legendFn = fn; if (this.isOpen) this.render(); return this; },
     /* satırın görünür değeri değişti (başka yerden): yeniden çiz */
     refresh: function () { this._dirty(); if (this.isOpen) this.render(); },
@@ -94,7 +93,7 @@
     },
     _field: function (title, node) { return h('div', { 'class': 'field' }, h('h4', {}, title), node); },
     _static: function (text, why) {
-      return h('p', { 'class': 'mc-static' }, UI.icon('info', 14), h('span', {}, text + (why ? ' · ' + why : '')));
+      return h('p', { 'class': 'mc-static' }, UI.icon('info', 14), h('span', {}, text + (why ? ' ' + why : '')));
     },
     _rowFor: function (id, title, row) {
       var self = this, lock = this.locks[id];
@@ -124,9 +123,12 @@
     render: function () {
       var self = this, map = this.map;
       U.clear(this.body);
-      /* Zemin: yerleşik vektör atlas (Natural Earth kamu malı) */
-      var base = this._static('Sade atlas · yerleşik vektör harita');
-      this.body.appendChild(this._field('Zemin', base));
+      /* Zemin: kendi kabartma görsellerimiz (Natural Earth, kamu malı); seçim bütün haritalarda geçerli */
+      if (map.rel) {
+        this.body.appendChild(this._field('Zemin', UI.seg([
+          { v: 'renk', label: 'Renkli' }, { v: 'doga', label: 'Doğa', title: 'Bitki örtüsü ve dağlar' }, { v: 'sade', label: 'Düz' }
+        ], map.basemap, function (v) { map.setBasemap(v); }, { label: 'Zemin' })));
+      }
       this.body.appendChild(this._rowFor('labels', 'Etiketler', this.rows.labels));
       this.body.appendChild(this._rowFor('color', 'Renk', this.rows.color));
       if (this.rows.routes) this.body.appendChild(this._rowFor('routes', this.rows.routes.title || 'Yollar', this.rows.routes));
@@ -141,7 +143,7 @@
       var box = h('div', { 'class': 'legend' });
       this.legendFn(box);
       this.legendWrap.hidden = !box.childNodes.length;
-      if (box.childNodes.length) { this.legendWrap.appendChild(h('h4', {}, 'Renklerin anlamı')); this.legendWrap.appendChild(box); }
+      if (box.childNodes.length) { this.legendWrap.appendChild(h('h4', {}, 'Renkler')); this.legendWrap.appendChild(box); }
     },
     destroy: function () { this.close(); }
   };
@@ -181,19 +183,16 @@
     return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')).replace(/%2F/g, '/') + '?width=' + (w || 960);
   }
   Kit.photo = function (key) { return (g.PHOTOS || {})[key] || null; };
-  /* Özgün çizim (şekil): PHOTOS[k].svg dolu ise görüntü Commons'tan değil, satır içi SVG'den gelir (js/figures.js) */
-  Kit.isFig = function (key) { var p = Kit.photo(key); return !!(p && p.svg); };
   Kit.photoSrc = function (key, w) {
     var p = Kit.photo(key);
     if (!p) return '';
-    if (p.svg) { if (!p._u) p._u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.svg); return p._u; }
     var loc = g.PHOTO_LOCAL && g.PHOTO_LOCAL[key];
     if (loc) return loc;
     return commonsFile(p.f, w);
   };
   Kit.photoPage = function (key) {
     var p = Kit.photo(key);
-    return p && !p.svg ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f.replace(/ /g, '_')) : '';
+    return p ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.f.replace(/ /g, '_')) : '';
   };
   Kit.setKeys = function (setId) {
     var s = (g.PHOTO_SETS || {})[setId];
@@ -213,35 +212,17 @@
     'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/'
   };
   Kit.licenseUrl = function (lic) { return LIC_URLS[lic] || ''; };
-  Kit.creditLine = function (key) {
-    var p = Kit.photo(key);
-    if (!p) return '';
-    if (p.svg) return 'Çizim: ' + (p.by || 'Atlas') + ' · özgün şematik çizim (örnektir; renk ve oran yaklaşıktır)';
-    var mod = (p.crop || (p.marks && p.marks.length)) ? ' (kırpıldı/işaretlendi)' : '';
-    return 'Fotoğraf: ' + (p.by || 'bilinmiyor') + ' · ' + (p.lic || '') + mod + ' · Wikimedia Commons';
-  };
-  /* CC BY / CC BY-SA atıf düğümü: yazar, tıklanabilir lisans bağlantısı, uyarlama notu ve kaynak sayfa */
+  /* atıf satırı: yazar, lisans (bağlantı), kaynak sayfa (bağlantı). Lisans gereği kaldırılmaz. */
   Kit.fillCredit = function (el, key, opts) {
     opts = opts || {};
     U.clear(el);
-    var p = Kit.photo(key);
+    var p = Kit.photo(key), lurl = p && Kit.licenseUrl(p.lic);
     if (!p) return;
-    if (p.svg) { el.textContent = Kit.creditLine(key); return; }
-    el.appendChild(document.createTextNode('Fotoğraf: ' + (p.by || 'bilinmiyor') + ' · '));
-    var lurl = Kit.licenseUrl(p.lic);
-    if (lurl && !opts.quiz) {
-      el.appendChild(h('a', { href: lurl, target: '_blank', rel: 'noopener noreferrer' }, p.lic || 'Lisans'));
-    } else {
-      el.appendChild(document.createTextNode(p.lic || ''));
-    }
-    if (!opts.quiz && (p.crop || (p.marks && p.marks.length))) {
-      el.appendChild(document.createTextNode(' (kırpıldı/işaretlendi)'));
-    }
-    el.appendChild(document.createTextNode(' · Wikimedia Commons'));
-    if (!opts.quiz && Kit.photoPage(key)) {
-      el.appendChild(document.createTextNode(' · '));
-      el.appendChild(h('a', { href: Kit.photoPage(key), target: '_blank', rel: 'noopener noreferrer' }, opts.longLink ? 'Kaynak sayfa' : 'Kaynak'));
-    }
+    function link(url, text) { return url && !opts.quiz ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text) : document.createTextNode(text); }
+    el.appendChild(document.createTextNode('Fotoğraf: ' + (p.by || 'bilinmiyor') + ', '));
+    el.appendChild(link(lurl, p.lic || 'lisans'));
+    el.appendChild(document.createTextNode((p.crop || (p.marks && p.marks.length)) && !opts.quiz ? ' (kırpıldı), ' : ', '));
+    el.appendChild(link(Kit.photoPage(key), 'Wikimedia Commons'));
   };
 
   /* =====================================================================
@@ -252,22 +233,19 @@
        p.crop  = [x, y, w, h]                     0–1: kartta yalnızca bu bölge büyütülmüş gösterilir (tam fotoğraf dokununca açılır)
        p.marks = [[x, y, w, h, 'etiket'], …]      0–1 (özgün görüntüye göre): "nereye bak" kutuları; numaralı, etiketler altta listelenir */
   function cropOf(p) { var c = p.crop || [0, 0, 1, 1]; return { x: c[0], y: c[1], w: c[2], h: c[3] }; }
-  function markEls(p, c) {
+  function markEls(p, c, bare) {     // bare: numarasız (açıklama listesi gösterilmeyen küçük kartlar)
+    var many = !bare && (p.marks || []).length > 1;
     return (p.marks || []).map(function (m, i) {
-      /* kutu çerçevenin sol kenarına çok yakınsa numara rozeti kutunun İÇİNE (sol üst köşe) konur; yoksa dışarıda kırpılırdı */
-      var inside = (m[0] - c.x) / c.w < 0.08;
+      var inside = (m[0] - c.x) / c.w < 0.08;     // sol kenara çok yakınsa numara kutunun içine
       return h('span', { 'class': 'pc-mark' + (inside ? ' pc-mark-in' : ''), 'aria-hidden': 'true',
         style: 'left:' + ((m[0] - c.x) / c.w * 100) + '%;top:' + ((m[1] - c.y) / c.h * 100) + '%;width:' + (m[2] / c.w * 100) + '%;height:' + (m[3] / c.h * 100) + '%' },
-        h('b', {}, String(i + 1)));
+        many ? h('b', {}, String(i + 1)) : null);
     });
   }
   function legendEl(p) {
-    if (p.legend && p.legend.length) {   /* çizimler: numaralı rozetler SVG'nin içinde, açıklamalar burada */
-      return h('ol', { 'class': 'pc-legend' }, p.legend.map(function (t, i) { return h('li', {}, h('b', {}, String(i + 1)), ' ' + t); }));
-    }
-    var items = (p.marks || []).filter(function (m) { return !!m[4]; });
+    var items = (p.marks || []).filter(function (m) { return !!m[4]; }), many = (p.marks || []).length > 1;
     if (!items.length) return null;
-    return h('ol', { 'class': 'pc-legend' }, (p.marks || []).map(function (m, i) { return m[4] ? h('li', {}, h('b', {}, String(i + 1)), ' ' + m[4]) : null; }));
+    return h('ol', { 'class': 'pc-legend' }, (p.marks || []).map(function (m, i) { return m[4] ? h('li', {}, many ? h('b', {}, String(i + 1)) : null, m[4]) : null; }));
   }
   /* Commons küçük resim genişlikleri standart basamaklara yuvarlanır (330, 500, 960, 1280, 1920, 3840) */
   function stdWidth(w, max) {
@@ -308,7 +286,7 @@
         markEls(p, { x: 0, y: 0, w: 1, h: 1 }).forEach(function (m) { frame.appendChild(m); });
         var lg = legendEl(p); if (lg) legend.appendChild(lg);
       }
-      Kit.fillCredit(cr, keys[i], { quiz: !!lo.quiz, longLink: true });
+      Kit.fillCredit(cr, keys[i], { quiz: !!lo.quiz });
       count.textContent = (i + 1) + ' / ' + keys.length;
       fit();
     }
@@ -351,7 +329,7 @@
   Kit.lightbox = openLightbox;
 
   /* set: kümeId (PHOTO_SETS) ya da anahtar dizisi.
-     opts: { compact, label, quiz }  — quiz:true → açıklama/işaretler gizlenir (cevabı sızdırmasın) */
+     opts: { compact, label, quiz: açıklama ve işaretler gizli (cevabı sızdırmasın), plain: açıklama yalnızca büyütünce } */
   Kit.carousel = function (set, opts) {
     opts = opts || {};
     var keys = Array.isArray(set) ? set.filter(function (k) { return !!Kit.photo(k); }) : Kit.setKeys(set);
@@ -377,24 +355,26 @@
         art = h('div', { 'class': 'pc-frame', style: 'width:' + (Math.min(1, ar / sa) * 100) + '%;height:' + (Math.min(1, sa / ar) * 100) + '%' }, im);
         im.className = 'pc-img pc-img-f';
         im.style.cssText = 'width:' + (100 / c.w) + '%;height:' + (100 / c.h) + '%;left:' + (-c.x / c.w * 100) + '%;top:' + (-c.y / c.h * 100) + '%';
-        if (!opts.quiz) markEls(p, c).forEach(function (m) { art.appendChild(m); });
+        if (!opts.quiz) markEls(p, c, opts.plain).forEach(function (m) { art.appendChild(m); });
       }
       var btn = h('button', { type: 'button', 'class': 'pc-open', 'aria-label': 'Fotoğrafı büyüt', onclick: function (e) { e.stopPropagation(); openLightbox(keys, idx, { quiz: !!opts.quiz }); } }, art);
+      /* yatay fotoğraf kutuyu doldurur, dikey fotoğraf kırpılmadan sığar */
+      if (!p.d) im.addEventListener('load', function () { if (im.naturalWidth / im.naturalHeight < 1.15) im.classList.add('pc-img-tall'); });
       im.addEventListener('error', function () {
-        var ph = h('div', { 'class': 'pc-ph' }, (p.svg ? 'Çizim yüklenemedi' : 'Fotoğraf yüklenemedi '), p.svg ? null : h('a', { href: Kit.photoPage(k), target: '_blank', rel: 'noopener' }, 'Kaynağı aç'));
+        var ph = h('div', { 'class': 'pc-ph' }, 'Fotoğraf yüklenemedi', opts.quiz ? null : h('a', { href: Kit.photoPage(k), target: '_blank', rel: 'noopener' }, 'Commons’ta aç'));
         if (art.parentNode) art.parentNode.replaceChild(ph, art);
       });
-      var s = h('div', { 'class': 'pc-slide' + (p.svg ? ' pc-slide-fig' : ''), 'data-k': k, role: 'group', 'aria-roledescription': 'fotoğraf', 'aria-label': (idx + 1) + ' / ' + keys.length }, btn);
+      var s = h('div', { 'class': 'pc-slide', 'data-k': k, role: 'group', 'aria-roledescription': 'fotoğraf', 'aria-label': (idx + 1) + ' / ' + keys.length }, btn);
       track.appendChild(s);
       return s;
     });
     function paint(n) {
       cur = Math.max(0, Math.min(keys.length - 1, n));
       var p = Kit.photo(keys[cur]);
-      capEl.textContent = opts.quiz ? '' : (p.cap || '');
-      capEl.hidden = opts.quiz || !p.cap;
+      capEl.textContent = opts.quiz || opts.plain ? '' : (p.cap || '');
+      capEl.hidden = !capEl.textContent;
       U.clear(legendBox);
-      if (!opts.quiz && p.d) { var lg = legendEl(p); if (lg) legendBox.appendChild(lg); }
+      if (!opts.quiz && !opts.plain && p.d) { var lg = legendEl(p); if (lg) legendBox.appendChild(lg); }
       Kit.fillCredit(credit, keys[cur], { quiz: !!opts.quiz });
       count.textContent = (cur + 1) + ' / ' + keys.length;
       fig.setAttribute('data-cur', String(cur));
@@ -420,12 +400,13 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
     });
-    fig.appendChild(track);
+    var view = h('div', { 'class': 'pc-view' }, track);
+    fig.appendChild(view);
     if (keys.length > 1) {
-      fig.appendChild(h('div', { 'class': 'pc-bar' },
-        h('button', { type: 'button', 'class': 'icon-btn pc-btn', 'aria-label': 'Önceki fotoğraf', onclick: function () { go(cur - 1); } }, UI.icon('back', 16)),
+      view.appendChild(h('div', { 'class': 'pc-bar' },
+        h('button', { type: 'button', 'class': 'pc-btn', 'aria-label': 'Önceki fotoğraf', onclick: function (e) { e.stopPropagation(); go(cur - 1); } }, UI.icon('back', 16)),
         count,
-        h('button', { type: 'button', 'class': 'icon-btn pc-btn', 'aria-label': 'Sonraki fotoğraf', onclick: function () { go(cur + 1); } }, UI.icon('arrow', 16))));
+        h('button', { type: 'button', 'class': 'pc-btn', 'aria-label': 'Sonraki fotoğraf', onclick: function (e) { e.stopPropagation(); go(cur + 1); } }, UI.icon('arrow', 16))));
     }
     fig.appendChild(capEl);
     fig.appendChild(legendBox);

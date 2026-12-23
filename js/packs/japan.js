@@ -1,2761 +1,748 @@
-/* packs/japan.js — Japonya: kanji il adları ve elektrik şirketleri
-   Şema ve kurallar: KURALLAR.md  ·  Bu dosya VERİDİR: uydurma alan yok, olmayan bilgi boş kalır. */
+/* packs/japan.js — Japonya: kanji il ve şehir adları, elektrik direği levhaları (çizimler: js/plates.js).
+   Şema ve kurallar: KURALLAR.md. Bu dosya veridir: uydurma alan yok, olmayan bilgi boş kalır. */
 (function (g) {
   'use strict';
   g.registerCountryPack({
-   "id": "japan",
-   "name": "Japonya",
-   "code": "JP",
-   "area": "Asya",
-   "tone": "red",
-   "geoVar": "JP_GEO",
-   "themeId": "jp",
-   "themeCfg": {
-    "aria": "Japonya haritası. Yakınlaştırmak için + ve - tuşları, kaydırmak için ok tuşları.",
-    "fit": "Tüm Japonya’yı göster",
-    "grid": {
-     "lat": [
-      24,
-      48,
-      4
-     ],
-     "lon": [
-      122,
-      148,
-      4
-     ],
-     "txt": [
-      26,
-      46,
-      4
-     ],
-     "refLon": 136,
-     "refLat": 36
+    id: 'japan',
+    name: 'Japonya',
+    code: 'JP',
+    area: 'Asya',
+    tone: 'rose',
+    sample: '大阪府',
+    kunye: [['Trafik', 'Soldan akar'], ['Yazı', 'Kanji, hiragana, katakana'], ['İnternet adresi', '.jp'], ['Telefon', '+81']],
+    geoVar: 'JP_GEO',
+    themeId: 'jp',
+    themeCfg: {
+      aria: 'Japonya haritası. Yakınlaştırmak için + ve - tuşları, kaydırmak için ok tuşları.',
+      fit: 'Tüm Japonya’yı göster',
+      grid: { lat: [24, 48, 4], lon: [122, 148, 4], txt: [26, 46, 4], refLon: 136, refLat: 36 },
+      excludeWorld: ['Japan'],
+      bg: [
+        [127.8, 36.6, 'G. KORE', 'c'],
+        [127.2, 39.8, 'K. KORE', 'c'],
+        [140.5, 45.8, 'SAHALİN (RUSYA)', 'c'],
+        [121, 24.4, 'TAYVAN', 'c'],
+        [133.5, 39.8, 'Japonya Denizi', 's'],
+        [143, 32, 'Pasifik Okyanusu', 's'],
+        [125, 29, 'Doğu Çin Denizi', 's']
+      ]
     },
-    "excludeWorld": [
-     "Japan"
+    srsPrefix: 'jp',
+    simKmScale: 340,
+    maxFitZoom: 8,
+    labelSize: 9,
+    unitLabel: 'il',
+    unitLabelCap: 'İl',
+    codeLabel: 'Alan kodu',
+    codePrefix: 2,
+    codeModeLabel: 'Kodun ilk iki hanesi',
+    phone: { cc: '81', lang: 'ja', tag: 'TEL', fmt: { "2": '#-1ddd-dddd', "3": '#-1dd-dddd', "4": '#-1d-dddd' }, names: ['さくら食堂', 'みどり薬局', 'ひまわり美容室', 'たけだ歯科', 'あおぞら幼稚園', 'いちばん酒店', 'まるい自転車店', 'わかば書店'] },
+    localLabel: 'Kanji',
+    line: 'Alan kodu, kanji il adı, direk levhası',
+    blurb: 'Tabeladaki numaranın ilk üç hanesi ili verir. Numara yoksa ilin kanjisine, o da yoksa elektrik direğindeki levhanın biçimine bak.',
+    colorModes: [
+      { id: 'reg', label: 'Bölge' },
+      { id: 'code', label: 'Alan kodu' },
+      {
+        id: 'util',
+        label: 'Elektrik şirketi',
+        groups: [
+          { label: 'Hokkaido', sub: '', ids: ['hokkaido'], main: ['hokkaido'], cls: 'q0' },
+          { label: 'Tohoku', sub: '', ids: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima', 'niigata'], main: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima', 'niigata'], cls: 'q2' },
+          {
+            label: 'Tokyo',
+            sub: '',
+            ids: ['ibaraki', 'tochigi', 'gunma', 'saitama', 'chiba', 'tokyo', 'kanagawa', 'yamanashi', 'shizuoka'],
+            main: ['ibaraki', 'tochigi', 'gunma', 'saitama', 'chiba', 'tokyo', 'kanagawa', 'yamanashi'],
+            cls: 'q3'
+          },
+          { label: 'Chubu', sub: '', ids: ['aichi', 'nagano', 'gifu', 'mie', 'shizuoka'], main: ['aichi', 'nagano', 'gifu', 'mie', 'shizuoka'], cls: 'q1' },
+          { label: 'Hokuriku', sub: '', ids: ['toyama', 'ishikawa', 'fukui', 'gifu'], main: ['toyama', 'ishikawa', 'fukui'], cls: 'q5' },
+          { label: 'Kansai', sub: '', ids: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama', 'fukui', 'mie', 'gifu'], main: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama'], cls: 'q7' },
+          { label: 'Chugoku', sub: '', ids: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi'], main: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi'], cls: 'q4' },
+          { label: 'Shikoku', sub: '', ids: ['tokushima', 'kagawa', 'ehime', 'kochi'], main: ['tokushima', 'kagawa', 'ehime', 'kochi'], cls: 'q8' },
+          { label: 'Kyushu', sub: '', ids: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima'], main: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima'], cls: 'q6' },
+          { label: 'Okinawa', sub: '', ids: ['okinawa'], main: ['okinawa'], cls: 'q9' }
+        ]
+      }
     ],
-    "bg": [
-     [
-      127.8,
-      36.6,
-      "G. KORE",
-      "c"
-     ],
-     [
-      127.2,
-      39.8,
-      "K. KORE",
-      "c"
-     ],
-     [
-      140.5,
-      45.8,
-      "RUSYA · SAHALİN",
-      "c"
-     ],
-     [
-      121,
-      24.4,
-      "TAYVAN",
-      "c"
-     ],
-     [
-      133.5,
-      39.8,
-      "Japonya Denizi",
-      "s"
-     ],
-     [
-      143,
-      32,
-      "Pasifik Okyanusu",
-      "s"
-     ],
-     [
-      125,
-      29,
-      "Doğu Çin Denizi",
-      "s"
-     ]
+    regions: [
+      { id: 'hokkaido', tr: 'Hokkaido', key: 'HOK', color: 0, cue: 'Kuzeydeki büyük ada. Adı 道 ile biten tek yer.' },
+      { id: 'tohoku', tr: 'Tohoku', key: 'TOH', color: 2, cue: 'Ana adanın kuzeyi, altı il.' },
+      { id: 'kanto', tr: 'Kanto', key: 'KAN', color: 1, cue: 'Tokyo ve çevresi, yedi il. Tokyo 都 ile biter.' },
+      { id: 'chubu', tr: 'Chubu', key: 'CHU', color: 3, cue: 'Ana adanın ortası, dokuz il. Dağlar ve iki kıyı.' },
+      { id: 'kansai', tr: 'Kansai', key: 'KSI', color: 7, cue: 'Osaka, Kyoto ve çevresi, yedi il. Osaka ile Kyoto 府 ile biter.' },
+      { id: 'chugoku', tr: 'Chugoku', key: 'CGK', color: 5, cue: 'Ana adanın batı ucu, beş il.' },
+      { id: 'shikoku', tr: 'Shikoku', key: 'SHK', color: 4, cue: 'Dört illi ada.' },
+      { id: 'kyushu', tr: 'Kyushu ve Okinawa', lbl: 'Kyushu', key: 'KYU', color: 6, cue: 'Güneybatıdaki ada ve en güneydeki Okinawa.' }
+    ],
+    units: [
+      { id: 'hokkaido', name: 'Hokkaido', short: 'Hokkaido', local: '北海道', cap: 'Sapporo', reg: 'hokkaido', codes: ['011', '0123', '0126', '0134', '0138', '0143', '0144', '0152', '0154', '0155', '0157', '0162', '0166', '0167'] },
+      { id: 'aomori', name: 'Aomori', short: 'Aomori', local: '青森県', cap: 'Aomori', reg: 'tohoku', codes: ['017', '0172', '0173', '0175', '0178'] },
+      { id: 'iwate', name: 'Iwate', short: 'Iwate', local: '岩手県', cap: 'Morioka', reg: 'tohoku', codes: ['019', '0191', '0192', '0193', '0194', '0195', '0197', '0198'] },
+      { id: 'miyagi', name: 'Miyagi', short: 'Miyagi', local: '宮城県', cap: 'Sendai', reg: 'tohoku', codes: ['022', '0220', '0224', '0225', '0226', '0228', '0229'] },
+      { id: 'akita', name: 'Akita', short: 'Akita', local: '秋田県', cap: 'Akita', reg: 'tohoku', codes: ['018', '0182', '0183', '0185', '0186', '0187'] },
+      { id: 'yamagata', name: 'Yamagata', short: 'Yamagata', local: '山形県', cap: 'Yamagata', reg: 'tohoku', codes: ['023', '0233', '0234', '0235', '0237', '0238'] },
+      { id: 'fukushima', name: 'Fukushima', short: 'Fukushima', local: '福島県', cap: 'Fukushima', reg: 'tohoku', codes: ['024', '0241', '0242', '0243', '0246', '0248'] },
+      { id: 'ibaraki', name: 'Ibaraki', short: 'Ibaraki', local: '茨城県', cap: 'Mito', reg: 'kanto', codes: ['029', '0294', '0296', '0297', '0299'] },
+      { id: 'tochigi', name: 'Tochigi', short: 'Tochigi', local: '栃木県', cap: 'Utsunomiya', reg: 'kanto', codes: ['028', '0282', '0283', '0287', '0288', '0289'] },
+      { id: 'gunma', name: 'Gunma', short: 'Gunma', local: '群馬県', cap: 'Maebashi', reg: 'kanto', codes: ['027', '0270', '0277', '0278', '0279'] },
+      { id: 'saitama', name: 'Saitama', short: 'Saitama', local: '埼玉県', cap: 'Saitama', reg: 'kanto', codes: ['048', '0480', '049', '0493', '0494', '0495'] },
+      { id: 'chiba', name: 'Chiba', short: 'Chiba', local: '千葉県', cap: 'Chiba', reg: 'kanto', codes: ['043', '0436', '0438', '0439', '047', '0470', '0475', '0476', '0479'] },
+      { id: 'tokyo', name: 'Tokyo', short: 'Tokyo', local: '東京都', cap: 'Tokyo', reg: 'kanto', codes: ['03', '042', '0422', '0428'] },
+      { id: 'kanagawa', name: 'Kanagawa', short: 'Kanagawa', local: '神奈川県', cap: 'Yokohama', reg: 'kanto', codes: ['045', '042', '044', '046', '0463', '0465', '0466', '0467'] },
+      { id: 'niigata', name: 'Niigata', short: 'Niigata', local: '新潟県', cap: 'Niigata', reg: 'chubu', codes: ['025', '0254', '0256', '0257', '0258', '0259'] },
+      { id: 'toyama', name: 'Toyama', short: 'Toyama', local: '富山県', cap: 'Toyama', reg: 'chubu', codes: ['076', '0765', '0766'] },
+      { id: 'ishikawa', name: 'Ishikawa', short: 'Ishikawa', local: '石川県', cap: 'Kanazawa', reg: 'chubu', codes: ['076', '0761', '0767', '0768'] },
+      { id: 'fukui', name: 'Fukui', short: 'Fukui', local: '福井県', cap: 'Fukui', reg: 'chubu', codes: ['0776', '0770', '0778', '0779'] },
+      { id: 'yamanashi', name: 'Yamanashi', short: 'Yamanashi', local: '山梨県', cap: 'Kofu', reg: 'chubu', codes: ['055', '0551', '0554', '0555'] },
+      { id: 'nagano', name: 'Nagano', short: 'Nagano', local: '長野県', cap: 'Nagano', reg: 'chubu', codes: ['026', '0261', '0263', '0264', '0265', '0266', '0268', '0269'] },
+      { id: 'gifu', name: 'Gifu', short: 'Gifu', local: '岐阜県', cap: 'Gifu', reg: 'chubu', codes: ['058', '0572', '0574', '0575', '0576', '0577', '0584', '0585'] },
+      { id: 'shizuoka', name: 'Shizuoka', short: 'Shizuoka', local: '静岡県', cap: 'Shizuoka', reg: 'chubu', codes: ['054', '053', '0537', '0538', '0544', '0545', '0547', '055', '0557', '0558'] },
+      { id: 'aichi', name: 'Aichi', short: 'Aichi', local: '愛知県', cap: 'Nagoya', reg: 'chubu', codes: ['052', '0532', '0533', '0561', '0563', '0564', '0565', '0566', '0568', '0569', '0586', '0587'] },
+      { id: 'mie', name: 'Mie', short: 'Mie', local: '三重県', cap: 'Tsu', reg: 'kansai', codes: ['059', '0595', '0596', '0598', '0599'] },
+      { id: 'shiga', name: 'Shiga', short: 'Shiga', local: '滋賀県', cap: 'Otsu', reg: 'kansai', codes: ['077', '0748', '0749'] },
+      { id: 'kyoto', name: 'Kyoto', short: 'Kyoto', local: '京都府', cap: 'Kyoto', reg: 'kansai', codes: ['075', '0771', '0773', '0774'] },
+      { id: 'osaka', name: 'Osaka', short: 'Osaka', local: '大阪府', cap: 'Osaka', reg: 'kansai', codes: ['06', '072', '0721', '0725'] },
+      { id: 'hyogo', name: 'Hyogo', short: 'Hyogo', local: '兵庫県', cap: 'Kobe', reg: 'kansai', codes: ['078', '079', '0791', '0795', '0796', '0797', '0798', '0799'] },
+      { id: 'nara', name: 'Nara', short: 'Nara', local: '奈良県', cap: 'Nara', reg: 'kansai', codes: ['0742', '0743', '0744', '0745'] },
+      { id: 'wakayama', name: 'Wakayama', short: 'Wakayama', local: '和歌山県', cap: 'Wakayama', reg: 'kansai', codes: ['073', '0736', '0737', '0738', '0739'] },
+      { id: 'tottori', name: 'Tottori', short: 'Tottori', local: '鳥取県', cap: 'Tottori', reg: 'chugoku', codes: ['0857', '0858', '0859'] },
+      { id: 'shimane', name: 'Shimane', short: 'Shimane', local: '島根県', cap: 'Matsue', reg: 'chugoku', codes: ['0852', '0853', '0855', '0856'] },
+      { id: 'okayama', name: 'Okayama', short: 'Okayama', local: '岡山県', cap: 'Okayama', reg: 'chugoku', codes: ['086', '0863', '0865', '0867', '0868', '0869'] },
+      { id: 'hiroshima', name: 'Hiroshima', short: 'Hiroshima', local: '広島県', cap: 'Hiroshima', reg: 'chugoku', codes: ['082', '0823', '0824', '0829', '084', '0846', '0847', '0848'] },
+      { id: 'yamaguchi', name: 'Yamaguchi', short: 'Yamaguchi', local: '山口県', cap: 'Yamaguchi', reg: 'chugoku', codes: ['083', '0834', '0835', '0836', '0837', '0838'] },
+      { id: 'tokushima', name: 'Tokushima', short: 'Tokushima', local: '徳島県', cap: 'Tokushima', reg: 'shikoku', codes: ['088', '0883', '0884'] },
+      { id: 'kagawa', name: 'Kagawa', short: 'Kagawa', local: '香川県', cap: 'Takamatsu', reg: 'shikoku', codes: ['087', '0875', '0877'] },
+      { id: 'ehime', name: 'Ehime', short: 'Ehime', local: '愛媛県', cap: 'Matsuyama', reg: 'shikoku', codes: ['089', '0893', '0894', '0895', '0897', '0898'] },
+      { id: 'kochi', name: 'Kochi', short: 'Kochi', local: '高知県', cap: 'Kochi', reg: 'shikoku', codes: ['088', '0880', '0889'] },
+      { id: 'fukuoka', name: 'Fukuoka', short: 'Fukuoka', local: '福岡県', cap: 'Fukuoka', reg: 'kyushu', codes: ['092', '093', '0930', '0940', '0942', '0943', '0946', '0948'] },
+      { id: 'saga', name: 'Saga', short: 'Saga', local: '佐賀県', cap: 'Saga', reg: 'kyushu', codes: ['0952', '0942', '0954', '0955'] },
+      { id: 'nagasaki', name: 'Nagasaki', short: 'Nagasaki', local: '長崎県', cap: 'Nagasaki', reg: 'kyushu', codes: ['095', '0956', '0957', '0959'] },
+      { id: 'kumamoto', name: 'Kumamoto', short: 'Kumamoto', local: '熊本県', cap: 'Kumamoto', reg: 'kyushu', codes: ['096', '0964', '0965', '0967', '0968', '0969'] },
+      { id: 'oita', name: 'Oita', short: 'Oita', local: '大分県', cap: 'Oita', reg: 'kyushu', codes: ['097', '0972', '0973', '0974', '0977', '0978'] },
+      { id: 'miyazaki', name: 'Miyazaki', short: 'Miyazaki', local: '宮崎県', cap: 'Miyazaki', reg: 'kyushu', codes: ['0985', '0982', '0983', '0987'] },
+      { id: 'kagoshima', name: 'Kagoshima', short: 'Kagoshima', local: '鹿児島県', cap: 'Kagoshima', reg: 'kyushu', codes: ['099', '0993', '0994', '0995', '0996', '0997'] },
+      { id: 'okinawa', name: 'Okinawa', short: 'Okinawa', local: '沖縄県', cap: 'Naha', reg: 'kyushu', codes: ['098', '0980'] }
+    ],
+    topics: [
+      {
+        key: 'kanji',
+        sample: '大阪府',
+        navLabel: 'Kanji',
+        icon: 'langs',
+        drillPreset: 'kanji',
+        mapMode: 'reg',
+        labelMode: 'local',
+        title: 'İl adları',
+        lead: 'Tabelada ilin ya da merkez şehrin adını kanjiden tanırsan yerini doğrudan bulursun. 47 ilin adı iki üç kanjidir.',
+        desc: 'İl ve merkez şehir adını kanjiden oku: 愛知, 福岡, 札幌.',
+        decoder: {
+          placeholder: 'Kanji ya da ad',
+          hint: 'Örnek: 愛知, Nagoya, 福岡県',
+          noHit: 'Bu ad listede yok. 47 il ve merkezleri var.',
+          entries: [
+            { key: '北海道', label: 'Hokkaido', sub: 'Merkezi Sapporo, 札幌.', keys: ['北海道', 'hokkaido'], ids: ['hokkaido'], main: '北海道' },
+            { key: '青森県', label: 'Aomori', sub: 'Tohoku bölgesinde.', keys: ['青森', 'aomori'], ids: ['aomori'], main: '青森県' },
+            { key: '岩手県', label: 'Iwate', sub: 'Merkezi Morioka, 盛岡.', keys: ['岩手', 'iwate'], ids: ['iwate'], main: '岩手県' },
+            { key: '宮城県', label: 'Miyagi', sub: 'Merkezi Sendai, 仙台.', keys: ['宮城', 'miyagi'], ids: ['miyagi'], main: '宮城県' },
+            { key: '秋田県', label: 'Akita', sub: 'Tohoku bölgesinde.', keys: ['秋田', 'akita'], ids: ['akita'], main: '秋田県' },
+            { key: '山形県', label: 'Yamagata', sub: 'Tohoku bölgesinde.', keys: ['山形', 'yamagata'], ids: ['yamagata'], main: '山形県' },
+            { key: '福島県', label: 'Fukushima', sub: 'Tohoku bölgesinde.', keys: ['福島', 'fukushima'], ids: ['fukushima'], main: '福島県' },
+            { key: '茨城県', label: 'Ibaraki', sub: 'Merkezi Mito, 水戸.', keys: ['茨城', 'ibaraki'], ids: ['ibaraki'], main: '茨城県' },
+            { key: '栃木県', label: 'Tochigi', sub: 'Merkezi Utsunomiya, 宇都宮.', keys: ['栃木', 'tochigi'], ids: ['tochigi'], main: '栃木県' },
+            { key: '群馬県', label: 'Gunma', sub: 'Merkezi Maebashi, 前橋.', keys: ['群馬', 'gunma'], ids: ['gunma'], main: '群馬県' },
+            { key: '埼玉県', label: 'Saitama', sub: 'Kanto bölgesinde.', keys: ['埼玉', 'saitama'], ids: ['saitama'], main: '埼玉県' },
+            { key: '千葉県', label: 'Chiba', sub: 'Kanto bölgesinde.', keys: ['千葉', 'chiba'], ids: ['chiba'], main: '千葉県' },
+            { key: '東京都', label: 'Tokyo', sub: 'Kanto bölgesinde.', keys: ['東京', 'tokyo'], ids: ['tokyo'], main: '東京都' },
+            { key: '神奈川県', label: 'Kanagawa', sub: 'Merkezi Yokohama, 横浜.', keys: ['神奈川', 'kanagawa'], ids: ['kanagawa'], main: '神奈川県' },
+            { key: '新潟県', label: 'Niigata', sub: 'Chubu bölgesinde.', keys: ['新潟', 'niigata'], ids: ['niigata'], main: '新潟県' },
+            { key: '富山県', label: 'Toyama', sub: 'Chubu bölgesinde.', keys: ['富山', 'toyama'], ids: ['toyama'], main: '富山県' },
+            { key: '石川県', label: 'Ishikawa', sub: 'Merkezi Kanazawa, 金沢.', keys: ['石川', 'ishikawa'], ids: ['ishikawa'], main: '石川県' },
+            { key: '福井県', label: 'Fukui', sub: 'Chubu bölgesinde.', keys: ['福井', 'fukui'], ids: ['fukui'], main: '福井県' },
+            { key: '山梨県', label: 'Yamanashi', sub: 'Merkezi Kofu, 甲府.', keys: ['山梨', 'yamanashi'], ids: ['yamanashi'], main: '山梨県' },
+            { key: '長野県', label: 'Nagano', sub: 'Chubu bölgesinde.', keys: ['長野', 'nagano'], ids: ['nagano'], main: '長野県' },
+            { key: '岐阜県', label: 'Gifu', sub: 'Chubu bölgesinde.', keys: ['岐阜', 'gifu'], ids: ['gifu'], main: '岐阜県' },
+            { key: '静岡県', label: 'Shizuoka', sub: 'Chubu bölgesinde.', keys: ['静岡', 'shizuoka'], ids: ['shizuoka'], main: '静岡県' },
+            { key: '愛知県', label: 'Aichi', sub: 'Merkezi Nagoya, 名古屋.', keys: ['愛知', 'aichi'], ids: ['aichi'], main: '愛知県' },
+            { key: '三重県', label: 'Mie', sub: 'Merkezi Tsu, 津.', keys: ['三重', 'mie'], ids: ['mie'], main: '三重県' },
+            { key: '滋賀県', label: 'Shiga', sub: 'Merkezi Otsu, 大津.', keys: ['滋賀', 'shiga'], ids: ['shiga'], main: '滋賀県' },
+            { key: '京都府', label: 'Kyoto', sub: 'Kansai bölgesinde.', keys: ['京都', 'kyoto'], ids: ['kyoto'], main: '京都府' },
+            { key: '大阪府', label: 'Osaka', sub: 'Kansai bölgesinde.', keys: ['大阪', 'osaka'], ids: ['osaka'], main: '大阪府' },
+            { key: '兵庫県', label: 'Hyogo', sub: 'Merkezi Kobe, 神戸.', keys: ['兵庫', 'hyogo'], ids: ['hyogo'], main: '兵庫県' },
+            { key: '奈良県', label: 'Nara', sub: 'Kansai bölgesinde.', keys: ['奈良', 'nara'], ids: ['nara'], main: '奈良県' },
+            { key: '和歌山県', label: 'Wakayama', sub: 'Kansai bölgesinde.', keys: ['和歌山', 'wakayama'], ids: ['wakayama'], main: '和歌山県' },
+            { key: '鳥取県', label: 'Tottori', sub: 'Chugoku bölgesinde.', keys: ['鳥取', 'tottori'], ids: ['tottori'], main: '鳥取県' },
+            { key: '島根県', label: 'Shimane', sub: 'Merkezi Matsue, 松江.', keys: ['島根', 'shimane'], ids: ['shimane'], main: '島根県' },
+            { key: '岡山県', label: 'Okayama', sub: 'Chugoku bölgesinde.', keys: ['岡山', 'okayama'], ids: ['okayama'], main: '岡山県' },
+            { key: '広島県', label: 'Hiroshima', sub: 'Chugoku bölgesinde.', keys: ['広島', 'hiroshima'], ids: ['hiroshima'], main: '広島県' },
+            { key: '山口県', label: 'Yamaguchi', sub: 'Chugoku bölgesinde.', keys: ['山口', 'yamaguchi'], ids: ['yamaguchi'], main: '山口県' },
+            { key: '徳島県', label: 'Tokushima', sub: 'Shikoku bölgesinde.', keys: ['徳島', 'tokushima'], ids: ['tokushima'], main: '徳島県' },
+            { key: '香川県', label: 'Kagawa', sub: 'Merkezi Takamatsu, 高松.', keys: ['香川', 'kagawa'], ids: ['kagawa'], main: '香川県' },
+            { key: '愛媛県', label: 'Ehime', sub: 'Merkezi Matsuyama, 松山.', keys: ['愛媛', 'ehime'], ids: ['ehime'], main: '愛媛県' },
+            { key: '高知県', label: 'Kochi', sub: 'Shikoku bölgesinde.', keys: ['高知', 'kochi'], ids: ['kochi'], main: '高知県' },
+            { key: '福岡県', label: 'Fukuoka', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['福岡', 'fukuoka'], ids: ['fukuoka'], main: '福岡県' },
+            { key: '佐賀県', label: 'Saga', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['佐賀', 'saga'], ids: ['saga'], main: '佐賀県' },
+            { key: '長崎県', label: 'Nagasaki', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['長崎', 'nagasaki'], ids: ['nagasaki'], main: '長崎県' },
+            { key: '熊本県', label: 'Kumamoto', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['熊本', 'kumamoto'], ids: ['kumamoto'], main: '熊本県' },
+            { key: '大分県', label: 'Oita', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['大分', 'oita'], ids: ['oita'], main: '大分県' },
+            { key: '宮崎県', label: 'Miyazaki', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['宮崎', 'miyazaki'], ids: ['miyazaki'], main: '宮崎県' },
+            { key: '鹿児島県', label: 'Kagoshima', sub: 'Kyushu ve Okinawa bölgesinde.', keys: ['鹿児島', 'kagoshima'], ids: ['kagoshima'], main: '鹿児島県' },
+            { key: '沖縄県', label: 'Okinawa', sub: 'Merkezi Naha, 那覇.', keys: ['沖縄', 'okinawa'], ids: ['okinawa'], main: '沖縄県' },
+            { key: '札幌', label: 'Hokkaido', sub: 'Sapporo, Hokkaido ilinin merkezi.', keys: ['sapporo'], ids: ['hokkaido'], main: '札幌' },
+            { key: '盛岡', label: 'Iwate', sub: 'Morioka, Iwate ilinin merkezi.', keys: ['morioka'], ids: ['iwate'], main: '盛岡' },
+            { key: '仙台', label: 'Miyagi', sub: 'Sendai, Miyagi ilinin merkezi.', keys: ['sendai'], ids: ['miyagi'], main: '仙台' },
+            { key: '水戸', label: 'Ibaraki', sub: 'Mito, Ibaraki ilinin merkezi.', keys: ['mito'], ids: ['ibaraki'], main: '水戸' },
+            { key: '宇都宮', label: 'Tochigi', sub: 'Utsunomiya, Tochigi ilinin merkezi.', keys: ['utsunomiya'], ids: ['tochigi'], main: '宇都宮' },
+            { key: '前橋', label: 'Gunma', sub: 'Maebashi, Gunma ilinin merkezi.', keys: ['maebashi'], ids: ['gunma'], main: '前橋' },
+            { key: '横浜', label: 'Kanagawa', sub: 'Yokohama, Kanagawa ilinin merkezi.', keys: ['yokohama'], ids: ['kanagawa'], main: '横浜' },
+            { key: '金沢', label: 'Ishikawa', sub: 'Kanazawa, Ishikawa ilinin merkezi.', keys: ['kanazawa'], ids: ['ishikawa'], main: '金沢' },
+            { key: '甲府', label: 'Yamanashi', sub: 'Kofu, Yamanashi ilinin merkezi.', keys: ['kofu'], ids: ['yamanashi'], main: '甲府' },
+            { key: '名古屋', label: 'Aichi', sub: 'Nagoya, Aichi ilinin merkezi.', keys: ['nagoya'], ids: ['aichi'], main: '名古屋' },
+            { key: '津', label: 'Mie', sub: 'Tsu, Mie ilinin merkezi.', keys: ['tsu'], ids: ['mie'], main: '津' },
+            { key: '大津', label: 'Shiga', sub: 'Otsu, Shiga ilinin merkezi.', keys: ['otsu'], ids: ['shiga'], main: '大津' },
+            { key: '神戸', label: 'Hyogo', sub: 'Kobe, Hyogo ilinin merkezi.', keys: ['kobe'], ids: ['hyogo'], main: '神戸' },
+            { key: '松江', label: 'Shimane', sub: 'Matsue, Shimane ilinin merkezi.', keys: ['matsue'], ids: ['shimane'], main: '松江' },
+            { key: '高松', label: 'Kagawa', sub: 'Takamatsu, Kagawa ilinin merkezi.', keys: ['takamatsu'], ids: ['kagawa'], main: '高松' },
+            { key: '松山', label: 'Ehime', sub: 'Matsuyama, Ehime ilinin merkezi.', keys: ['matsuyama'], ids: ['ehime'], main: '松山' },
+            { key: '那覇', label: 'Okinawa', sub: 'Naha, Okinawa ilinin merkezi.', keys: ['naha'], ids: ['okinawa'], main: '那覇' }
+          ]
+        },
+        flows: [{ title: '県 il, 府 Osaka ve Kyoto, 都 Tokyo, 道 Hokkaido', body: 'Tabelada çoğu zaman yazılmaz: 愛知県 yerine 愛知 görürsün.' }],
+        bandsTitle: 'Bölge bölge',
+        bands: [
+          { key: '北海道', cls: 'q0', title: 'Hokkaido', sub: 'Kuzeydeki büyük ada. Adı 道 ile biten tek yer.', ids: ['hokkaido'] },
+          { key: '東北', cls: 'q2', title: 'Tohoku', sub: 'Ana adanın kuzeyi, altı il.', ids: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'], chips: true },
+          { key: '関東', cls: 'q1', title: 'Kanto', sub: 'Tokyo ve çevresi, yedi il. Tokyo 都 ile biter.', ids: ['ibaraki', 'tochigi', 'gunma', 'saitama', 'chiba', 'tokyo', 'kanagawa'], chips: true },
+          { key: '中部', cls: 'q3', title: 'Chubu', sub: 'Ana adanın ortası, dokuz il. Dağlar ve iki kıyı.', ids: ['niigata', 'toyama', 'ishikawa', 'fukui', 'yamanashi', 'nagano', 'gifu', 'shizuoka', 'aichi'], chips: true },
+          { key: '近畿', cls: 'q7', title: 'Kansai', sub: 'Osaka, Kyoto ve çevresi, yedi il. Osaka ile Kyoto 府 ile biter.', ids: ['mie', 'shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama'], chips: true },
+          { key: '中国', cls: 'q5', title: 'Chugoku', sub: 'Ana adanın batı ucu, beş il.', ids: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi'], chips: true },
+          { key: '四国', cls: 'q4', title: 'Shikoku', sub: 'Dört illi ada.', ids: ['tokushima', 'kagawa', 'ehime', 'kochi'], chips: true },
+          { key: '九州', cls: 'q6', title: 'Kyushu ve Okinawa', sub: 'Güneybatıdaki ada ve en güneydeki Okinawa.', ids: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima', 'okinawa'], chips: true }
+        ],
+        visuals: [],
+        ask: 'Bu tabela hangi ilde?',
+        plate: '',
+        flowsTitle: 'Son kanji ne demek?',
+        lists: [
+          {
+            title: 'Birden çok ilde geçen kanjiler',
+            note: 'Bunlardan birini görünce karar verme, yanındakine bak.',
+            rows: [
+              {
+                key: '山',
+                cls: 'qn',
+                title: 'Dağ demek, 6 ilde var',
+                sub: '山形 Yamagata, 富山 Toyama, 山梨 Yamanashi, 和歌山 Wakayama, 岡山 Okayama, 山口 Yamaguchi',
+                ids: ['yamagata', 'toyama', 'yamanashi', 'wakayama', 'okayama', 'yamaguchi']
+              },
+              { key: '島', cls: 'qn', title: 'Ada demek, 5 ilde var', sub: '福島 Fukushima, 島根 Shimane, 広島 Hiroshima, 徳島 Tokushima, 鹿児島 Kagoshima', ids: ['fukushima', 'shimane', 'hiroshima', 'tokushima', 'kagoshima'] },
+              { key: '福', cls: 'qn', title: 'Şans demek, 3 ilde var', sub: '福島 Fukushima, 福井 Fukui, 福岡 Fukuoka', ids: ['fukushima', 'fukui', 'fukuoka'] },
+              { key: '岡', cls: 'qn', title: 'Tepe demek, 3 ilde var', sub: '静岡 Shizuoka, 岡山 Okayama, 福岡 Fukuoka', ids: ['shizuoka', 'okayama', 'fukuoka'] },
+              { key: '川', cls: 'qn', title: 'Nehir demek, 3 ilde var', sub: '神奈川 Kanagawa, 石川 Ishikawa, 香川 Kagawa', ids: ['kanagawa', 'ishikawa', 'kagawa'] }
+            ]
+          },
+          {
+            title: 'İkisi karışır',
+            rows: [
+              { key: '宮城 宮崎', cls: 'qn', title: 'Miyagi, Miyazaki', sub: 'Miyagi: Tohoku. Miyazaki: Kyushu ve Okinawa.', ids: ['miyagi', 'miyazaki'] },
+              { key: '長野 長崎', cls: 'qn', title: 'Nagano, Nagasaki', sub: 'Nagano: Chubu. Nagasaki: Kyushu ve Okinawa.', ids: ['nagano', 'nagasaki'] },
+              { key: '愛知 愛媛', cls: 'qn', title: 'Aichi, Ehime', sub: 'Aichi: Chubu. Ehime: Shikoku.', ids: ['aichi', 'ehime'] },
+              { key: '滋賀 佐賀', cls: 'qn', title: 'Shiga, Saga', sub: 'Shiga: Kansai. Saga: Kyushu ve Okinawa.', ids: ['shiga', 'saga'] },
+              { key: '茨城 宮城', cls: 'qn', title: 'Ibaraki, Miyagi', sub: 'Ibaraki: Kanto. Miyagi: Tohoku.', ids: ['ibaraki', 'miyagi'] },
+              { key: '大阪 大分', cls: 'qn', title: 'Osaka, Oita', sub: 'Osaka: Kansai. Oita: Kyushu ve Okinawa.', ids: ['osaka', 'oita'] },
+              { key: '東京 京都', cls: 'qn', title: 'Tokyo, Kyoto', sub: 'Tokyo: Kanto. Kyoto: Kansai.', ids: ['tokyo', 'kyoto'] }
+            ]
+          },
+          {
+            title: 'Adı ilinden farklı merkezler',
+            note: 'Yol levhasında il adından çok bu şehirler yazar.',
+            plate: 'road',
+            rows: [
+              { key: '札幌', title: 'Sapporo', sub: 'Hokkaido, Hokkaido.', ids: ['hokkaido'] },
+              { key: '盛岡', title: 'Morioka', sub: 'Iwate, Tohoku.', ids: ['iwate'] },
+              { key: '仙台', title: 'Sendai', sub: 'Miyagi, Tohoku.', ids: ['miyagi'] },
+              { key: '水戸', title: 'Mito', sub: 'Ibaraki, Kanto.', ids: ['ibaraki'] },
+              { key: '宇都宮', title: 'Utsunomiya', sub: 'Tochigi, Kanto.', ids: ['tochigi'] },
+              { key: '前橋', title: 'Maebashi', sub: 'Gunma, Kanto.', ids: ['gunma'] },
+              { key: '横浜', title: 'Yokohama', sub: 'Kanagawa, Kanto.', ids: ['kanagawa'] },
+              { key: '金沢', title: 'Kanazawa', sub: 'Ishikawa, Chubu.', ids: ['ishikawa'] },
+              { key: '甲府', title: 'Kofu', sub: 'Yamanashi, Chubu.', ids: ['yamanashi'] },
+              { key: '名古屋', title: 'Nagoya', sub: 'Aichi, Chubu.', ids: ['aichi'] },
+              { key: '津', title: 'Tsu', sub: 'Mie, Kansai.', ids: ['mie'] },
+              { key: '大津', title: 'Otsu', sub: 'Shiga, Kansai.', ids: ['shiga'] },
+              { key: '神戸', title: 'Kobe', sub: 'Hyogo, Kansai.', ids: ['hyogo'] },
+              { key: '松江', title: 'Matsue', sub: 'Shimane, Chugoku.', ids: ['shimane'] },
+              { key: '高松', title: 'Takamatsu', sub: 'Kagawa, Shikoku.', ids: ['kagawa'] },
+              { key: '松山', title: 'Matsuyama', sub: 'Ehime, Shikoku.', ids: ['ehime'] },
+              { key: '那覇', title: 'Naha', sub: 'Okinawa, Kyushu ve Okinawa.', ids: ['okinawa'] }
+            ]
+          }
+        ]
+      },
+      {
+        key: 'alan',
+        navLabel: 'Alan kodu',
+        icon: 'phone',
+        sample: '0172',
+        title: 'Alan kodları',
+        lead: 'Dükkân tabelasındaki numaranın ilk üç hanesi çoğu yerde ili verir: 0172 yazıyorsa 017’ye bak, Aomori. Kodlar kuzeyden güneye büyür.',
+        desc: 'Numaranın ilk üç hanesinden il: 017, 045, 098.',
+        phones: {
+          head: '電話番号',
+          color: '#1d4f86',
+          rows: [
+            { code: '011', rest: '-123-4567', note: 'Sapporo, Hokkaido' },
+            { code: '0985', rest: '-12-3456', note: 'Miyazaki' },
+            { rest: '090-1234-5678', note: 'cep; 080 ve 070 de öyle, yer göstermez', dim: true },
+            { rest: '0120-123-456', note: 'ücretsiz hat, yer göstermez', dim: true }
+          ]
+        },
+        decoder: {
+          placeholder: 'Numaranın başını ya da şehri yaz',
+          hint: 'Örnek: 0172, 045-123-4567, Kobe',
+          noHit: 'Bu başlangıçla bir alan kodu yok.',
+          entries: [
+            {
+              key: '011',
+              label: 'Hokkaido',
+              sub: '011 Sapporo, 0123 Chitose, 0126 Iwamizawa, 0134 Otaru, 0138 Hakodate, 0143 Muroran, 0144 Tomakomai, 0152 Abashiri, 0154 Kushiro, 0155 Obihiro, 0157 Kitami, 0162 Wakkanai, 0166 Asahikawa, 0167 Furano.',
+              main: '011 016',
+              ids: ['hokkaido'],
+              keys: ['012', '013', '014', '015', '016'],
+              short: '011 Sapporo, 0123 Chitose, 0126 Iwamizawa'
+            },
+            { key: '017', label: 'Aomori', sub: '017 Aomori, 0172 Hirosaki, 0173 Goshogawara, 0175 Mutsu, 0178 Hachinohe.', main: '017', ids: ['aomori'], short: '017 Aomori, 0172 Hirosaki, 0173 Goshogawara' },
+            { key: '018', label: 'Akita', sub: '018 Akita, 0182 Yokote, 0183 Yuzawa, 0185 Noshiro, 0186 Odate, 0187 Daisen.', main: '018', ids: ['akita'], short: '018 Akita, 0182 Yokote, 0183 Yuzawa' },
+            {
+              key: '019',
+              label: 'Iwate',
+              sub: '019 Morioka, 0191 Ichinoseki, 0192 Ofunato, 0193 Kamaishi, 0194 Kuji, 0195 Ninohe, 0197 Kitakami, 0198 Hanamaki.',
+              main: '019',
+              ids: ['iwate'],
+              short: '019 Morioka, 0191 Ichinoseki, 0192 Ofunato'
+            },
+            { key: '022', label: 'Miyagi', sub: '022 Sendai, 0220 Tome, 0224 Kakuda, 0225 Ishinomaki, 0226 Kesennuma, 0228 Kurihara, 0229 Osaki.', main: '022', ids: ['miyagi'], short: '022 Sendai, 0220 Tome, 0224 Kakuda' },
+            { key: '023', label: 'Yamagata', sub: '023 Yamagata, 0233 Shinjo, 0234 Sakata, 0235 Tsuruoka, 0237 Murayama, 0238 Yonezawa.', main: '023', ids: ['yamagata'], short: '023 Yamagata, 0233 Shinjo, 0234 Sakata' },
+            {
+              key: '024',
+              label: 'Fukushima',
+              sub: '024 Fukushima, Koriyama, 0241 Kitakata, 0242 Aizuwakamatsu, 0243 Nihonmatsu, 0246 Iwaki, 0248 Sukagawa.',
+              main: '024',
+              ids: ['fukushima'],
+              short: '024 Fukushima, Koriyama, 0241 Kitakata, 0242 Aizuwakamatsu'
+            },
+            { key: '025', label: 'Niigata', sub: '025 Niigata, 0254 Murakami, 0256 Sanjo, 0257 Kashiwazaki, 0258 Nagaoka, 0259 Sado.', main: '025', ids: ['niigata'], short: '025 Niigata, 0254 Murakami, 0256 Sanjo' },
+            { key: '026', label: 'Nagano', sub: '026 Nagano, 0261 Omachi, 0263 Matsumoto, 0264 Kiso, 0265 Iida, 0266 Suwa, 0268 Ueda, 0269 Iiyama.', main: '026', ids: ['nagano'], short: '026 Nagano, 0261 Omachi, 0263 Matsumoto' },
+            { key: '027', label: 'Gunma', sub: '027 Maebashi, Takasaki, 0270 Isesaki, 0277 Kiryu, 0278 Numata, 0279 Shibukawa.', main: '027', ids: ['gunma'], short: '027 Maebashi, Takasaki, 0270 Isesaki, 0277 Kiryu' },
+            { key: '028', label: 'Tochigi', sub: '028 Utsunomiya, 0282 Tochigi, 0283 Sano, 0287 Otawara, 0288 Nikko, 0289 Kanuma.', main: '028', ids: ['tochigi'], short: '028 Utsunomiya, 0282 Tochigi, 0283 Sano' },
+            { key: '029', label: 'Ibaraki', sub: '029 Mito, Tsukuba, 0294 Hitachi, 0296 Chikusei, 0297 Ryugasaki, 0299 Ishioka.', main: '029', ids: ['ibaraki'], short: '029 Mito, Tsukuba, 0294 Hitachi, 0296 Chikusei' },
+            { key: '03', label: 'Tokyo', sub: '03 Tokyo’nun merkezi.', main: '03', ids: ['tokyo'], short: '03 Tokyo’nun merkezi' },
+            {
+              key: '042',
+              label: 'Tokyo, Kanagawa',
+              sub: '042 Hachioji ve Tokyo’nun batısı, Sagamihara, 0422 Mitaka, 0428 Ome.',
+              main: '042',
+              ids: ['tokyo', 'kanagawa'],
+              short: '042 Hachioji ve Tokyo’nun batısı, Sagamihara, 0422 Mitaka, 0428 Ome'
+            },
+            { key: '043', label: 'Chiba', sub: '043 Chiba, 0436 Ichihara, 0438 Kisarazu, 0439 Futtsu.', main: '043', ids: ['chiba'], short: '043 Chiba, 0436 Ichihara, 0438 Kisarazu' },
+            { key: '044', label: 'Kanagawa', sub: '044 Kawasaki.', main: '044', ids: ['kanagawa'], short: '044 Kawasaki' },
+            { key: '045', label: 'Kanagawa', sub: '045 Yokohama.', main: '045', ids: ['kanagawa'], short: '045 Yokohama' },
+            { key: '046', label: 'Kanagawa', sub: '046 Yokosuka, Atsugi, 0463 Hiratsuka, 0465 Odawara, 0466 Fujisawa, 0467 Kamakura.', main: '046', ids: ['kanagawa'], short: '046 Yokosuka, Atsugi, 0463 Hiratsuka, 0465 Odawara' },
+            { key: '047', label: 'Chiba', sub: '047 Funabashi, 0470 Katsuura, 0475 Mobara, 0476 Narita, 0479 Asahi.', main: '047', ids: ['chiba'], short: '047 Funabashi, 0470 Katsuura, 0475 Mobara' },
+            { key: '048', label: 'Saitama', sub: '048 Saitama, Kawaguchi, 0480 Kuki.', main: '048', ids: ['saitama'], short: '048 Saitama, Kawaguchi, 0480 Kuki' },
+            { key: '049', label: 'Saitama', sub: '049 Kawagoe, 0493 Higashimatsuyama, 0494 Chichibu, 0495 Honjo.', main: '049', ids: ['saitama'], short: '049 Kawagoe, 0493 Higashimatsuyama, 0494 Chichibu' },
+            { key: '052', label: 'Aichi', sub: '052 Nagoya.', main: '052', ids: ['aichi'], short: '052 Nagoya' },
+            {
+              key: '053',
+              label: 'Shizuoka, Aichi',
+              sub: '053 Hamamatsu, 0532 Toyohashi (Aichi), 0533 Gamagori (Aichi), 0537 Kakegawa, 0538 Iwata.',
+              main: '053',
+              ids: ['shizuoka', 'aichi'],
+              short: '053 Hamamatsu, 0532 Toyohashi, 0533 Gamagori'
+            },
+            { key: '054', label: 'Shizuoka', sub: '054 Shizuoka, 0544 Fujinomiya, 0545 Fuji, 0547 Shimada.', main: '054', ids: ['shizuoka'], short: '054 Shizuoka, 0544 Fujinomiya, 0545 Fuji' },
+            {
+              key: '055',
+              label: 'Yamanashi, Shizuoka',
+              sub: '055 Kofu ve Numazu (Shizuoka), 0551 Nirasaki, 0554 Otsuki, 0555 Fujiyoshida, 0557 Ito (Shizuoka), 0558 Shimoda (Shizuoka).',
+              main: '055',
+              ids: ['yamanashi', 'shizuoka'],
+              short: '055 Kofu ve Numazu, 0551 Nirasaki, 0554 Otsuki'
+            },
+            { key: '056', label: 'Aichi', sub: '0561 Seto, 0563 Nishio, 0564 Okazaki, 0565 Toyota, 0566 Anjo, 0568 Kasugai, 0569 Handa.', main: '056', ids: ['aichi'], short: '0561 Seto, 0563 Nishio, 0564 Okazaki' },
+            { key: '057', label: 'Gifu', sub: '0572 Tajimi, 0574 Minokamo, 0575 Mino, 0576 Gero, 0577 Takayama.', main: '057', ids: ['gifu'], short: '0572 Tajimi, 0574 Minokamo, 0575 Mino' },
+            { key: '058', label: 'Gifu, Aichi', sub: '058 Gifu, 0584 Ogaki, 0585 Ibi, 0586 Ichinomiya (Aichi), 0587 Inazawa (Aichi).', main: '058', ids: ['gifu', 'aichi'], short: '058 Gifu, 0584 Ogaki, 0585 Ibi' },
+            { key: '059', label: 'Mie', sub: '059 Tsu, Yokkaichi, 0595 Nabari, 0596 Ise, 0598 Matsusaka, 0599 Toba.', main: '059', ids: ['mie'], short: '059 Tsu, Yokkaichi, 0595 Nabari, 0596 Ise' },
+            { key: '06', label: 'Osaka', sub: '06 Osaka; yanındaki Amagasaki (Hyogo) da 06 kullanır.', main: '06', ids: ['osaka'], short: '06 Osaka; yanındaki Amagasaki da 06 kullanır' },
+            { key: '072', label: 'Osaka', sub: '072 Sakai, Hirakata, 0721 Kawachinagano, 0725 Izumi.', main: '072', ids: ['osaka'], short: '072 Sakai, Hirakata, 0721 Kawachinagano, 0725 Izumi' },
+            { key: '073', label: 'Wakayama', sub: '073 Wakayama, 0736 Hashimoto, 0737 Arida, 0738 Gobo, 0739 Tanabe.', main: '073', ids: ['wakayama'], short: '073 Wakayama, 0736 Hashimoto, 0737 Arida' },
+            {
+              key: '074',
+              label: 'Nara, Shiga',
+              sub: '0742 Nara, 0743 Ikoma, 0744 Kashihara, 0745 Yamatotakada, 0748 Omihachiman (Shiga), 0749 Hikone (Shiga).',
+              main: '074',
+              ids: ['nara', 'shiga'],
+              short: '0742 Nara, 0743 Ikoma, 0744 Kashihara'
+            },
+            { key: '075', label: 'Kyoto', sub: '075 Kyoto.', main: '075', ids: ['kyoto'], short: '075 Kyoto' },
+            {
+              key: '076',
+              label: 'Toyama, Ishikawa',
+              sub: '076 Toyama ve Kanazawa, 0761 Komatsu, 0765 Uozu, 0766 Takaoka, 0767 Nanao, 0768 Wajima.',
+              main: '076',
+              ids: ['toyama', 'ishikawa'],
+              short: '076 Toyama ve Kanazawa, 0761 Komatsu, 0765 Uozu'
+            },
+            {
+              key: '077',
+              label: 'Shiga, Kyoto, Fukui',
+              sub: '077 Otsu (Shiga), 0770 Tsuruga (Fukui), 0771 Kameoka (Kyoto), 0773 Fukuchiyama (Kyoto), 0774 Uji (Kyoto), 0776 Fukui, 0778 Sabae (Fukui), 0779 Katsuyama (Fukui).',
+              main: '077',
+              ids: ['shiga', 'kyoto', 'fukui'],
+              short: '077 Otsu, 0770 Tsuruga, 0771 Kameoka'
+            },
+            { key: '078', label: 'Hyogo', sub: '078 Kobe.', main: '078', ids: ['hyogo'], short: '078 Kobe' },
+            { key: '079', label: 'Hyogo', sub: '079 Himeji, 0791 Tatsuno, 0795 Nishiwaki, 0796 Toyooka, 0797 Ashiya, 0798 Nishinomiya, 0799 Awaji.', main: '079', ids: ['hyogo'], short: '079 Himeji, 0791 Tatsuno, 0795 Nishiwaki' },
+            { key: '082', label: 'Hiroshima', sub: '082 Hiroshima, 0823 Kure, 0824 Miyoshi, 0829 Hatsukaichi.', main: '082', ids: ['hiroshima'], short: '082 Hiroshima, 0823 Kure, 0824 Miyoshi' },
+            {
+              key: '083',
+              label: 'Yamaguchi',
+              sub: '083 Yamaguchi, Shimonoseki, 0834 Shunan, 0835 Hofu, 0836 Ube, 0837 Nagato, 0838 Hagi.',
+              main: '083',
+              ids: ['yamaguchi'],
+              short: '083 Yamaguchi, Shimonoseki, 0834 Shunan, 0835 Hofu'
+            },
+            { key: '084', label: 'Hiroshima', sub: '084 Fukuyama, 0846 Takehara, 0847 Fuchu, 0848 Mihara.', main: '084', ids: ['hiroshima'], short: '084 Fukuyama, 0846 Takehara, 0847 Fuchu' },
+            {
+              key: '085',
+              label: 'Shimane, Tottori',
+              sub: '0852 Matsue, 0853 Izumo, 0855 Hamada, 0856 Masuda, 0857 Tottori, 0858 Kurayoshi (Tottori), 0859 Yonago (Tottori).',
+              main: '085',
+              ids: ['shimane', 'tottori'],
+              short: '0852 Matsue, 0853 Izumo, 0855 Hamada'
+            },
+            {
+              key: '086',
+              label: 'Okayama',
+              sub: '086 Okayama, Kurashiki, 0863 Tamano, 0865 Kasaoka, 0867 Niimi, 0868 Tsuyama, 0869 Bizen.',
+              main: '086',
+              ids: ['okayama'],
+              short: '086 Okayama, Kurashiki, 0863 Tamano, 0865 Kasaoka'
+            },
+            { key: '087', label: 'Kagawa', sub: '087 Takamatsu, 0875 Kanonji, 0877 Marugame.', main: '087', ids: ['kagawa'], short: '087 Takamatsu, 0875 Kanonji, 0877 Marugame' },
+            {
+              key: '088',
+              label: 'Tokushima, Kochi',
+              sub: '088 Tokushima ve Kochi, 0880 Shimanto (Kochi), 0883 Mima (Tokushima), 0884 Anan (Tokushima), 0889 Susaki (Kochi).',
+              main: '088',
+              ids: ['tokushima', 'kochi'],
+              short: '088 Tokushima ve Kochi, 0880 Shimanto, 0883 Mima'
+            },
+            { key: '089', label: 'Ehime', sub: '089 Matsuyama, 0893 Ozu, 0894 Yawatahama, 0895 Uwajima, 0897 Niihama, 0898 Imabari.', main: '089', ids: ['ehime'], short: '089 Matsuyama, 0893 Ozu, 0894 Yawatahama' },
+            { key: '092', label: 'Fukuoka', sub: '092 Fukuoka.', main: '092', ids: ['fukuoka'], short: '092 Fukuoka' },
+            { key: '093', label: 'Fukuoka', sub: '093 Kitakyushu, 0930 Yukuhashi.', main: '093', ids: ['fukuoka'], short: '093 Kitakyushu, 0930 Yukuhashi' },
+            {
+              key: '094',
+              label: 'Fukuoka, Saga',
+              sub: '0940 Munakata, 0942 Kurume ve Tosu (Saga), 0943 Yame, 0946 Asakura, 0948 Iizuka.',
+              main: '094',
+              ids: ['fukuoka', 'saga'],
+              short: '0940 Munakata, 0942 Kurume ve Tosu, 0943 Yame'
+            },
+            {
+              key: '095',
+              label: 'Nagasaki, Saga',
+              sub: '095 Nagasaki, 0952 Saga, 0954 Takeo (Saga), 0955 Karatsu (Saga), 0956 Sasebo, 0957 Isahaya, 0959 Goto.',
+              main: '095',
+              ids: ['nagasaki', 'saga'],
+              short: '095 Nagasaki, 0952 Saga, 0954 Takeo'
+            },
+            { key: '096', label: 'Kumamoto', sub: '096 Kumamoto, 0964 Uto, 0965 Yatsushiro, 0967 Aso, 0968 Kikuchi, 0969 Amakusa.', main: '096', ids: ['kumamoto'], short: '096 Kumamoto, 0964 Uto, 0965 Yatsushiro' },
+            { key: '097', label: 'Oita', sub: '097 Oita, 0972 Saiki, 0973 Hita, 0974 Taketa, 0977 Beppu, 0978 Usa.', main: '097', ids: ['oita'], short: '097 Oita, 0972 Saiki, 0973 Hita' },
+            {
+              key: '098',
+              label: 'Okinawa, Miyazaki',
+              sub: '098 Naha, 0980 Nago, Ishigaki, 0982 Hyuga (Miyazaki), 0983 Saito (Miyazaki), 0985 Miyazaki, 0987 Nichinan (Miyazaki).',
+              main: '098',
+              ids: ['okinawa', 'miyazaki'],
+              short: '098 Naha, 0980 Nago, Ishigaki, 0982 Hyuga'
+            },
+            { key: '099', label: 'Kagoshima', sub: '099 Kagoshima, 0993 Ibusuki, 0994 Kanoya, 0995 Kirishima, 0996 Satsumasendai, 0997 Amami.', main: '099', ids: ['kagoshima'], short: '099 Kagoshima, 0993 Ibusuki, 0994 Kanoya' }
+          ]
+        },
+        bandsTitle: 'İlk iki haneye göre',
+        bands: [
+          { key: '01x', title: 'Hokkaido ve kuzey Tohoku', sub: '', ids: ['hokkaido', 'aomori', 'iwate', 'akita'] },
+          { key: '02x', title: 'Güney Tohoku, Niigata, Nagano ve kuzey Kanto', sub: '', ids: ['miyagi', 'yamagata', 'fukushima', 'ibaraki', 'tochigi', 'gunma', 'niigata', 'nagano'] },
+          { key: '03', title: 'Tokyo', sub: '', ids: ['tokyo'] },
+          { key: '04x', title: 'Tokyo çevresi', sub: '', ids: ['saitama', 'chiba', 'kanagawa'] },
+          { key: '05x', title: 'Nagoya çevresi: Tokai ve Yamanashi', sub: '', ids: ['yamanashi', 'gifu', 'shizuoka', 'aichi', 'mie'] },
+          { key: '06', title: 'Osaka', sub: '', ids: ['osaka'] },
+          { key: '07x', title: 'Kansai ve Hokuriku', sub: '', ids: ['toyama', 'ishikawa', 'fukui', 'shiga', 'kyoto', 'hyogo', 'nara', 'wakayama'] },
+          { key: '08x', title: 'Chugoku ve Shikoku', sub: '', ids: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi', 'tokushima', 'kagawa', 'ehime', 'kochi'] },
+          { key: '09x', title: 'Kyushu ve Okinawa', sub: '', ids: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima', 'okinawa'] }
+        ],
+        lists: [
+          {
+            title: '01 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '011 016', title: 'Hokkaido', sub: '', ids: ['hokkaido'] },
+              { key: '017', title: 'Aomori', sub: '', ids: ['aomori'] },
+              { key: '018', title: 'Akita', sub: '', ids: ['akita'] },
+              { key: '019', title: 'Iwate', sub: '', ids: ['iwate'] }
+            ]
+          },
+          {
+            title: '02 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '022', title: 'Miyagi', sub: '', ids: ['miyagi'] },
+              { key: '023', title: 'Yamagata', sub: '', ids: ['yamagata'] },
+              { key: '024', title: 'Fukushima', sub: '', ids: ['fukushima'] },
+              { key: '025', title: 'Niigata', sub: '', ids: ['niigata'] },
+              { key: '026', title: 'Nagano', sub: '', ids: ['nagano'] },
+              { key: '027', title: 'Gunma', sub: '', ids: ['gunma'] },
+              { key: '028', title: 'Tochigi', sub: '', ids: ['tochigi'] },
+              { key: '029', title: 'Ibaraki', sub: '', ids: ['ibaraki'] }
+            ]
+          },
+          {
+            title: '04 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '042', title: 'Tokyo, Kanagawa', sub: '', ids: ['tokyo', 'kanagawa'] },
+              { key: '043', title: 'Chiba', sub: '', ids: ['chiba'] },
+              { key: '044', title: 'Kanagawa', sub: '', ids: ['kanagawa'] },
+              { key: '045', title: 'Kanagawa', sub: '', ids: ['kanagawa'] },
+              { key: '046', title: 'Kanagawa', sub: '', ids: ['kanagawa'] },
+              { key: '047', title: 'Chiba', sub: '', ids: ['chiba'] },
+              { key: '048', title: 'Saitama', sub: '', ids: ['saitama'] },
+              { key: '049', title: 'Saitama', sub: '', ids: ['saitama'] }
+            ]
+          },
+          {
+            title: '05 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '052', title: 'Aichi', sub: '', ids: ['aichi'] },
+              { key: '053', title: 'Shizuoka, Aichi', sub: '', ids: ['shizuoka', 'aichi'] },
+              { key: '054', title: 'Shizuoka', sub: '', ids: ['shizuoka'] },
+              { key: '055', title: 'Yamanashi, Shizuoka', sub: '', ids: ['yamanashi', 'shizuoka'] },
+              { key: '056', title: 'Aichi', sub: '', ids: ['aichi'] },
+              { key: '057', title: 'Gifu', sub: '', ids: ['gifu'] },
+              { key: '058', title: 'Gifu, Aichi', sub: '', ids: ['gifu', 'aichi'] },
+              { key: '059', title: 'Mie', sub: '', ids: ['mie'] }
+            ]
+          },
+          {
+            title: '07 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '072', title: 'Osaka', sub: '', ids: ['osaka'] },
+              { key: '073', title: 'Wakayama', sub: '', ids: ['wakayama'] },
+              { key: '074', title: 'Nara, Shiga', sub: '', ids: ['nara', 'shiga'] },
+              { key: '075', title: 'Kyoto', sub: '', ids: ['kyoto'] },
+              { key: '076', title: 'Toyama, Ishikawa', sub: '', ids: ['toyama', 'ishikawa'] },
+              { key: '077', title: 'Shiga, Kyoto, Fukui', sub: '', ids: ['shiga', 'kyoto', 'fukui'] },
+              { key: '078', title: 'Hyogo', sub: '', ids: ['hyogo'] },
+              { key: '079', title: 'Hyogo', sub: '', ids: ['hyogo'] }
+            ]
+          },
+          {
+            title: '08 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '082', title: 'Hiroshima', sub: '', ids: ['hiroshima'] },
+              { key: '083', title: 'Yamaguchi', sub: '', ids: ['yamaguchi'] },
+              { key: '084', title: 'Hiroshima', sub: '', ids: ['hiroshima'] },
+              { key: '085', title: 'Shimane, Tottori', sub: '', ids: ['shimane', 'tottori'] },
+              { key: '086', title: 'Okayama', sub: '', ids: ['okayama'] },
+              { key: '087', title: 'Kagawa', sub: '', ids: ['kagawa'] },
+              { key: '088', title: 'Tokushima, Kochi', sub: '', ids: ['tokushima', 'kochi'] },
+              { key: '089', title: 'Ehime', sub: '', ids: ['ehime'] }
+            ]
+          },
+          {
+            title: '09 ile başlayanlar',
+            cols: 2,
+            rows: [
+              { key: '092', title: 'Fukuoka', sub: '', ids: ['fukuoka'] },
+              { key: '093', title: 'Fukuoka', sub: '', ids: ['fukuoka'] },
+              { key: '094', title: 'Fukuoka, Saga', sub: '', ids: ['fukuoka', 'saga'] },
+              { key: '095', title: 'Nagasaki, Saga', sub: '', ids: ['nagasaki', 'saga'] },
+              { key: '096', title: 'Kumamoto', sub: '', ids: ['kumamoto'] },
+              { key: '097', title: 'Oita', sub: '', ids: ['oita'] },
+              { key: '098', title: 'Okinawa, Miyazaki', sub: '', ids: ['okinawa', 'miyazaki'] },
+              { key: '099', title: 'Kagoshima', sub: '', ids: ['kagoshima'] }
+            ]
+          }
+        ],
+        drillPreset: 'code',
+        mapMode: 'code',
+        labelMode: 'code'
+      },
+      {
+        key: 'elektrik',
+        navLabel: 'Direk levhası',
+        icon: 'bolt',
+        drillPreset: 'elektrik',
+        mapMode: 'util',
+        labelMode: 'short',
+        title: 'Direk levhaları',
+        lead: 'Elektriği on bölge şirketi dağıtır ve her birinin direk levhası farklıdır. Yazıyı okuman gerekmez; levhanın biçimine, yazının yönüne ve hizasına bak.',
+        desc: 'Direğin üstündeki levhanın biçiminden bölge.',
+        decoder: {
+          search: false,
+          entries: [
+            {
+              key: '北海道電力',
+              label: 'Hokkaido',
+              sub: 'Üstte küçük iki haneli sayılar, altta iki büyük numara. Yanındaki telefon levhası çoğunlukla sarı.',
+              short: 'Üstte küçük iki haneli sayılar, altta iki büyük numara. Yanındaki telefon levhası çoğunlukla sarı.',
+              main: 'Hokkaido levhası',
+              art: 'jp-hkd',
+              ids: ['hokkaido']
+            },
+            {
+              key: '東北電力',
+              label: 'Tohoku, Niigata',
+              sub: 'Yatay levha; solda logo ve kanji, altta büyük sayı.',
+              short: 'Yatay levha; solda logo ve kanji, altta büyük sayı.',
+              main: 'Tohoku levhası',
+              art: 'jp-toh',
+              ids: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima', 'niigata']
+            },
+            {
+              key: '東京電力',
+              label: 'Kanto, Yamanashi, Shizuoka’nın doğusu',
+              sub: 'Dikey beyaz levha, kanji yan yana yazılır. Koyu mavi ve el yazılı gri levhalar da yalnızca burada.',
+              short: 'Dikey beyaz levha, kanji yan yana yazılır. Koyu mavi ve el yazılı gri levhalar da yalnızca burada.',
+              main: 'Kanto levhası',
+              art: 'jp-tep',
+              ids: ['ibaraki', 'tochigi', 'gunma', 'saitama', 'chiba', 'tokyo', 'kanagawa', 'yamanashi', 'shizuoka']
+            },
+            {
+              key: '中部電力',
+              label: 'Aichi, Nagano, Gifu, Mie, Shizuoka',
+              sub: 'Köşeleri yuvarlak; başka hiçbir yerde yok. Eskileri açık turuncu, yenileri beyaz.',
+              short: 'Köşeleri yuvarlak; başka hiçbir yerde yok. Eskileri açık turuncu, yenileri beyaz.',
+              main: 'Aichi levhası',
+              art: 'jp-chu',
+              ids: ['aichi', 'nagano', 'gifu', 'mie', 'shizuoka']
+            },
+            {
+              key: '北陸電力',
+              label: 'Toyama, Ishikawa, Fukui',
+              sub: 'Yatay levha, sol üstte dört haneli sayı. 0–3 ile başlarsa Toyama, 4–7 Ishikawa, 8–9 Fukui.',
+              short: 'Yatay levha, sol üstte dört haneli sayı. 0–3 ile başlarsa Toyama, 4–7 Ishikawa, 8–9 Fukui.',
+              main: 'Toyama levhası',
+              art: 'jp-hrk',
+              ids: ['toyama', 'ishikawa', 'fukui', 'gifu']
+            },
+            {
+              key: '関西電力',
+              label: 'Kansai',
+              sub: 'Dikey levha, yazı alt alta. Chugoku’nun bazı yerlerinde de çıkar.',
+              short: 'Dikey levha, yazı alt alta. Chugoku’nun bazı yerlerinde de çıkar.',
+              main: 'Kansai levhası',
+              art: 'jp-kan',
+              ids: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama', 'fukui', 'mie', 'gifu']
+            },
+            {
+              key: '中国電力',
+              label: 'Chugoku',
+              sub: 'Yatay katakana, sağa yaslı. Aynı direkte üç ya da daha çok levha olabilir.',
+              short: 'Yatay katakana, sağa yaslı. Aynı direkte üç ya da daha çok levha olabilir.',
+              main: 'Chugoku levhası',
+              art: 'jp-chg',
+              ids: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi']
+            },
+            {
+              key: '四国電力',
+              label: 'Shikoku',
+              sub: 'Yatay katakana, sola yaslı; üstte dört parçalı logo. Levhalar küçüktür.',
+              short: 'Yatay katakana, sola yaslı; üstte dört parçalı logo. Levhalar küçüktür.',
+              main: 'Shikoku levhası',
+              art: 'jp-shk',
+              ids: ['tokushima', 'kagawa', 'ehime', 'kochi']
+            },
+            {
+              key: '九州電力',
+              label: 'Kyushu',
+              sub: 'Tek bir katakana harfi, altında sayı.',
+              short: 'Tek bir katakana harfi, altında sayı.',
+              main: 'Kyushu levhası',
+              art: 'jp-kyu',
+              ids: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima']
+            },
+            {
+              key: '沖縄電力',
+              label: 'Okinawa',
+              sub: 'Satırları çizgiyle ayrılmış levha; direkte üç levha olur.',
+              short: 'Satırları çizgiyle ayrılmış levha; direkte üç levha olur.',
+              main: 'Okinawa levhası',
+              art: 'jp-oki',
+              ids: ['okinawa']
+            }
+          ]
+        },
+        bandsTitle: 'On levha',
+        bands: [
+          { key: '北海道電力', art: 'jp-hkd', title: 'Hokkaido', sub: 'Üstte küçük iki haneli sayılar, altta iki büyük numara. Yanındaki telefon levhası çoğunlukla sarı.', ids: ['hokkaido'] },
+          { key: '東北電力', art: 'jp-toh', title: 'Tohoku, Niigata', sub: 'Yatay levha; solda logo ve kanji, altta büyük sayı.', ids: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima', 'niigata'] },
+          {
+            key: '東京電力',
+            art: 'jp-tep',
+            title: 'Kanto, Yamanashi, Shizuoka’nın doğusu',
+            sub: 'Dikey beyaz levha, kanji yan yana yazılır. Koyu mavi ve el yazılı gri levhalar da yalnızca burada.',
+            ids: ['ibaraki', 'tochigi', 'gunma', 'saitama', 'chiba', 'tokyo', 'kanagawa', 'yamanashi', 'shizuoka']
+          },
+          { key: '中部電力', art: 'jp-chu', title: 'Aichi, Nagano, Gifu, Mie, Shizuoka', sub: 'Köşeleri yuvarlak; başka hiçbir yerde yok. Eskileri açık turuncu, yenileri beyaz.', ids: ['aichi', 'nagano', 'gifu', 'mie', 'shizuoka'] },
+          { key: '北陸電力', art: 'jp-hrk', title: 'Toyama, Ishikawa, Fukui', sub: 'Yatay levha, sol üstte dört haneli sayı. 0–3 ile başlarsa Toyama, 4–7 Ishikawa, 8–9 Fukui.', ids: ['toyama', 'ishikawa', 'fukui', 'gifu'] },
+          { key: '関西電力', art: 'jp-kan', title: 'Kansai', sub: 'Dikey levha, yazı alt alta. Chugoku’nun bazı yerlerinde de çıkar.', ids: ['shiga', 'kyoto', 'osaka', 'hyogo', 'nara', 'wakayama', 'fukui', 'mie', 'gifu'] },
+          { key: '中国電力', art: 'jp-chg', title: 'Chugoku', sub: 'Yatay katakana, sağa yaslı. Aynı direkte üç ya da daha çok levha olabilir.', ids: ['tottori', 'shimane', 'okayama', 'hiroshima', 'yamaguchi'] },
+          { key: '四国電力', art: 'jp-shk', title: 'Shikoku', sub: 'Yatay katakana, sola yaslı; üstte dört parçalı logo. Levhalar küçüktür.', ids: ['tokushima', 'kagawa', 'ehime', 'kochi'] },
+          { key: '九州電力', art: 'jp-kyu', title: 'Kyushu', sub: 'Tek bir katakana harfi, altında sayı.', ids: ['fukuoka', 'saga', 'nagasaki', 'kumamoto', 'oita', 'miyazaki', 'kagoshima'] },
+          { key: '沖縄電力', art: 'jp-oki', title: 'Okinawa', sub: 'Satırları çizgiyle ayrılmış levha; direkte üç levha olur.', ids: ['okinawa'] }
+        ],
+        rulesTitle: 'Dikkat et',
+        rules: [
+          {
+            title: 'Şirketin bölgesi her zaman haritadaki bölge değildir',
+            body: 'Niigata Tohoku’nun, Yamanashi ve Shizuoka’nın doğusu Tokyo’nun levhasını kullanır. Gifu, Mie ve Fukui’de iki ya da üç şirket vardır.',
+            ids: ['niigata', 'yamanashi', 'shizuoka', 'gifu', 'mie', 'fukui']
+          },
+          {
+            title: 'Gövdedeki şerit',
+            body: 'Düz sarı-siyah dikey şerit her yerde var. Farklı olanlar, bir topluluk rehberine göre:',
+            traps: [
+              ['Eğri, çapraz sarı bant', 'Hokuriku'],
+              ['Çapraz çizgi, üstte ve altta sarı yazı', 'Chubu'],
+              ['Gri ve beyaz yansıtıcı', 'Tohoku'],
+              ['Dört yansıtıcı, üstte sarı yazı', 'Chugoku'],
+              ['Altı yansıtıcı, küçük şerit', 'Shikoku'],
+              ['Ortada koyu, kabartmalı yansıtıcı', 'Kyushu ve Okinawa']
+            ]
+          }
+        ],
+        visuals: [
+          {
+            id: 'jp-direk',
+            title: 'Levha direğin neresinde?',
+            sub: 'Gövdede, sarı-siyah şeridin üstünde. İki levha varsa üstteki elektrik şirketinin, alttaki telefonundur; bölgeyi üstteki söyler.',
+            set: 'jp-direk',
+            ids: ['kyoto', 'ishikawa'],
+            quiz: false
+          },
+          { id: 'jp-toh-foto', title: 'Tohoku levhası', sub: 'Sarı da olabilir. Solda logo, yanında hat adı.', set: 'jp-toh', ids: ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima', 'niigata'], quiz: false }
+        ],
+        visualsTitle: 'Fotoğraflarla',
+        ask: 'Bu direk levhası nerede görülür?',
+        bandsNote: 'Çizimler şematiktir; sayı ve adlar örnektir.'
+      }
     ]
-   },
-   "srsPrefix": "jp",
-   "simKmScale": 340,
-   "maxFitZoom": 8,
-   "labelSize": 9,
-   "unitLabel": "il",
-   "unitLabelCap": "İl",
-   "codeLabel": "Kod",
-   "localLabel": "Kanji",
-   "line": "47 il (prefektörlük) · kanji il adları ve elektrik şirketi",
-   "blurb": "İki şey işe yarar: tabelalardaki il adını kanjiden okumak ve elektrik direğindeki şirket adından bölgeyi bulmak. Telefon kodları pratikte işe yaramaz, o yüzden yok.",
-   "overviewLead": "47 ili haritada öğren; kartta ilin kanji adı, merkezi ve elektrik şirketi yazar.",
-   "colorModes": [
-    {
-     "id": "reg",
-     "label": "Bölge"
-    },
-    {
-     "id": "util",
-     "label": "Elektrik şirketi",
-     "groups": [
-      {
-       "label": "Hokkaido Elektrik",
-       "sub": "Yalnız Hokkaido.",
-       "ids": [
-        "hokkaido"
-       ],
-       "main": [
-        "hokkaido"
-       ],
-       "cls": "q0"
-      },
-      {
-       "label": "Tohoku Elektrik",
-       "sub": "Altı Tohoku ili ve Niigata.",
-       "ids": [
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima",
-        "niigata"
-       ],
-       "main": [
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima",
-        "niigata"
-       ],
-       "cls": "q2"
-      },
-      {
-       "label": "Tokyo Elektrik (TEPCO)",
-       "sub": "Kanto'nun yedi ili, Yamanashi ve Shizuoka'nın doğusu.",
-       "ids": [
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa",
-        "yamanashi",
-        "shizuoka"
-       ],
-       "main": [
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa",
-        "yamanashi"
-       ],
-       "cls": "q3"
-      },
-      {
-       "label": "Chubu Elektrik",
-       "sub": "Aichi, Nagano; Gifu, Mie ve Shizuoka'nın büyük bölümü.",
-       "ids": [
-        "aichi",
-        "nagano",
-        "gifu",
-        "mie",
-        "shizuoka"
-       ],
-       "main": [
-        "aichi",
-        "nagano",
-        "gifu",
-        "mie",
-        "shizuoka"
-       ],
-       "cls": "q1"
-      },
-      {
-       "label": "Hokuriku Elektrik",
-       "sub": "Toyama, Ishikawa; Fukui'nin kuzeyi, Gifu'nun kuzeybatısı.",
-       "ids": [
-        "toyama",
-        "ishikawa",
-        "fukui",
-        "gifu"
-       ],
-       "main": [
-        "toyama",
-        "ishikawa",
-        "fukui"
-       ],
-       "cls": "q5"
-      },
-      {
-       "label": "Kansai Elektrik",
-       "sub": "Shiga, Kyoto, Osaka, Hyogo, Nara, Wakayama; ayrıca Fukui'nin batısı ve Mie'nin güneyi.",
-       "ids": [
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama",
-        "fukui",
-        "mie",
-        "gifu"
-       ],
-       "main": [
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama"
-       ],
-       "cls": "q7"
-      },
-      {
-       "label": "Chugoku Elektrik",
-       "sub": "Tottori, Shimane, Okayama, Hiroshima, Yamaguchi.",
-       "ids": [
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi"
-       ],
-       "main": [
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi"
-       ],
-       "cls": "q4"
-      },
-      {
-       "label": "Shikoku Elektrik",
-       "sub": "Dört Shikoku ili.",
-       "ids": [
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi"
-       ],
-       "main": [
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi"
-       ],
-       "cls": "q8"
-      },
-      {
-       "label": "Kyushu Elektrik",
-       "sub": "Yedi Kyushu ili; Okinawa değil.",
-       "ids": [
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima"
-       ],
-       "main": [
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima"
-       ],
-       "cls": "q6"
-      },
-      {
-       "label": "Okinawa Elektrik",
-       "sub": "Yalnız Okinawa.",
-       "ids": [
-        "okinawa"
-       ],
-       "main": [
-        "okinawa"
-       ],
-       "cls": "q9"
-      }
-     ]
-    }
-   ],
-   "regions": [
-    {
-     "id": "hokkaido",
-     "tr": "Hokkaido",
-     "key": "HOK",
-     "color": 0,
-     "cue": "Tek il; adı 道 ile biter."
-    },
-    {
-     "id": "tohoku",
-     "tr": "Tohoku",
-     "key": "TOH",
-     "color": 2,
-     "cue": "Altı il, hepsi 県."
-    },
-    {
-     "id": "kanto",
-     "tr": "Kanto",
-     "key": "KAN",
-     "color": 1,
-     "cue": "Yedi il; Tokyo 都 ile biter."
-    },
-    {
-     "id": "chubu",
-     "tr": "Chubu",
-     "key": "CHU",
-     "color": 3,
-     "cue": "Dokuz il; Honshu'nun ortası, Niigata'dan Aichi'ye."
-    },
-    {
-     "id": "kansai",
-     "tr": "Kansai (Kinki)",
-     "key": "KSI",
-     "color": 7,
-     "cue": "Yedi il; Kyoto ve Osaka 府 ile biter."
-    },
-    {
-     "id": "chugoku",
-     "tr": "Chugoku",
-     "key": "CGK",
-     "color": 5,
-     "cue": "Beş il, Honshu'nun batı ucu."
-    },
-    {
-     "id": "shikoku",
-     "tr": "Shikoku",
-     "key": "SHK",
-     "color": 4,
-     "cue": "Dört il; Shikoku adasında."
-    },
-    {
-     "id": "kyushu",
-     "tr": "Kyushu ve Okinawa",
-     "key": "KYU",
-     "color": 6,
-     "cue": "Yedi Kyushu ili ve Okinawa."
-    }
-   ],
-   "units": [
-    {
-     "id": "hokkaido",
-     "name": "Hokkaido",
-     "short": "Hokkaido",
-     "local": "北海道",
-     "cap": "Sapporo",
-     "reg": "hokkaido",
-     "cue": "Merkez: Sapporo (札幌). Adı 道 ile biter. Elektrik: Hokkaido Elektrik."
-    },
-    {
-     "id": "aomori",
-     "name": "Aomori",
-     "short": "Aomori",
-     "local": "青森県",
-     "cap": "Aomori",
-     "reg": "tohoku",
-     "cue": "Merkez: Aomori (青森). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "iwate",
-     "name": "Iwate",
-     "short": "Iwate",
-     "local": "岩手県",
-     "cap": "Morioka",
-     "reg": "tohoku",
-     "cue": "Merkez: Morioka (盛岡). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "miyagi",
-     "name": "Miyagi",
-     "short": "Miyagi",
-     "local": "宮城県",
-     "cap": "Sendai",
-     "reg": "tohoku",
-     "cue": "Merkez: Sendai (仙台). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "akita",
-     "name": "Akita",
-     "short": "Akita",
-     "local": "秋田県",
-     "cap": "Akita",
-     "reg": "tohoku",
-     "cue": "Merkez: Akita (秋田). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "yamagata",
-     "name": "Yamagata",
-     "short": "Yamagata",
-     "local": "山形県",
-     "cap": "Yamagata",
-     "reg": "tohoku",
-     "cue": "Merkez: Yamagata (山形). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "fukushima",
-     "name": "Fukushima",
-     "short": "Fukushima",
-     "local": "福島県",
-     "cap": "Fukushima",
-     "reg": "tohoku",
-     "cue": "Merkez: Fukushima (福島). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "ibaraki",
-     "name": "Ibaraki",
-     "short": "Ibaraki",
-     "local": "茨城県",
-     "cap": "Mito",
-     "reg": "kanto",
-     "cue": "Merkez: Mito (水戸). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "tochigi",
-     "name": "Tochigi",
-     "short": "Tochigi",
-     "local": "栃木県",
-     "cap": "Utsunomiya",
-     "reg": "kanto",
-     "cue": "Merkez: Utsunomiya (宇都宮). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "gunma",
-     "name": "Gunma",
-     "short": "Gunma",
-     "local": "群馬県",
-     "cap": "Maebashi",
-     "reg": "kanto",
-     "cue": "Merkez: Maebashi (前橋). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "saitama",
-     "name": "Saitama",
-     "short": "Saitama",
-     "local": "埼玉県",
-     "cap": "Saitama",
-     "reg": "kanto",
-     "cue": "Merkez: Saitama (さいたま). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "chiba",
-     "name": "Chiba",
-     "short": "Chiba",
-     "local": "千葉県",
-     "cap": "Chiba",
-     "reg": "kanto",
-     "cue": "Merkez: Chiba (千葉). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "tokyo",
-     "name": "Tokyo",
-     "short": "Tokyo",
-     "local": "東京都",
-     "cap": "Tokyo",
-     "reg": "kanto",
-     "cue": "Merkez: Tokyo (新宿). Adı 都 ile biter. Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "kanagawa",
-     "name": "Kanagawa",
-     "short": "Kanagawa",
-     "local": "神奈川県",
-     "cap": "Yokohama",
-     "reg": "kanto",
-     "cue": "Merkez: Yokohama (横浜). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "niigata",
-     "name": "Niigata",
-     "short": "Niigata",
-     "local": "新潟県",
-     "cap": "Niigata",
-     "reg": "chubu",
-     "cue": "Merkez: Niigata (新潟). Elektrik: Tohoku Elektrik."
-    },
-    {
-     "id": "toyama",
-     "name": "Toyama",
-     "short": "Toyama",
-     "local": "富山県",
-     "cap": "Toyama",
-     "reg": "chubu",
-     "cue": "Merkez: Toyama (富山). Elektrik: Hokuriku Elektrik."
-    },
-    {
-     "id": "ishikawa",
-     "name": "Ishikawa",
-     "short": "Ishikawa",
-     "local": "石川県",
-     "cap": "Kanazawa",
-     "reg": "chubu",
-     "cue": "Merkez: Kanazawa (金沢). Elektrik: Hokuriku Elektrik."
-    },
-    {
-     "id": "fukui",
-     "name": "Fukui",
-     "short": "Fukui",
-     "local": "福井県",
-     "cap": "Fukui",
-     "reg": "chubu",
-     "cue": "Merkez: Fukui (福井). Elektrik: Hokuriku Elektrik, Kansai Elektrik."
-    },
-    {
-     "id": "yamanashi",
-     "name": "Yamanashi",
-     "short": "Yamanashi",
-     "local": "山梨県",
-     "cap": "Kofu",
-     "reg": "chubu",
-     "cue": "Merkez: Kofu (甲府). Elektrik: Tokyo Elektrik (TEPCO)."
-    },
-    {
-     "id": "nagano",
-     "name": "Nagano",
-     "short": "Nagano",
-     "local": "長野県",
-     "cap": "Nagano",
-     "reg": "chubu",
-     "cue": "Merkez: Nagano (長野). Elektrik: Chubu Elektrik."
-    },
-    {
-     "id": "gifu",
-     "name": "Gifu",
-     "short": "Gifu",
-     "local": "岐阜県",
-     "cap": "Gifu",
-     "reg": "chubu",
-     "cue": "Merkez: Gifu (岐阜). Elektrik: Chubu Elektrik, Hokuriku Elektrik, Kansai Elektrik."
-    },
-    {
-     "id": "shizuoka",
-     "name": "Shizuoka",
-     "short": "Shizuoka",
-     "local": "静岡県",
-     "cap": "Shizuoka",
-     "reg": "chubu",
-     "cue": "Merkez: Shizuoka (静岡). Elektrik: Tokyo Elektrik (TEPCO), Chubu Elektrik."
-    },
-    {
-     "id": "aichi",
-     "name": "Aichi",
-     "short": "Aichi",
-     "local": "愛知県",
-     "cap": "Nagoya",
-     "reg": "chubu",
-     "cue": "Merkez: Nagoya (名古屋). Elektrik: Chubu Elektrik."
-    },
-    {
-     "id": "mie",
-     "name": "Mie",
-     "short": "Mie",
-     "local": "三重県",
-     "cap": "Tsu",
-     "reg": "kansai",
-     "cue": "Merkez: Tsu (津). Elektrik: Chubu Elektrik, Kansai Elektrik."
-    },
-    {
-     "id": "shiga",
-     "name": "Shiga",
-     "short": "Shiga",
-     "local": "滋賀県",
-     "cap": "Otsu",
-     "reg": "kansai",
-     "cue": "Merkez: Otsu (大津). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "kyoto",
-     "name": "Kyoto",
-     "short": "Kyoto",
-     "local": "京都府",
-     "cap": "Kyoto",
-     "reg": "kansai",
-     "cue": "Merkez: Kyoto (京都). Adı 府 ile biter (Japonya'da yalnız Kyoto ve Osaka). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "osaka",
-     "name": "Osaka",
-     "short": "Osaka",
-     "local": "大阪府",
-     "cap": "Osaka",
-     "reg": "kansai",
-     "cue": "Merkez: Osaka (大阪). Adı 府 ile biter (Japonya'da yalnız Kyoto ve Osaka). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "hyogo",
-     "name": "Hyogo",
-     "short": "Hyogo",
-     "local": "兵庫県",
-     "cap": "Kobe",
-     "reg": "kansai",
-     "cue": "Merkez: Kobe (神戸). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "nara",
-     "name": "Nara",
-     "short": "Nara",
-     "local": "奈良県",
-     "cap": "Nara",
-     "reg": "kansai",
-     "cue": "Merkez: Nara (奈良). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "wakayama",
-     "name": "Wakayama",
-     "short": "Wakayama",
-     "local": "和歌山県",
-     "cap": "Wakayama",
-     "reg": "kansai",
-     "cue": "Merkez: Wakayama (和歌山). Elektrik: Kansai Elektrik."
-    },
-    {
-     "id": "tottori",
-     "name": "Tottori",
-     "short": "Tottori",
-     "local": "鳥取県",
-     "cap": "Tottori",
-     "reg": "chugoku",
-     "cue": "Merkez: Tottori (鳥取). Elektrik: Chugoku Elektrik."
-    },
-    {
-     "id": "shimane",
-     "name": "Shimane",
-     "short": "Shimane",
-     "local": "島根県",
-     "cap": "Matsue",
-     "reg": "chugoku",
-     "cue": "Merkez: Matsue (松江). Elektrik: Chugoku Elektrik."
-    },
-    {
-     "id": "okayama",
-     "name": "Okayama",
-     "short": "Okayama",
-     "local": "岡山県",
-     "cap": "Okayama",
-     "reg": "chugoku",
-     "cue": "Merkez: Okayama (岡山). Elektrik: Chugoku Elektrik."
-    },
-    {
-     "id": "hiroshima",
-     "name": "Hiroshima",
-     "short": "Hiroshima",
-     "local": "広島県",
-     "cap": "Hiroshima",
-     "reg": "chugoku",
-     "cue": "Merkez: Hiroshima (広島). Elektrik: Chugoku Elektrik."
-    },
-    {
-     "id": "yamaguchi",
-     "name": "Yamaguchi",
-     "short": "Yamaguchi",
-     "local": "山口県",
-     "cap": "Yamaguchi",
-     "reg": "chugoku",
-     "cue": "Merkez: Yamaguchi (山口). Elektrik: Chugoku Elektrik."
-    },
-    {
-     "id": "tokushima",
-     "name": "Tokushima",
-     "short": "Tokushima",
-     "local": "徳島県",
-     "cap": "Tokushima",
-     "reg": "shikoku",
-     "cue": "Merkez: Tokushima (徳島). Elektrik: Shikoku Elektrik."
-    },
-    {
-     "id": "kagawa",
-     "name": "Kagawa",
-     "short": "Kagawa",
-     "local": "香川県",
-     "cap": "Takamatsu",
-     "reg": "shikoku",
-     "cue": "Merkez: Takamatsu (高松). Elektrik: Shikoku Elektrik."
-    },
-    {
-     "id": "ehime",
-     "name": "Ehime",
-     "short": "Ehime",
-     "local": "愛媛県",
-     "cap": "Matsuyama",
-     "reg": "shikoku",
-     "cue": "Merkez: Matsuyama (松山). Elektrik: Shikoku Elektrik."
-    },
-    {
-     "id": "kochi",
-     "name": "Kochi",
-     "short": "Kochi",
-     "local": "高知県",
-     "cap": "Kochi",
-     "reg": "shikoku",
-     "cue": "Merkez: Kochi (高知). Elektrik: Shikoku Elektrik."
-    },
-    {
-     "id": "fukuoka",
-     "name": "Fukuoka",
-     "short": "Fukuoka",
-     "local": "福岡県",
-     "cap": "Fukuoka",
-     "reg": "kyushu",
-     "cue": "Merkez: Fukuoka (福岡). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "saga",
-     "name": "Saga",
-     "short": "Saga",
-     "local": "佐賀県",
-     "cap": "Saga",
-     "reg": "kyushu",
-     "cue": "Merkez: Saga (佐賀). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "nagasaki",
-     "name": "Nagasaki",
-     "short": "Nagasaki",
-     "local": "長崎県",
-     "cap": "Nagasaki",
-     "reg": "kyushu",
-     "cue": "Merkez: Nagasaki (長崎). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "kumamoto",
-     "name": "Kumamoto",
-     "short": "Kumamoto",
-     "local": "熊本県",
-     "cap": "Kumamoto",
-     "reg": "kyushu",
-     "cue": "Merkez: Kumamoto (熊本). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "oita",
-     "name": "Oita",
-     "short": "Oita",
-     "local": "大分県",
-     "cap": "Oita",
-     "reg": "kyushu",
-     "cue": "Merkez: Oita (大分). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "miyazaki",
-     "name": "Miyazaki",
-     "short": "Miyazaki",
-     "local": "宮崎県",
-     "cap": "Miyazaki",
-     "reg": "kyushu",
-     "cue": "Merkez: Miyazaki (宮崎). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "kagoshima",
-     "name": "Kagoshima",
-     "short": "Kagoshima",
-     "local": "鹿児島県",
-     "cap": "Kagoshima",
-     "reg": "kyushu",
-     "cue": "Merkez: Kagoshima (鹿児島). Elektrik: Kyushu Elektrik."
-    },
-    {
-     "id": "okinawa",
-     "name": "Okinawa",
-     "short": "Okinawa",
-     "local": "沖縄県",
-     "cap": "Naha",
-     "reg": "kyushu",
-     "cue": "Merkez: Naha (那覇). Elektrik: Okinawa Elektrik."
-    }
-   ],
-   "topics": [
-    {
-     "key": "kanji",
-     "navLabel": "Kanji",
-     "icon": "langs",
-     "drillPreset": "kanji",
-     "mapMode": "reg",
-     "labelMode": "local",
-     "title": "Tabelalardaki il adı (kanji)",
-     "lead": "Japonya'da yol tabelalarında yer adları kanjiyle yazılır. Bir tabelada il adını (ya da ilin merkez şehrini) okuyabilirsen konumu doğrudan bulursun. 47 ilin adı 2–3 kanjiden oluşur ve çoğu zaman sonunda 県 (il), 府, 都 ya da 道 gelir. Tabelalarda sonek çoğu zaman yazılmaz.",
-     "desc": "愛知, 福岡, 山口… Kanji il adını oku, konumu bul.",
-     "decoder": {
-      "title": "Kanji ya da il adı",
-      "placeholder": "Kanjiyi yapıştır ya da il adını yaz: 愛知, Aichi…",
-      "hint": "Tabeladaki kanjiyi yaz (sonek olmadan da olur); il haritada boyanır. Il adı yazarsan kanjisini gösterir.",
-      "quizPrompt": "Bu kanji hangi ilin adı?",
-      "noHit": "Bu yazı listede yok. 47 ilin adı burada; küçük şehir adları yok.",
-      "entries": [
-       {
-        "key": "北海道",
-        "label": "北海道 · Hokkaido",
-        "sub": "Merkez: Sapporo (札幌).",
-        "keys": [
-         "北海",
-         "Hokkaido",
-         "hokkaido",
-         "札幌"
-        ],
-        "ids": [
-         "hokkaido"
-        ],
-        "main": "北海道",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "青森県",
-        "label": "青森県 · Aomori",
-        "sub": "Merkez: Aomori (青森).",
-        "keys": [
-         "青森",
-         "Aomori",
-         "aomori",
-         "青森"
-        ],
-        "ids": [
-         "aomori"
-        ],
-        "main": "青森県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "岩手県",
-        "label": "岩手県 · Iwate",
-        "sub": "Merkez: Morioka (盛岡).",
-        "keys": [
-         "岩手",
-         "Iwate",
-         "iwate",
-         "盛岡"
-        ],
-        "ids": [
-         "iwate"
-        ],
-        "main": "岩手県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "宮城県",
-        "label": "宮城県 · Miyagi",
-        "sub": "Merkez: Sendai (仙台).",
-        "keys": [
-         "宮城",
-         "Miyagi",
-         "miyagi",
-         "仙台"
-        ],
-        "ids": [
-         "miyagi"
-        ],
-        "main": "宮城県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "秋田県",
-        "label": "秋田県 · Akita",
-        "sub": "Merkez: Akita (秋田).",
-        "keys": [
-         "秋田",
-         "Akita",
-         "akita",
-         "秋田"
-        ],
-        "ids": [
-         "akita"
-        ],
-        "main": "秋田県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "山形県",
-        "label": "山形県 · Yamagata",
-        "sub": "Merkez: Yamagata (山形).",
-        "keys": [
-         "山形",
-         "Yamagata",
-         "yamagata",
-         "山形"
-        ],
-        "ids": [
-         "yamagata"
-        ],
-        "main": "山形県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "福島県",
-        "label": "福島県 · Fukushima",
-        "sub": "Merkez: Fukushima (福島).",
-        "keys": [
-         "福島",
-         "Fukushima",
-         "fukushima",
-         "福島"
-        ],
-        "ids": [
-         "fukushima"
-        ],
-        "main": "福島県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "茨城県",
-        "label": "茨城県 · Ibaraki",
-        "sub": "Merkez: Mito (水戸).",
-        "keys": [
-         "茨城",
-         "Ibaraki",
-         "ibaraki",
-         "水戸"
-        ],
-        "ids": [
-         "ibaraki"
-        ],
-        "main": "茨城県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "栃木県",
-        "label": "栃木県 · Tochigi",
-        "sub": "Merkez: Utsunomiya (宇都宮).",
-        "keys": [
-         "栃木",
-         "Tochigi",
-         "tochigi",
-         "宇都宮"
-        ],
-        "ids": [
-         "tochigi"
-        ],
-        "main": "栃木県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "群馬県",
-        "label": "群馬県 · Gunma",
-        "sub": "Merkez: Maebashi (前橋).",
-        "keys": [
-         "群馬",
-         "Gunma",
-         "gunma",
-         "前橋"
-        ],
-        "ids": [
-         "gunma"
-        ],
-        "main": "群馬県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "埼玉県",
-        "label": "埼玉県 · Saitama",
-        "sub": "Merkez: Saitama (さいたま).",
-        "keys": [
-         "埼玉",
-         "Saitama",
-         "saitama",
-         "さいたま"
-        ],
-        "ids": [
-         "saitama"
-        ],
-        "main": "埼玉県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "千葉県",
-        "label": "千葉県 · Chiba",
-        "sub": "Merkez: Chiba (千葉).",
-        "keys": [
-         "千葉",
-         "Chiba",
-         "chiba",
-         "千葉"
-        ],
-        "ids": [
-         "chiba"
-        ],
-        "main": "千葉県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "東京都",
-        "label": "東京都 · Tokyo",
-        "sub": "Merkez: Tokyo (新宿).",
-        "keys": [
-         "東京",
-         "Tokyo",
-         "tokyo",
-         "新宿"
-        ],
-        "ids": [
-         "tokyo"
-        ],
-        "main": "東京都",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "神奈川県",
-        "label": "神奈川県 · Kanagawa",
-        "sub": "Merkez: Yokohama (横浜).",
-        "keys": [
-         "神奈川",
-         "Kanagawa",
-         "kanagawa",
-         "横浜"
-        ],
-        "ids": [
-         "kanagawa"
-        ],
-        "main": "神奈川県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "新潟県",
-        "label": "新潟県 · Niigata",
-        "sub": "Merkez: Niigata (新潟).",
-        "keys": [
-         "新潟",
-         "Niigata",
-         "niigata",
-         "新潟"
-        ],
-        "ids": [
-         "niigata"
-        ],
-        "main": "新潟県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "富山県",
-        "label": "富山県 · Toyama",
-        "sub": "Merkez: Toyama (富山).",
-        "keys": [
-         "富山",
-         "Toyama",
-         "toyama",
-         "富山"
-        ],
-        "ids": [
-         "toyama"
-        ],
-        "main": "富山県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "石川県",
-        "label": "石川県 · Ishikawa",
-        "sub": "Merkez: Kanazawa (金沢).",
-        "keys": [
-         "石川",
-         "Ishikawa",
-         "ishikawa",
-         "金沢"
-        ],
-        "ids": [
-         "ishikawa"
-        ],
-        "main": "石川県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "福井県",
-        "label": "福井県 · Fukui",
-        "sub": "Merkez: Fukui (福井).",
-        "keys": [
-         "福井",
-         "Fukui",
-         "fukui",
-         "福井"
-        ],
-        "ids": [
-         "fukui"
-        ],
-        "main": "福井県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "山梨県",
-        "label": "山梨県 · Yamanashi",
-        "sub": "Merkez: Kofu (甲府).",
-        "keys": [
-         "山梨",
-         "Yamanashi",
-         "yamanashi",
-         "甲府"
-        ],
-        "ids": [
-         "yamanashi"
-        ],
-        "main": "山梨県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "長野県",
-        "label": "長野県 · Nagano",
-        "sub": "Merkez: Nagano (長野).",
-        "keys": [
-         "長野",
-         "Nagano",
-         "nagano",
-         "長野"
-        ],
-        "ids": [
-         "nagano"
-        ],
-        "main": "長野県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "岐阜県",
-        "label": "岐阜県 · Gifu",
-        "sub": "Merkez: Gifu (岐阜).",
-        "keys": [
-         "岐阜",
-         "Gifu",
-         "gifu",
-         "岐阜"
-        ],
-        "ids": [
-         "gifu"
-        ],
-        "main": "岐阜県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "静岡県",
-        "label": "静岡県 · Shizuoka",
-        "sub": "Merkez: Shizuoka (静岡).",
-        "keys": [
-         "静岡",
-         "Shizuoka",
-         "shizuoka",
-         "静岡"
-        ],
-        "ids": [
-         "shizuoka"
-        ],
-        "main": "静岡県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "愛知県",
-        "label": "愛知県 · Aichi",
-        "sub": "Merkez: Nagoya (名古屋).",
-        "keys": [
-         "愛知",
-         "Aichi",
-         "aichi",
-         "名古屋"
-        ],
-        "ids": [
-         "aichi"
-        ],
-        "main": "愛知県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "三重県",
-        "label": "三重県 · Mie",
-        "sub": "Merkez: Tsu (津).",
-        "keys": [
-         "三重",
-         "Mie",
-         "mie",
-         "津"
-        ],
-        "ids": [
-         "mie"
-        ],
-        "main": "三重県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "滋賀県",
-        "label": "滋賀県 · Shiga",
-        "sub": "Merkez: Otsu (大津).",
-        "keys": [
-         "滋賀",
-         "Shiga",
-         "shiga",
-         "大津"
-        ],
-        "ids": [
-         "shiga"
-        ],
-        "main": "滋賀県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "京都府",
-        "label": "京都府 · Kyoto",
-        "sub": "Merkez: Kyoto (京都).",
-        "keys": [
-         "京都",
-         "Kyoto",
-         "kyoto",
-         "京都"
-        ],
-        "ids": [
-         "kyoto"
-        ],
-        "main": "京都府",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "大阪府",
-        "label": "大阪府 · Osaka",
-        "sub": "Merkez: Osaka (大阪).",
-        "keys": [
-         "大阪",
-         "Osaka",
-         "osaka",
-         "大阪"
-        ],
-        "ids": [
-         "osaka"
-        ],
-        "main": "大阪府",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "兵庫県",
-        "label": "兵庫県 · Hyogo",
-        "sub": "Merkez: Kobe (神戸).",
-        "keys": [
-         "兵庫",
-         "Hyogo",
-         "hyogo",
-         "神戸"
-        ],
-        "ids": [
-         "hyogo"
-        ],
-        "main": "兵庫県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "奈良県",
-        "label": "奈良県 · Nara",
-        "sub": "Merkez: Nara (奈良).",
-        "keys": [
-         "奈良",
-         "Nara",
-         "nara",
-         "奈良"
-        ],
-        "ids": [
-         "nara"
-        ],
-        "main": "奈良県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "和歌山県",
-        "label": "和歌山県 · Wakayama",
-        "sub": "Merkez: Wakayama (和歌山).",
-        "keys": [
-         "和歌山",
-         "Wakayama",
-         "wakayama",
-         "和歌山"
-        ],
-        "ids": [
-         "wakayama"
-        ],
-        "main": "和歌山県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "鳥取県",
-        "label": "鳥取県 · Tottori",
-        "sub": "Merkez: Tottori (鳥取).",
-        "keys": [
-         "鳥取",
-         "Tottori",
-         "tottori",
-         "鳥取"
-        ],
-        "ids": [
-         "tottori"
-        ],
-        "main": "鳥取県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "島根県",
-        "label": "島根県 · Shimane",
-        "sub": "Merkez: Matsue (松江).",
-        "keys": [
-         "島根",
-         "Shimane",
-         "shimane",
-         "松江"
-        ],
-        "ids": [
-         "shimane"
-        ],
-        "main": "島根県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "岡山県",
-        "label": "岡山県 · Okayama",
-        "sub": "Merkez: Okayama (岡山).",
-        "keys": [
-         "岡山",
-         "Okayama",
-         "okayama",
-         "岡山"
-        ],
-        "ids": [
-         "okayama"
-        ],
-        "main": "岡山県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "広島県",
-        "label": "広島県 · Hiroshima",
-        "sub": "Merkez: Hiroshima (広島).",
-        "keys": [
-         "広島",
-         "Hiroshima",
-         "hiroshima",
-         "広島"
-        ],
-        "ids": [
-         "hiroshima"
-        ],
-        "main": "広島県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "山口県",
-        "label": "山口県 · Yamaguchi",
-        "sub": "Merkez: Yamaguchi (山口).",
-        "keys": [
-         "山口",
-         "Yamaguchi",
-         "yamaguchi",
-         "山口"
-        ],
-        "ids": [
-         "yamaguchi"
-        ],
-        "main": "山口県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "徳島県",
-        "label": "徳島県 · Tokushima",
-        "sub": "Merkez: Tokushima (徳島).",
-        "keys": [
-         "徳島",
-         "Tokushima",
-         "tokushima",
-         "徳島"
-        ],
-        "ids": [
-         "tokushima"
-        ],
-        "main": "徳島県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "香川県",
-        "label": "香川県 · Kagawa",
-        "sub": "Merkez: Takamatsu (高松).",
-        "keys": [
-         "香川",
-         "Kagawa",
-         "kagawa",
-         "高松"
-        ],
-        "ids": [
-         "kagawa"
-        ],
-        "main": "香川県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "愛媛県",
-        "label": "愛媛県 · Ehime",
-        "sub": "Merkez: Matsuyama (松山).",
-        "keys": [
-         "愛媛",
-         "Ehime",
-         "ehime",
-         "松山"
-        ],
-        "ids": [
-         "ehime"
-        ],
-        "main": "愛媛県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "高知県",
-        "label": "高知県 · Kochi",
-        "sub": "Merkez: Kochi (高知).",
-        "keys": [
-         "高知",
-         "Kochi",
-         "kochi",
-         "高知"
-        ],
-        "ids": [
-         "kochi"
-        ],
-        "main": "高知県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "福岡県",
-        "label": "福岡県 · Fukuoka",
-        "sub": "Merkez: Fukuoka (福岡).",
-        "keys": [
-         "福岡",
-         "Fukuoka",
-         "fukuoka",
-         "福岡"
-        ],
-        "ids": [
-         "fukuoka"
-        ],
-        "main": "福岡県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "佐賀県",
-        "label": "佐賀県 · Saga",
-        "sub": "Merkez: Saga (佐賀).",
-        "keys": [
-         "佐賀",
-         "Saga",
-         "saga",
-         "佐賀"
-        ],
-        "ids": [
-         "saga"
-        ],
-        "main": "佐賀県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "長崎県",
-        "label": "長崎県 · Nagasaki",
-        "sub": "Merkez: Nagasaki (長崎).",
-        "keys": [
-         "長崎",
-         "Nagasaki",
-         "nagasaki",
-         "長崎"
-        ],
-        "ids": [
-         "nagasaki"
-        ],
-        "main": "長崎県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "熊本県",
-        "label": "熊本県 · Kumamoto",
-        "sub": "Merkez: Kumamoto (熊本).",
-        "keys": [
-         "熊本",
-         "Kumamoto",
-         "kumamoto",
-         "熊本"
-        ],
-        "ids": [
-         "kumamoto"
-        ],
-        "main": "熊本県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "大分県",
-        "label": "大分県 · Oita",
-        "sub": "Merkez: Oita (大分).",
-        "keys": [
-         "大分",
-         "Oita",
-         "oita",
-         "大分"
-        ],
-        "ids": [
-         "oita"
-        ],
-        "main": "大分県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "宮崎県",
-        "label": "宮崎県 · Miyazaki",
-        "sub": "Merkez: Miyazaki (宮崎).",
-        "keys": [
-         "宮崎",
-         "Miyazaki",
-         "miyazaki",
-         "宮崎"
-        ],
-        "ids": [
-         "miyazaki"
-        ],
-        "main": "宮崎県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "鹿児島県",
-        "label": "鹿児島県 · Kagoshima",
-        "sub": "Merkez: Kagoshima (鹿児島).",
-        "keys": [
-         "鹿児島",
-         "Kagoshima",
-         "kagoshima",
-         "鹿児島"
-        ],
-        "ids": [
-         "kagoshima"
-        ],
-        "main": "鹿児島県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       },
-       {
-        "key": "沖縄県",
-        "label": "沖縄県 · Okinawa",
-        "sub": "Merkez: Naha (那覇).",
-        "keys": [
-         "沖縄",
-         "Okinawa",
-         "okinawa",
-         "那覇"
-        ],
-        "ids": [
-         "okinawa"
-        ],
-        "main": "沖縄県",
-        "prompt": "Bu kanji hangi ilin adı?"
-       }
-      ]
-     },
-     "flows": [
-      {
-       "title": "Sonekle başla",
-       "body": "Sondaki kanji yönetim türünü söyler: 都 yalnız Tokyo, 道 yalnız Hokkaido, 府 yalnız Kyoto ve Osaka, 県 geri kalan 43 il. Sonek olmadan kalan kısım ilin adıdır."
-      },
-      {
-       "title": "Ortak kanjileri ayıkla",
-       "body": "山, 島, 福, 岡, 川 birden çok ilde geçer. Bu kanjileri görünce hemen karar verme: yanındaki kanji ilin asıl adını verir. Aşağıdaki 'Karışanlar' bölümüne bak."
-      },
-      {
-       "title": "Merkez şehir ile il adı farklı olabilir",
-       "body": "Aichi'nin merkezi Nagoya (名古屋), Hyogo'nun merkezi Kobe (神戸), Kanagawa'nın merkezi Yokohama (横浜). Tabelada şehir adı görürsen önce hangi ile ait olduğunu düşün; il kartlarında merkezin kanjisi yazıyor."
-      }
-     ],
-     "bandsTitle": "Bölgeye göre il adları",
-     "bandsHint": "dokun → bölge haritada boyanır",
-     "bands": [
-      {
-       "cls": "q0",
-       "key": "北海道",
-       "title": "Hokkaido",
-       "sub": "北海道",
-       "ids": [
-        "hokkaido"
-       ]
-      },
-      {
-       "cls": "q2",
-       "key": "東北",
-       "title": "Tohoku",
-       "sub": "青森 岩手 宮城 秋田 山形 福島",
-       "ids": [
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima"
-       ]
-      },
-      {
-       "cls": "q1",
-       "key": "関東",
-       "title": "Kanto",
-       "sub": "茨城 栃木 群馬 埼玉 千葉 東京 神奈川",
-       "ids": [
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa"
-       ]
-      },
-      {
-       "cls": "q3",
-       "key": "中部",
-       "title": "Chubu",
-       "sub": "新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知",
-       "ids": [
-        "niigata",
-        "toyama",
-        "ishikawa",
-        "fukui",
-        "yamanashi",
-        "nagano",
-        "gifu",
-        "shizuoka",
-        "aichi"
-       ]
-      },
-      {
-       "cls": "q7",
-       "key": "近畿",
-       "title": "Kansai (Kinki)",
-       "sub": "三重 滋賀 京都 大阪 兵庫 奈良 和歌山",
-       "ids": [
-        "mie",
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama"
-       ]
-      },
-      {
-       "cls": "q5",
-       "key": "中国",
-       "title": "Chugoku",
-       "sub": "鳥取 島根 岡山 広島 山口",
-       "ids": [
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi"
-       ]
-      },
-      {
-       "cls": "q4",
-       "key": "四国",
-       "title": "Shikoku",
-       "sub": "徳島 香川 愛媛 高知",
-       "ids": [
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi"
-       ]
-      },
-      {
-       "cls": "q6",
-       "key": "九州",
-       "title": "Kyushu ve Okinawa",
-       "sub": "福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄",
-       "ids": [
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima",
-        "okinawa"
-       ]
-      }
-     ],
-     "rulesTitle": "Karışanlar",
-     "rules": [
-      {
-       "title": "山 (dağ) kaç ilde var?",
-       "ids": [
-        "yamagata",
-        "toyama",
-        "yamanashi",
-        "wakayama",
-        "okayama",
-        "yamaguchi"
-       ],
-       "body": "山 kanjisi 6 ilin adında geçer. Tek başına işe yaramaz; ayırt eden öbür kanjiye bak.",
-       "traps": [
-        [
-         "山形",
-         "Yamagata"
-        ],
-        [
-         "富山",
-         "Toyama"
-        ],
-        [
-         "山梨",
-         "Yamanashi"
-        ],
-        [
-         "和歌山",
-         "Wakayama"
-        ],
-        [
-         "岡山",
-         "Okayama"
-        ],
-        [
-         "山口",
-         "Yamaguchi"
-        ]
-       ]
-      },
-      {
-       "title": "島 (ada) kaç ilde var?",
-       "ids": [
-        "fukushima",
-        "shimane",
-        "hiroshima",
-        "tokushima",
-        "kagoshima"
-       ],
-       "body": "島 kanjisi 5 ilin adında geçer. Tek başına işe yaramaz; ayırt eden öbür kanjiye bak.",
-       "traps": [
-        [
-         "福島",
-         "Fukushima"
-        ],
-        [
-         "島根",
-         "Shimane"
-        ],
-        [
-         "広島",
-         "Hiroshima"
-        ],
-        [
-         "徳島",
-         "Tokushima"
-        ],
-        [
-         "鹿児島",
-         "Kagoshima"
-        ]
-       ]
-      },
-      {
-       "title": "福 (mutluluk, şans) kaç ilde var?",
-       "ids": [
-        "fukushima",
-        "fukui",
-        "fukuoka"
-       ],
-       "body": "福 kanjisi 3 ilin adında geçer. Tek başına işe yaramaz; ayırt eden öbür kanjiye bak.",
-       "traps": [
-        [
-         "福島",
-         "Fukushima"
-        ],
-        [
-         "福井",
-         "Fukui"
-        ],
-        [
-         "福岡",
-         "Fukuoka"
-        ]
-       ]
-      },
-      {
-       "title": "岡 (tepe) kaç ilde var?",
-       "ids": [
-        "shizuoka",
-        "okayama",
-        "fukuoka"
-       ],
-       "body": "岡 kanjisi 3 ilin adında geçer. Tek başına işe yaramaz; ayırt eden öbür kanjiye bak.",
-       "traps": [
-        [
-         "静岡",
-         "Shizuoka"
-        ],
-        [
-         "岡山",
-         "Okayama"
-        ],
-        [
-         "福岡",
-         "Fukuoka"
-        ]
-       ]
-      },
-      {
-       "title": "川 (nehir) kaç ilde var?",
-       "ids": [
-        "kanagawa",
-        "ishikawa",
-        "kagawa"
-       ],
-       "body": "川 kanjisi 3 ilin adında geçer. Tek başına işe yaramaz; ayırt eden öbür kanjiye bak.",
-       "traps": [
-        [
-         "神奈川",
-         "Kanagawa"
-        ],
-        [
-         "石川",
-         "Ishikawa"
-        ],
-        [
-         "香川",
-         "Kagawa"
-        ]
-       ]
-      },
-      {
-       "title": "İkili benzerler",
-       "ids": [
-        "aichi",
-        "ehime",
-        "ibaraki",
-        "kanagawa",
-        "kochi",
-        "kyoto",
-        "miyagi",
-        "miyazaki",
-        "nagano",
-        "nagasaki",
-        "nara",
-        "oita",
-        "osaka",
-        "saga",
-        "shiga",
-        "tokyo"
-       ],
-       "body": "Bu çiftlerde bir kanji ortaktır, öbürü değişir: 宮城 ile 宮崎, 長野 ile 長崎, 愛知 ile 愛媛, 滋賀 ile 佐賀, 茨城 ile 宮城, 大阪 ile 大分, 東京 ile 京都. Hepsinde ayıran kanji hangisiyse onu ezberle.",
-       "traps": [
-        [
-         "宮城 / 宮崎",
-         "Miyagi / Miyazaki"
-        ],
-        [
-         "長野 / 長崎",
-         "Nagano / Nagasaki"
-        ],
-        [
-         "愛知 / 愛媛",
-         "Aichi / Ehime"
-        ],
-        [
-         "滋賀 / 佐賀",
-         "Shiga / Saga"
-        ],
-        [
-         "茨城 / 宮城",
-         "Ibaraki / Miyagi"
-        ],
-        [
-         "大阪 / 大分",
-         "Osaka / Oita"
-        ]
-       ]
-      }
-     ],
-     "visuals": []
-    },
-    {
-     "key": "elektrik",
-     "navLabel": "Direk levhası",
-     "icon": "bolt",
-     "drillPreset": "elektrik",
-     "mapMode": "util",
-     "labelMode": "short",
-     "title": "Elektrik direği: levha, bant ve şerit",
-     "lead": "Japonya’da elektriği 10 bölgesel şirket dağıtır ve her biri yalnız kendi bölgesine hizmet verir. Direkte bakacağın üç şey var: levhaların ÜSTÜNDEKİ siyah-sarı bant, levhaların kendisi ve gövdedeki sarı-siyah şerit. Levhada şirketin adı değil direğin numarası ve yer adı yazar; şirketi levhanın biçiminden (köşe, yazı yönü, harf türü, yaslanma) tanırsın. Şirketi bulunca bölgeyi birkaç ile daraltırsın.",
-     "desc": "Levhanın biçimine ve gövdedeki şeride bakarak elektrik şirketini, oradan bölgeyi bul.",
-     "decoder": {
-      "title": "Ne görüyorsun?",
-      "placeholder": "Örn. yuvarlak köşe, sola yaslı katakana, çapraz şerit, 四国…",
-      "hint": "Levhanın ya da şeridin özelliğini yaz: şirketin bölgesi haritada boyanır, çizimi altta çıkar.",
-      "quizPrompt": "Bu levha ya da şerit hangi bölgenin?",
-      "noHit": "Bu ipucu listede yok. Levhanın köşesine, yazı yönüne ve harf türüne bak.",
-      "entries": [
-       {
-        "key": "北海道電力",
-        "label": "北海道電力 · Hokkaido Elektrik: dikey levhada alt alta çok sayı",
-        "sub": "Üstte 2–3 satır küçük iki haneli konum kodu, altta büyük numaralar. Yalnız Hokkaido; NTT levhası çoğunlukla sarı.",
-        "keys": [
-         "hokkaido",
-         "北海道",
-         "çok sayı",
-         "iki haneli",
-         "ızgara",
-         "konum kodu",
-         "sarı levha",
-         "sarı ntt",
-         "dikey levha"
-        ],
-        "ids": [
-         "hokkaido"
-        ],
-        "main": "Dikey levha, alt alta çok sayı",
-        "prompt": "Alt alta dizilmiş çok sayılı dikey levha hangi bölgenin?",
-        "set": "jp-pl-hkd"
-       },
-       {
-        "key": "東北電力",
-        "label": "東北電力 · Tohoku Elektrik: yatay levha, solda logo, altta büyük sayı",
-        "sub": "Yatay levhada kanji hat adı, altında büyük sayı ya da harf. Altı Tohoku ili ve Niigata; aynı direkteki NTT levhası genellikle dikey.",
-        "keys": [
-         "tohoku",
-         "東北",
-         "yatay levha",
-         "logo",
-         "niigata",
-         "yatay kanji",
-         "büyük sayı"
-        ],
-        "ids": [
-         "aomori",
-         "iwate",
-         "miyagi",
-         "akita",
-         "yamagata",
-         "fukushima",
-         "niigata"
-        ],
-        "main": "Yatay levha, solda logo, altta büyük sayı",
-        "prompt": "Solda logolu, altta büyük sayılı yatay levha hangi bölgenin?",
-        "set": "jp-pl-toh"
-       },
-       {
-        "key": "東京電力",
-        "label": "東京電力 · Tokyo Elektrik (TEPCO): dikey beyaz levha, yatay kanji",
-        "sub": "Koyu mavi levha ve el yazılı gri teneke levha yalnız bunda görülür. Kanto’nun yedi ili, Yamanashi ve Shizuoka’nın doğusu.",
-        "keys": [
-         "tepco",
-         "tokyo",
-         "東京",
-         "kanto",
-         "koyu mavi",
-         "el yazısı",
-         "gri teneke",
-         "yatay kanji",
-         "yamanashi",
-         "izu"
-        ],
-        "ids": [
-         "ibaraki",
-         "tochigi",
-         "gunma",
-         "saitama",
-         "chiba",
-         "tokyo",
-         "kanagawa",
-         "yamanashi",
-         "shizuoka"
-        ],
-        "main": "Dikey beyaz levha, YATAY kanji",
-        "prompt": "Dikey beyaz levhada yatay yazılmış kanji hangi bölgenin?",
-        "set": "jp-pl-tep"
-       },
-       {
-        "key": "北陸電力",
-        "label": "北陸電力 · Hokuriku Elektrik: yatay levha, sol üstte 4 haneli sayı",
-        "sub": "Sayı bölgeyi söyler: 0000–3999 Toyama, 4000–7999 Ishikawa, 8000–9999 Fukui. Yıldırımlı daire logosu; gövde şeridi eğri çapraz.",
-        "keys": [
-         "hokuriku",
-         "北陸",
-         "4 haneli",
-         "dört haneli",
-         "yıldırım",
-         "toyama",
-         "ishikawa",
-         "fukui",
-         "kanazawa"
-        ],
-        "ids": [
-         "toyama",
-         "ishikawa",
-         "fukui",
-         "gifu"
-        ],
-        "main": "Yatay levha, sol üstte 4 haneli sayı",
-        "prompt": "Sol üstte 4 haneli sayı yazan yatay levha hangi bölgenin?",
-        "set": "jp-pl-hrk"
-       },
-       {
-        "key": "中部電力",
-        "label": "中部電力 · Chubu Elektrik: köşeleri yuvarlak levha",
-        "sub": "Başka şirkette yuvarlak köşe yoktur. Eski levha açık turuncu, yenilerde beyaz da yaygın. Aichi, Nagano; Gifu, Mie ve Shizuoka’nın büyük kısmı.",
-        "keys": [
-         "chubu",
-         "中部",
-         "yuvarlak",
-         "oval",
-         "köşe",
-         "turuncu",
-         "nagano",
-         "aichi",
-         "yuvarlak köşe"
-        ],
-        "ids": [
-         "aichi",
-         "nagano",
-         "gifu",
-         "mie",
-         "shizuoka"
-        ],
-        "main": "Köşeleri yuvarlak levha",
-        "prompt": "Köşeleri yuvarlak levha hangi bölgenin?",
-        "set": "jp-pl-chu"
-       },
-       {
-        "key": "関西電力",
-        "label": "関西電力 · Kansai Elektrik: dikey levhada alt alta yazı",
-        "sub": "Yer adı katakana ya da kanji ile alt alta yazılır. Güney Fukui’de yanında yatay NTT levhası varsa Mihama’nın batısı. Chugoku’nun bazı yerlerinde de benzeri var.",
-        "keys": [
-         "kansai",
-         "関西",
-         "dikey yazı",
-         "alt alta",
-         "dikey katakana",
-         "dikey levha",
-         "osaka",
-         "kyoto"
-        ],
-        "ids": [
-         "shiga",
-         "kyoto",
-         "osaka",
-         "hyogo",
-         "nara",
-         "wakayama",
-         "fukui",
-         "mie",
-         "gifu"
-        ],
-        "main": "Dikey levha, yazı alt alta (katakana ya da kanji)",
-        "prompt": "Yazısı alt alta dizilmiş dikey levha hangi bölgenin?",
-        "set": "jp-pl-kan"
-       },
-       {
-        "key": "中国電力",
-        "label": "中国電力 · Chugoku Elektrik: yatay katakana, sağa yaslı",
-        "sub": "Birçok biçim bir arada (en zor bölge). Silik «EnerGia» logosu, direğin yanında sarı ok levhası, Hiroshima’da çoğu kez 3+ levha.",
-        "keys": [
-         "chugoku",
-         "中国",
-         "sağa yaslı",
-         "energia",
-         "sarı ok",
-         "hiroshima",
-         "üç levha",
-         "karışık"
-        ],
-        "ids": [
-         "tottori",
-         "shimane",
-         "okayama",
-         "hiroshima",
-         "yamaguchi"
-        ],
-        "main": "Yatay katakana, sağa yaslı",
-        "prompt": "Yatay yazılmış, sağa yaslı katakana levha hangi bölgenin?",
-        "set": "jp-pl-chg"
-       },
-       {
-        "key": "四国電力",
-        "label": "四国電力 · Shikoku Elektrik: yatay katakana, sola yaslı, üstte logo",
-        "sub": "Küçük levhalar; levhaların üstünde siyah-sarı «自家発連系有» bandı sık. Chugoku’nun bazı yerlerinde de sola yaslı katakana görülür.",
-        "keys": [
-         "shikoku",
-         "四国",
-         "sola yaslı",
-         "yatay katakana",
-         "küçük levha"
-        ],
-        "ids": [
-         "tokushima",
-         "kagawa",
-         "ehime",
-         "kochi"
-        ],
-        "main": "Yatay katakana, sola yaslı",
-        "prompt": "Yatay yazılmış, sola yaslı katakana levha hangi bölgenin?",
-        "set": "jp-pl-shk"
-       },
-       {
-        "key": "九州電力",
-        "label": "九州電力 · Kyushu Elektrik: tek katakana + sayı (カ113)",
-        "sub": "Levha kalın ve dikey; kenarlarında bazen kararmış lekeler olur. Yedi Kyushu ili.",
-        "keys": [
-         "kyushu",
-         "九州",
-         "tek katakana",
-         "katakana sayı",
-         "kalın levha",
-         "fukuoka"
-        ],
-        "ids": [
-         "fukuoka",
-         "saga",
-         "nagasaki",
-         "kumamoto",
-         "oita",
-         "miyazaki",
-         "kagoshima"
-        ],
-        "main": "Tek katakana + sayı (カ113)",
-        "prompt": "Tek katakana harfi ve sayıdan oluşan levha hangi bölgenin?",
-        "set": "jp-pl-kyu"
-       },
-       {
-        "key": "沖縄電力",
-        "label": "沖縄電力 · Okinawa Elektrik: çizgili levha, üç levha",
-        "sub": "Satırları ayıran yatay çizgiler ve numara işaretleri; direkte üç levha. Yalnız Okinawa.",
-        "keys": [
-         "okinawa",
-         "沖縄",
-         "çizgili",
-         "çizgi",
-         "üç levha",
-         "cetvel"
-        ],
-        "ids": [
-         "okinawa"
-        ],
-        "main": "Çizgili levha, direkte üç levha",
-        "prompt": "Çizgili levha ve direkte üç levha hangi bölgenin?",
-        "set": "jp-pl-oki"
-       },
-       {
-        "key": "Tohoku şeridi",
-        "label": "Gri-beyaz yansıtıcılı şerit (bazen gri-sarı) → Tohoku",
-        "sub": "Şeritte gri ve beyaz yansıtıcılar; bazen gri ve sarı. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.)",
-        "keys": [
-         "tohoku",
-         "gri",
-         "beyaz yansıtıcı",
-         "gri beyaz",
-         "gri sarı",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "aomori",
-         "iwate",
-         "miyagi",
-         "akita",
-         "yamagata",
-         "fukushima"
-        ],
-        "main": "Gri-beyaz yansıtıcılı şerit",
-        "prompt": "Gri ve beyaz yansıtıcılı şerit hangi bölgenin?",
-        "quiz": false
-       },
-       {
-        "key": "Hokuriku şeridi",
-        "label": "Eğri, çapraz sarı bantlar (koyu zeminde) → Hokuriku",
-        "sub": "Koyu zeminde eğri, çapraz sarı bantlar; düz dikey değil, direğe çapraz biner. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.)",
-        "keys": [
-         "hokuriku",
-         "eğri",
-         "çapraz",
-         "çapraz bant",
-         "sarmal",
-         "spiral",
-         "スパイラル",
-         "eğik şerit",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "toyama",
-         "ishikawa",
-         "fukui"
-        ],
-        "main": "Eğri, çapraz sarı bantlar",
-        "prompt": "Koyu zeminde eğri, çapraz sarı bantlı şerit hangi bölgenin?"
-       },
-       {
-        "key": "Kansai şeridi",
-        "label": "Uzun, solgun, dikey çizgili şerit → Kansai",
-        "sub": "Şerit uzun, rengi solgun ve çizgiler dikey. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.) Düz dikey biçim başka bölgelerde de çıkar, bu yüzden soru olarak sorulmaz.",
-        "keys": [
-         "kansai",
-         "uzun",
-         "solgun",
-         "dikey çizgi",
-         "kenarlıksız",
-         "kaplan",
-         "トラ柄",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "shiga",
-         "kyoto",
-         "osaka",
-         "hyogo",
-         "nara",
-         "wakayama"
-        ],
-        "main": "Uzun, solgun, dikey çizgili şerit",
-        "prompt": "Uzun, solgun, dikey çizgili şerit hangi bölgenin?",
-        "set": "jp-str-kan",
-        "quiz": false
-       },
-       {
-        "key": "Chubu şeridi",
-        "label": "Çapraz çizgili, renkleri sırayla değişen şerit; üstte ve altta sarı yazı → Chubu",
-        "sub": "Şerit çapraz çizgili ve renkler sırayla değişir; üstte ve altta sarı yazı bulunur. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.)",
-        "keys": [
-         "chubu",
-         "çapraz",
-         "çapraz çizgi",
-         "renkler sırayla",
-         "alternatif",
-         "sarı yazı",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "aichi",
-         "shizuoka",
-         "nagano",
-         "gifu",
-         "mie"
-        ],
-        "main": "Çapraz çizgili, renkleri sırayla değişen şerit",
-        "prompt": "Çapraz çizgili, renkleri sırayla değişen, üstte ve altta sarı yazılı şerit hangi bölgenin?"
-       },
-       {
-        "key": "Chugoku şeridi",
-        "label": "4 yansıtıcı, üstte sarı yazı, küçük şerit → Chugoku",
-        "sub": "Dört yansıtıcı var, yazı üstte ve sarı; şerit görece küçük. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.)",
-        "keys": [
-         "chugoku",
-         "4 yansıtıcı",
-         "dört yansıtıcı",
-         "küçük şerit",
-         "sarı yazı",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "tottori",
-         "shimane",
-         "okayama",
-         "hiroshima",
-         "yamaguchi"
-        ],
-        "main": "4 yansıtıcılı, üstte sarı yazılı küçük şerit",
-        "prompt": "Dört yansıtıcılı, üstte sarı yazılı küçük şerit hangi bölgenin?"
-       },
-       {
-        "key": "Shikoku şeridi",
-        "label": "6 yansıtıcılı, oldukça küçük şerit → Shikoku",
-        "sub": "Altı yansıtıcı var ve şerit oldukça küçük. Shikoku’da turuncu-siyah bant da sık görülür. (Plonkit topluluk özeti; bu bölge için Commons’ta fotoğraf bulamadık.)",
-        "keys": [
-         "shikoku",
-         "6 yansıtıcı",
-         "altı yansıtıcı",
-         "küçük şerit",
-         "turuncu",
-         "turuncu siyah",
-         "bant",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "tokushima",
-         "kagawa",
-         "ehime",
-         "kochi"
-        ],
-        "main": "6 yansıtıcılı küçük şerit",
-        "prompt": "Altı yansıtıcılı, oldukça küçük şerit hangi bölgenin?"
-       },
-       {
-        "key": "Kyushu-Okinawa şeridi",
-        "label": "Ortada koyu, kabartmalı yansıtıcılar → Kyushu / Okinawa",
-        "sub": "Yansıtıcılar koyu ve şeridin ortasında; üzerlerinde çıkıntı (kabartma) var. Fotoğraf: Fukuoka.",
-        "keys": [
-         "kyushu",
-         "okinawa",
-         "koyu yansıtıcı",
-         "kabartma",
-         "çıkıntı",
-         "tanecik",
-         "bump",
-         "gövde şeridi",
-         "şerit"
-        ],
-        "ids": [
-         "fukuoka",
-         "saga",
-         "nagasaki",
-         "kumamoto",
-         "oita",
-         "miyazaki",
-         "kagoshima",
-         "okinawa"
-        ],
-        "main": "Ortada koyu, kabartmalı yansıtıcılar",
-        "prompt": "Ortada koyu, kabartmalı yansıtıcılı şerit hangi bölgenin?",
-        "set": "jp-str-kyu"
-       },
-       {
-        "key": "自家発連系有",
-        "label": "Levhaların üstünde «自家発連系有» bandı → Shikoku’da belgeli",
-        "sub": "Yakında güneş enerjisi gibi kendi üretimi olan yapı varsa takılır. Kaynaklarda yazının yalnız Shikoku örneği belgeli; diğer şirketlerde farklı olabilir, bu yüzden soru olarak sorulmaz.",
-        "keys": [
-         "自家発",
-         "連系",
-         "逆潮",
-         "bant",
-         "üst bant",
-         "güneş",
-         "siyah sarı bant",
-         "shikoku"
-        ],
-        "ids": [
-         "tokushima",
-         "kagawa",
-         "ehime",
-         "kochi"
-        ],
-        "main": "Levhaların üstünde «自家発連系有» bandı",
-        "prompt": "Levhaların üstündeki «自家発連系有» bandı hangi bölgede belgelenmiş?",
-        "set": "jp-band1",
-        "quiz": false
-       }
-      ]
-     },
-     "flows": [
-      {
-       "title": "Önce levhaları bul",
-       "body": "Direkte iki levha bulunur: üstte elektrik şirketinin, altta NTT’nin (telefon). Bölgeyi söyleyen elektrik şirketinin levhasıdır. NTT levhası da ipucu verir: Hokkaido’da çoğunlukla sarı, Hokuriku’da ve kuzey Nagano’da yatay."
-      },
-      {
-       "title": "Levhanın biçimine bak",
-       "body": "Köşeler yuvarlak mı (Chubu)? Yazı yatay mı dikey mi? Katakana mı kanji mi? Sola mı sağa mı yaslı? Tek katakana + sayı mı (Kyushu)? Çizgili ve üç levha mı (Okinawa)? Alt alta çok sayı mı (Hokkaido)?"
-      },
-      {
-       "title": "Gövdedeki şeride bak",
-       "body": "Her bölgenin şeridi biraz farklıdır. Tohoku: gri-beyaz yansıtıcı. Hokuriku: eğri, çapraz sarı bant. Kansai: uzun, solgun, dikey. Chugoku: 4 yansıtıcı, üstte sarı yazı. Shikoku: 6 yansıtıcı, küçük. Kyushu-Okinawa: ortada koyu, kabartmalı. Chubu: çapraz, renkler sırayla, üstte ve altta sarı yazı. Düz sarı-siyah dikey şerit tek başına bir şey söylemez."
-      },
-      {
-       "title": "Levhaların üstünde bant var mı?",
-       "body": "Yakında güneş enerjisi gibi kendi üretimi olan bir yapı varsa levhaların üstüne siyah-sarı bir bant takılır. Yazısı şirkete göre değişir (Shikoku örneği: 自家発連系有). Tek başına bölge kanıtı değildir."
-      },
-      {
-       "title": "Üç tuzak",
-       "body": "Yamanashi ve Shizuoka’nın doğusu TEPCO, Niigata Tohoku Elektrik; Nagano Chubu Elektrik bölgesindedir. Bölge adı ile şirket örtüşmez."
-      }
-     ],
-     "bandsTitle": "Şirketler",
-     "bandsHint": "dokun → iller boyanır",
-     "bands": [
-      {
-       "cls": "q0",
-       "key": "北海道",
-       "title": "Hokkaido Elektrik",
-       "sub": "Yalnız Hokkaido · alt alta çok sayı",
-       "ids": [
-        "hokkaido"
-       ]
-      },
-      {
-       "cls": "q2",
-       "key": "東北",
-       "title": "Tohoku Elektrik",
-       "sub": "Altı Tohoku ili ve Niigata · yatay levha, solda logo",
-       "ids": [
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima",
-        "niigata"
-       ]
-      },
-      {
-       "cls": "q3",
-       "key": "東京",
-       "title": "Tokyo Elektrik (TEPCO)",
-       "sub": "Kanto’nun 7 ili, Yamanashi, Shizuoka doğusu · dikey beyaz, yatay kanji",
-       "ids": [
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa",
-        "yamanashi",
-        "shizuoka"
-       ]
-      },
-      {
-       "cls": "q1",
-       "key": "中部",
-       "title": "Chubu Elektrik",
-       "sub": "Aichi, Nagano; Gifu, Mie, Shizuoka büyük kısmı · köşeler yuvarlak",
-       "ids": [
-        "aichi",
-        "nagano",
-        "gifu",
-        "mie",
-        "shizuoka"
-       ]
-      },
-      {
-       "cls": "q5",
-       "key": "北陸",
-       "title": "Hokuriku Elektrik",
-       "sub": "Toyama, Ishikawa; Fukui kuzeyi, Gifu kuzeybatısı · sol üstte 4 haneli sayı",
-       "ids": [
-        "toyama",
-        "ishikawa",
-        "fukui",
-        "gifu"
-       ]
-      },
-      {
-       "cls": "q7",
-       "key": "関西",
-       "title": "Kansai Elektrik",
-       "sub": "Kansai’nin 6 ili; Fukui batısı, Mie güneyi · yazı alt alta",
-       "ids": [
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama",
-        "fukui",
-        "mie",
-        "gifu"
-       ]
-      },
-      {
-       "cls": "q4",
-       "key": "中国",
-       "title": "Chugoku Elektrik",
-       "sub": "Chugoku’nun 5 ili · sağa yaslı yatay katakana",
-       "ids": [
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi"
-       ]
-      },
-      {
-       "cls": "q8",
-       "key": "四国",
-       "title": "Shikoku Elektrik",
-       "sub": "Dört Shikoku ili · sola yaslı yatay katakana",
-       "ids": [
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi"
-       ]
-      },
-      {
-       "cls": "q6",
-       "key": "九州",
-       "title": "Kyushu Elektrik",
-       "sub": "Yedi Kyushu ili · tek katakana + sayı",
-       "ids": [
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima"
-       ]
-      },
-      {
-       "cls": "q9",
-       "key": "沖縄",
-       "title": "Okinawa Elektrik",
-       "sub": "Yalnız Okinawa · çizgili levha, üç levha",
-       "ids": [
-        "okinawa"
-       ]
-      }
-     ],
-     "rulesTitle": "Karışanlar",
-     "rules": [
-      {
-       "title": "Benzeyen levhalar",
-       "ids": [
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi",
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi",
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama"
-       ],
-       "body": "Sola yaslı yatay katakana Shikoku’dur ama Chugoku’nun bazı yerlerinde de görülür; sağa yaslı olanı Chugoku’dur. Alt alta yazı Kansai’dir ama Chugoku’nun bazı yerlerinde de çıkar. Yatay levhada kanji varsa Tohoku, harf + 4 haneli sayı varsa Hokuriku. Emin olamazsan başka ipuçlarına (tabela, bitki) bak.",
-       "traps": [
-        [
-         "Sola yaslı katakana",
-         "Shikoku (Chugoku’da da görülür)"
-        ],
-        [
-         "Sağa yaslı katakana",
-         "Chugoku"
-        ],
-        [
-         "Alt alta yazı",
-         "Kansai (Chugoku’da da görülür)"
-        ],
-        [
-         "Yatay levha + kanji",
-         "Tohoku"
-        ],
-        [
-         "Yatay levha + 4 haneli sayı",
-         "Hokuriku"
-        ]
-       ]
-      },
-      {
-       "title": "Tek şirketin olmadığı dört il",
-       "ids": [
-        "gifu",
-        "mie",
-        "shizuoka",
-        "fukui"
-       ],
-       "body": "Bu dört ilde iki ya da üç şirket hizmet verir. Shizuoka: doğusu TEPCO, geri kalanı Chubu. Gifu: büyük bölümü Chubu, kuzeybatısı Hokuriku, Sekigahara çevresi Kansai. Mie: büyük bölümü Chubu, güneyi Kansai. Fukui: kuzeyi Hokuriku, Mihama'nın batısı Kansai.",
-       "traps": [
-        [
-         "Shizuoka",
-         "TEPCO (doğu) ve Chubu"
-        ],
-        [
-         "Gifu",
-         "Chubu, Hokuriku, Kansai"
-        ],
-        [
-         "Mie",
-         "Chubu ve Kansai"
-        ],
-        [
-         "Fukui",
-         "Hokuriku ve Kansai"
-        ]
-       ]
-      },
-      {
-       "title": "Bölge adı ile şirket örtüşmez",
-       "ids": [
-        "niigata",
-        "yamanashi",
-        "nagano"
-       ],
-       "body": "Niigata Chubu bölgesinde sayılır ama Tohoku Elektrik hizmet verir. Yamanashi Chubu bölgesinde sayılır ama TEPCO hizmet verir. Nagano Chubu Elektrik'in bölgesidir.",
-       "traps": [
-        [
-         "Niigata",
-         "Tohoku Elektrik"
-        ],
-        [
-         "Yamanashi",
-         "Tokyo Elektrik (TEPCO)"
-        ],
-        [
-         "Nagano",
-         "Chubu Elektrik"
-        ]
-       ]
-      }
-     ],
-     "visuals": [
-      {
-       "id": "jp-direk-anatomi",
-       "title": "Direğin parçaları ve üst bant",
-       "badge": "Genel",
-       "set": "jp-anat",
-       "ids": [
-        "hokkaido",
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima",
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa",
-        "niigata",
-        "toyama",
-        "ishikawa",
-        "fukui",
-        "yamanashi",
-        "nagano",
-        "gifu",
-        "shizuoka",
-        "aichi",
-        "mie",
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama",
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi",
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi",
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima",
-        "okinawa"
-       ],
-       "sub": "Üstte siyah-sarı bant, ortada levhalar, aşağıda gövde şeridi. Bant ve levha yazıları şirkete göre değişir.",
-       "tags": [
-        "bant",
-        "levha",
-        "şerit"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "jp-levhalar",
-       "title": "Levha biçimleri (10 şirket)",
-       "badge": "10 çizim",
-       "set": "jp-plates",
-       "ids": [
-        "hokkaido",
-        "aomori",
-        "iwate",
-        "miyagi",
-        "akita",
-        "yamagata",
-        "fukushima",
-        "ibaraki",
-        "tochigi",
-        "gunma",
-        "saitama",
-        "chiba",
-        "tokyo",
-        "kanagawa",
-        "niigata",
-        "toyama",
-        "ishikawa",
-        "fukui",
-        "yamanashi",
-        "nagano",
-        "gifu",
-        "shizuoka",
-        "aichi",
-        "mie",
-        "shiga",
-        "kyoto",
-        "osaka",
-        "hyogo",
-        "nara",
-        "wakayama",
-        "tottori",
-        "shimane",
-        "okayama",
-        "hiroshima",
-        "yamaguchi",
-        "tokushima",
-        "kagawa",
-        "ehime",
-        "kochi",
-        "fukuoka",
-        "saga",
-        "nagasaki",
-        "kumamoto",
-        "oita",
-        "miyazaki",
-        "kagoshima",
-        "okinawa"
-       ],
-       "sub": "Her şirketin levhası ayrı: köşe, yazı yönü, harf türü, yaslanma. Kaydırarak hepsine bak.",
-       "tags": [
-        "yatay",
-        "dikey",
-        "katakana",
-        "kanji"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "jp-seritler",
-       "title": "Gövde şeridi: düz dikey örnekler",
-       "badge": "2 foto",
-       "set": "jp-wraps",
-       "ids": [
-        "ishikawa",
-        "kyoto"
-       ],
-       "sub": "Kyoto ve Kanazawa: levhalarla birlikte standart dikey şerit. Bu tür tek başına bölge söylemez.",
-       "tags": [
-        "düz",
-        "dikey"
-       ],
-       "quiz": false
-      },
-      {
-       "id": "jp-seritler-bolge",
-       "title": "Gövde şeridi: bölgesel ayrıntı",
-       "badge": "2 foto",
-       "set": "jp-str",
-       "ids": [
-        "fukuoka",
-        "kyoto"
-       ],
-       "sub": "Fukuoka (Kyushu): siyah bölümlerde kabartma doku. Kyoto (Kansai): geniş dikey çubuklar. Tohoku, Hokuriku, Chugoku, Shikoku ve Chubu şeritleri için Commons’ta okunaklı fotoğraf bulamadık; bunları çizmedik, yukarıdaki listede yalnız metinle anlatıyoruz.",
-       "tags": [
-        "kabartma",
-        "kyushu",
-        "kansai"
-       ],
-       "quiz": false
-      }
-     ],
-     "visualsTitle": "Direk çizimleri "
-    }
-   ]
-   });
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

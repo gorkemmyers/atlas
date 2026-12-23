@@ -1,8 +1,9 @@
 # Atlas → Web sitesi: yol haritası
 
-Durum (16 Kasım 2026): Atlas saf HTML/CSS/JS (derleme yok), `index.html` + `js/` + `css/`. Tek dosyalık paket `dist/vietnam-atlas.html` (~3 MB). 9 ülke paketi hazır; ilerleme `localStorage`'da (cihaza özel). Fotoğraflar Wikimedia Commons'tan `Special:FilePath` ile çağrılıyor. Testler `tools/` altında.
-
-Kural: önce siteyi yayına al, sonra yeni bölgeleri **yayındaki siteye** ekle. Böylece her yeni bölge bir `git push` ile canlıya çıkar.
+> **Durum (23 Aralık 2026):** Aşama 1–3 bitti. Site https://atlas.gorkemugurguler.workers.dev adresinde yayında, her `git push` kendiliğinden canlıya çıkıyor;
+> Kaynaklar sayfası, alt bilgi, paylaşım görseli, simgeler, manifest ve robots.txt hazır. İlerleme yedeği (Aşama 6) ana sayfanın altında.
+> Aşama 4'ten kalan: ülke verisini gerektiğinde yüklemek ve çevrimdışı çalışma (service worker). Aşama 5 (GitHub Actions ile otomatik sınama) yapılmadı.
+> Aşağısı 16 Kasım 2026'da yazılan özgün plandır.
 
 ---
 

@@ -18,23 +18,24 @@
     { id: 'S', vi: 'Nam Bộ', tr: 'Güney' }
   ];
 
+  /* code: bölgenin en yaygın alan kodu başı (yalnızca gösterim; ayrıntı AREA.sweep, js/names.js) */
   var REGIONS = [
-    { id: 'ne', vi: 'Đông Bắc Bộ', tr: 'Kuzeydoğu', short: 'Kuzeydoğu', macro: 'N',
-      cue: "Çin sınırı boyunca karstik kayalıklar ve dağlar (Hà Giang, Cao Bằng), çay tepeleri (Thái Nguyên), Hạ Long Körfezi kıyısı ve kömür havzası (Quảng Ninh). Tày, Nùng, Dao halkları. Alan kodları 20x ailesidir." },
-    { id: 'nw', vi: 'Tây Bắc Bộ', tr: 'Kuzeybatı', short: 'Kuzeybatı', macro: 'N',
-      cue: "Ülkenin en yüksek dağları (Hoàng Liên Sơn, Fansipan 3.143 m), teraslı pirinç tarlaları (Sa Pa, Mù Cang Chải), derin vadiler, Laos sınırı. Hmong, Thái, Dao kıyafetleri. Alan kodları çoğunlukla 21x ailesidir." },
-    { id: 'rrd', vi: 'Đồng bằng sông Hồng', tr: 'Kızıl Nehir Deltası', short: 'Kızıl Nehir', macro: 'N',
-      cue: "Çok yoğun nüfus, dümdüz pirinç tarlaları, dar ve yüksek “tüp evler”, nehir setleri, sanayi parkları. Karstik tepeler yalnızca Ninh Bình–Hà Nam çevresinde. Alan kodları 22x ailesi (+ Hà Nội 24)." },
-    { id: 'ncc', vi: 'Bắc Trung Bộ', tr: 'Kuzey Orta Kıyı', short: 'K. Orta Kıyı', macro: 'C',
-      cue: "Dar kıyı şeridi, uzun köy şeritleri boyunca Quốc lộ 1A, kıyıda kum tepeleri ve rüzgâr perdesi ağaçları, batıda Trường Sơn dağları ve Laos sınırı. Alan kodları 23x ailesi." },
-    { id: 'scc', vi: 'Duyên hải Nam Trung Bộ', tr: 'Güney Orta Kıyı', short: 'G. Orta Kıyı', macro: 'C',
-      cue: "Çok dar kıyı, uzun plajlar, balıkçı tekneleri, Cham kuleleri, kum tepeleri ve kurak iklim (Ninh Thuận–Bình Thuận), tuz tarlaları, rüzgâr/güneş çiftlikleri. Alan kodları 25x ailesi." },
-    { id: 'ch', vi: 'Tây Nguyên', tr: 'Orta Yaylalar', short: 'Yaylalar', macro: 'C',
-      cue: "Kırmızı bazalt toprak, kahve–karabiber–kauçuk tarlaları, çam ormanları (Đà Lạt), dalgalı platolar, Ede/Jarai/Bahnar köyleri ve “nhà rông” ortak evleri. Alan kodları 26x ailesi." },
-    { id: 'se', vi: 'Đông Nam Bộ', tr: 'Güneydoğu', short: 'Güneydoğu', macro: 'S',
-      cue: "Saygon çevresinde yoğun trafik ve sanayi parkları, kauçuk ve kaju (kaşu) plantasyonları, geniş otoyollar, Kamboçya sınırı. Alan kodları 27x ailesi + 28 (TP.HCM) + 251/254." },
-    { id: 'md', vi: 'Đồng bằng sông Cửu Long', tr: 'Mekong Deltası', short: 'Mekong', macro: 'S',
-      cue: "Dümdüz arazi, kanallar ve köprüler, hindistan cevizi palmiyeleri, kanal kenarında dizili evler, yüzen pazarlar, karides havuzları, Khmer pagodaları (Trà Vinh, Sóc Trăng, An Giang). Alan kodları 27x (kuzey) ve 29x (güney)." }
+    { id: 'ne', vi: 'Đông Bắc Bộ', tr: 'Kuzeydoğu', short: 'Kuzeydoğu', macro: 'N', code: '020x',
+      cue: 'Çin sınırı boyunca karstik kayalıklar ve dağlar, Thái Nguyên’de çay tepeleri. Kıyısında Hạ Long Körfezi ve kömür havzası var.' },
+    { id: 'nw', vi: 'Tây Bắc Bộ', tr: 'Kuzeybatı', short: 'Kuzeybatı', macro: 'N', code: '021x',
+      cue: 'Ülkenin en yüksek dağları (Fansipan 3.143 m), yamaçlarda basamaklı pirinç tarlaları, derin vadiler. Batısı Laos sınırı.' },
+    { id: 'rrd', vi: 'Đồng bằng sông Hồng', tr: 'Kızıl Nehir Deltası', short: 'Kızıl Nehir', macro: 'N', code: '022x',
+      cue: 'Dümdüz pirinç tarlaları, nehir setleri, bitişik nizam dar ve yüksek evler. Karstik tepe yalnızca Ninh Bình ve Hà Nam çevresinde.' },
+    { id: 'ncc', vi: 'Bắc Trung Bộ', tr: 'Kuzey Orta Kıyı', short: 'K. Orta Kıyı', macro: 'C', code: '023x',
+      cue: 'Deniz ile Trường Sơn dağları arasında dar bir ova. Köyler yol boyunca uzar, kıyıda kum tepeleri ve rüzgâr kesen ağaçlar olur.' },
+    { id: 'scc', vi: 'Duyên hải Nam Trung Bộ', tr: 'Güney Orta Kıyı', short: 'G. Orta Kıyı', macro: 'C', code: '025x',
+      cue: 'Çok dar kıyı, uzun plajlar, balıkçı tekneleri, tuğla Cham kuleleri. Güney ucu ülkenin en kurak yeri: tuz tarlaları, rüzgâr türbinleri.' },
+    { id: 'ch', vi: 'Tây Nguyên', tr: 'Orta Yaylalar', short: 'Yaylalar', macro: 'C', code: '026x',
+      cue: 'Kırmızı toprak, kahve, karabiber ve kauçuk tarlaları; Đà Lạt çevresinde çam ormanı. Köylerde çok yüksek çatılı ortak evler görülür.' },
+    { id: 'se', vi: 'Đông Nam Bộ', tr: 'Güneydoğu', short: 'Güneydoğu', macro: 'S', code: '027x',
+      cue: 'Saygon çevresinde yoğun trafik, geniş yollar ve sanayi siteleri; kuzeyinde kauçuk ve kaju plantasyonları. Batısı Kamboçya sınırı.' },
+    { id: 'md', vi: 'Đồng bằng sông Cửu Long', tr: 'Mekong Deltası', short: 'Mekong', macro: 'S', code: '029x',
+      cue: 'Dümdüz arazi, kanallar ve köprüler, hindistan cevizi palmiyeleri, su kenarına dizilmiş evler, karides havuzları, Khmer pagodaları.' }
   ];
 
   /* ---------- 63 il ----------
@@ -138,16 +139,8 @@
   };
 
   var FAMILIES = [
-    { k: '20', tr: 'Kuzeydoğu (Đông Bắc)', hint: '203–209 → Quảng Ninh, Bắc Giang, Lạng Sơn, Cao Bằng, Tuyên Quang, Thái Nguyên, Bắc Kạn: hepsi Kuzeydoğu.' },
-    { k: '21', tr: 'Kuzeybatı (Tây Bắc) + Phú Thọ/Vĩnh Phúc/Hà Giang', hint: '210–219 → Sơn La, Lai Châu, Lào Cai, Điện Biên, Yên Bái, Hòa Bình… ve Phú Thọ, Vĩnh Phúc, Hà Giang.' },
-    { k: '22', tr: 'Kızıl Nehir Deltası', hint: '220–229 → Hải Dương, Hưng Yên, Bắc Ninh, Hải Phòng, Hà Nam, Thái Bình, Nam Định, Ninh Bình.' },
-    { k: '23', tr: 'Kuzey Orta Kıyı + Đà Nẵng/Quảng Nam', hint: '232–239 → Quảng Bình’den Hà Tĩnh’e kuzeyden güneye sırayla: 232 Quảng Bình, 233 Quảng Trị, 234 Huế, 235 Quảng Nam, 236 Đà Nẵng, 237 Thanh Hóa, 238 Nghệ An, 239 Hà Tĩnh.' },
-    { k: '24', tr: 'Hà Nội', hint: '24 → başkent. İki haneli.' },
-    { k: '25', tr: 'Güney Orta Kıyı (+ Đồng Nai, BR-VT)', hint: '255 Quảng Ngãi, 256 Bình Định, 257 Phú Yên, 258 Khánh Hòa, 259 Ninh Thuận kuzeyden güneye; 252 Bình Thuận; 251 Đồng Nai, 254 Bà Rịa–Vũng Tàu.' },
-    { k: '26', tr: 'Orta Yaylalar (Tây Nguyên)', hint: '260 Kon Tum, 261 Đắk Nông, 262 Đắk Lắk, 263 Lâm Đồng, 269 Gia Lai.' },
-    { k: '27', tr: 'Güneydoğu + Yukarı Mekong', hint: '270 Vĩnh Long, 271 Bình Phước, 272 Long An, 273 Tiền Giang, 274 Bình Dương, 275 Bến Tre, 276 Tây Ninh, 277 Đồng Tháp.' },
-    { k: '28', tr: 'TP. Hồ Chí Minh', hint: '28 → Saygon. İki haneli.' },
-    { k: '29', tr: 'Aşağı Mekong', hint: '290 Cà Mau, 291 Bạc Liêu, 292 Cần Thơ, 293 Hậu Giang, 294 Trà Vinh, 296 An Giang, 297 Kiên Giang, 299 Sóc Trăng.' }
+    { k: '20', tr: 'Kuzeydoğu' }, { k: '21', tr: 'Kuzeybatı' }, { k: '22', tr: 'Kızıl Nehir Deltası' }, { k: '23', tr: 'Kuzey Orta Kıyı' }, { k: '24', tr: 'Hà Nội' },
+    { k: '25', tr: 'Güney Orta Kıyı' }, { k: '26', tr: 'Orta Yaylalar' }, { k: '27', tr: 'Saygon çevresi' }, { k: '28', tr: 'TP. Hồ Chí Minh' }, { k: '29', tr: 'Mekong Deltası' }
   ];
 
   var OLD_CODES = [
@@ -155,13 +148,12 @@
     ['Đà Nẵng', '0511', '236'], ['Cần Thơ', '0710', '292']
   ];
 
-  var TIPS = [
-    { t: 'Telefon numarasından il bulma', b: "Tabelalardaki sabit hat numaraları alan kodunu verir: 0236 3xxx xxx → 236 = Đà Nẵng. Uluslararası yazımda baştaki 0 düşer (+84 236 …). Hà Nội = 24 ve TP.HCM = 28 (iki haneli). Sabit hatlar 02 ile başlar; 03/05/07/08/09 ile başlayanlar cep telefonudur ve il göstermez." },
-    { t: 'Alan kodu hafıza kuralı', b: "Üç haneli kodun ikinci hanesi kabaca coğrafyayı izler: 20x Kuzeydoğu, 21x Kuzeybatı, 22x Kızıl Nehir Deltası, 23x Kuzey Orta Kıyı, 24 Hà Nội, 25x Güney Orta Kıyı, 26x Yaylalar, 27x Güneydoğu ve yukarı Mekong, 28 Saygon, 29x aşağı Mekong." },
-    { t: 'Eski (2017 öncesi) kodlar', b: "2017 içinde alan kodları kademeli olarak yeni 02xx düzenine geçti. Eski imajlarda 04 (Hà Nội), 08 (TP.HCM), 031 (Hải Phòng), 0511 (Đà Nẵng) veya 0710 (Cần Thơ) gibi eski kodlar görebilirsin." },
-    { t: 'Tabela sözlüğü', b: "Quốc lộ (QL) = ulusal karayolu · Đường tỉnh (ĐT) / Tỉnh lộ = il yolu · Cao tốc = otoyol · Đường = cadde/yol · Cầu = köprü · Chợ = pazar · Bệnh viện = hastane · Công an = polis · UBND = halk komitesi (belediye/valilik) · Nhà nghỉ = pansiyon · Khách sạn = otel · Quán cơm = yemek lokantası · Sửa xe = motor tamiri · ĐT = telefon." },
-    { t: 'İdari kademeler', b: "Tỉnh = il · Thành phố = şehir · Quận/Huyện = ilçe · Phường = mahalle · Xã = köy/komün · Thị trấn = kasaba." },
-    { t: 'Yön tabelaları', b: "Ulusal yollarda yön tabelaları genelde mavi, otoyollarda (cao tốc) yeşil zeminli ve beyaz yazılıdır. Trafik sağdan akar; Latin alfabesi ton işaretleriyle yazılır (ă â ê ô ơ ư đ)." }
+  /* tabela sözlüğü (İl adları sayfası) */
+  var GLOSS = [
+    ['Tỉnh', 'il'], ['Thành phố, TP.', 'şehir'], ['Quận, Huyện', 'ilçe'], ['Phường', 'mahalle'], ['Xã', 'köy, komün'], ['Thị trấn', 'kasaba'],
+    ['Quốc lộ, QL', 'ulusal yol'], ['Đường tỉnh, ĐT', 'il yolu'], ['Cao tốc, CT', 'otoyol (yeşil levha)'], ['Đường', 'cadde, yol'], ['Cầu', 'köprü'],
+    ['UBND', 'belediye ya da valilik'], ['Chợ', 'pazar'], ['Trường', 'okul'], ['Bệnh viện', 'hastane'], ['Công an', 'polis'],
+    ['Nhà nghỉ', 'pansiyon'], ['Khách sạn', 'otel'], ['Quán cơm', 'lokanta'], ['Sửa xe', 'motor tamircisi'], ['Điện thoại, ĐT', 'telefon']
   ];
 
   /* ---------- Türetilmiş yapılar ---------- */
@@ -197,7 +189,7 @@
     regions: REGIONS, regionById: regionById,
     provinces: provinces, pById: pById,
     areaOwner: areaOwner,
-    families: FAMILIES, oldCodes: OLD_CODES, tips: TIPS,
+    families: FAMILIES, oldCodes: OLD_CODES, gloss: GLOSS,
     problems: problems
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,8 +31,9 @@ const expect = { binhN: 3, binhS: 4, quang: 6, ha: 3, bac: 3, trio: 3, hl: 5, lo
 Object.keys(expect).forEach(k => ok(famCount[k] === expect[k], 'aile sayısı ' + k + ': ' + famCount[k] + ' ≠ ' + expect[k]));
 ok(new Set(Nm.FAMS.map(f => f.id)).size === 13 && Nm.FAMS.length === 13, '13 aile');
 ok(new Set(Nm.FAMS.map(f => f.cls)).size === 13, 'aile renkleri benzersiz');
-Nm.FAMS.forEach(f => ok(Nm.RULES.some(r => r.id === f.rule), 'aile kuralı bulunamadı: ' + f.id));
-Nm.RULES.forEach(r => r.groups.forEach(gp => gp.ids.forEach(id => ok(!!pBy(id), 'kural il yok: ' + r.id + ' ' + id))));
+Nm.PATTERNS.concat(Nm.TRAPS).forEach(x => { ok(x.p && x.t && x.ids.length && x.ids.every(id => pBy(id)), 'kalıp satırı: ' + x.p); });
+/* satırda adı geçen her il gerçekten listesinde (Türkçe metindeki il adları) */
+Nm.PATTERNS.forEach(x => P.forEach(p => { const nm = p.vi.replace(/^TP\.\s*/, ''); if (nm.length > 5 && x.t.indexOf(nm) >= 0) ok(x.ids.indexOf(p.id) >= 0 || /arasında|yan yana|aralarında/.test(x.t), 'kalıpta adı geçen il listede yok: ' + x.p + ' ← ' + nm); }));
 
 /* 2 — Bình kuralı */
 const bEnd = endsWith('Bình'), bStart = startsWith('Bình');
@@ -48,8 +49,9 @@ ok(pBy('quang-ninh').region === 'ne', 'Quảng Ninh KD değil');
 ['quang-binh', 'quang-tri', 'quang-nam', 'quang-ngai'].forEach(id => ok(pBy(id).macro === 'C', 'Quảng orta değil: ' + id));
 ok(increasingY(['quang-binh', 'quang-tri', 'thua-thien-hue', 'da-nang', 'quang-nam', 'quang-ngai']), 'Quảng zinciri kuzeyden güneye sıralı değil');
 ok(pBy('quang-binh').area === '232' && pBy('quang-tri').area === '233' && pBy('thua-thien-hue').area === '234', 'Bình-Trị-Thiên alan 232-233-234');
-const rq = Nm.RULES.find(r => r.id === 'quang');
-ok(sameSet(rq.groups[0].ids, ['quang-binh', 'quang-tri', 'thua-thien-hue', 'da-nang', 'quang-nam', 'quang-ngai']), 'quang kuralı kümesi');
+const pat = p => Nm.PATTERNS.find(x => x.p === p);
+ok(sameSet(pat('Quảng…').ids, ['quang-binh', 'quang-tri', 'thua-thien-hue', 'da-nang', 'quang-nam', 'quang-ngai']), 'Quảng satırı kümesi');
+ok(sameSet(pat('…Bình').ids, bEnd) && sameSet(pat('Bình…').ids, bStart), 'Bình satırları kümesi');
 
 /* 4 — Hà- / Bắc- */
 const ha = startsWith('Hà');
@@ -116,7 +118,6 @@ Nm.AREA.ladders.forEach(l => {
 });
 ok(pBy('quang-nam').area === '235' && pBy('da-nang').area === '236' && C('da-nang')[1] < C('quang-nam')[1], '235/236 ters sıra');
 ok(pBy('binh-thuan').area === '252' && C('binh-thuan')[1] > C('ninh-thuan')[1], '252 Bình Thuận en güneyde');
-Nm.AREA.clusters.forEach(cl => cl.ids.forEach((id, i) => ok(pBy(id).area === cl.codes[i], 'küme kodu ' + id)));
 const cm = ['ca-mau', 'bac-lieu'], mid = ['can-tho', 'hau-giang'], east = ['tra-vinh', 'soc-trang'], west = ['an-giang', 'kien-giang'];
 const minY = ids => Math.min.apply(null, ids.map(i => C(i)[1])), maxX = ids => Math.max.apply(null, ids.map(i => C(i)[0])), minX = ids => Math.min.apply(null, ids.map(i => C(i)[0]));
 ok(minY(cm) > Math.max.apply(null, mid.concat(east, west).map(i => C(i)[1])) - 40, 'Cà Mau/Bạc Liêu en güney (±40)');
@@ -156,18 +157,8 @@ Nm.SYLQ.forEach(x => {
   });
 });
 
-/* 15 — tarihî birleşik adlar: grup içi komşuluk */
-Nm.HIST.forEach(h => {
-  h.ids.forEach(id => ok(!!pBy(id), 'HIST il yok: ' + id));
-  const set = new Set(h.ids), stack = [h.ids[0]], vis = new Set([h.ids[0]]);
-  while (stack.length) { const a = stack.pop(); G.p[a].nb.forEach(b => { if (set.has(b) && !vis.has(b)) { vis.add(b); stack.push(b); } }); }
-  ok(vis.size === set.size, 'HIST bitişik değil: ' + h.n);
-});
-
-/* 16 — bölge adı çözücü */
-ok(sameSet(Nm.GLOSS.map(g2 => g2.id), D.regions.map(r => r.id)), 'GLOSS bölgeleri');
-Nm.GLOSS.forEach(g2 => ok(g2.vi === D.regionById[g2.id].vi, 'GLOSS adı: ' + g2.id));
-ok(sameSet(Nm.MACRO_GLOSS.map(m => m.vi), D.macros.map(m => m.vi)), 'MACRO_GLOSS');
+/* 15 — köy ve kasaba sözcükleri: bölge kimlikleri */
+Nm.WORDS.forEach(x => ok(x.p && x.m && x.w && x.r.every(r => D.regionById[r]), 'sözcük satırı: ' + x.p));
 
 /* 17 — maskeleme */
 const lk = (t, id) => Nm.mask(t, pBy(id));
@@ -176,7 +167,6 @@ ok(lk('Hà Nội ve Hà Giang', 'ha-giang') === 'Hà Nội ve ???', 'maske yaln�
 ok(lk('Huế Kalesi ve Hue', 'thua-thien-hue') === '??? Kalesi ve ???', 'maske Huế/Hue: ' + lk('Huế Kalesi ve Hue', 'thua-thien-hue'));
 ok(lk('Vũng Tàu plajı', 'ba-ria-vung-tau') === '??? plajı', 'maske Vũng Tàu: ' + lk('Vũng Tàu plajı', 'ba-ria-vung-tau'));
 ok(lk('Bình Định’in komşusu', 'binh-dinh').indexOf('???') === 0, 'maske ek: ' + lk('Bình Định’in komşusu', 'binh-dinh'));
-ok(Nm.letters('Hà Giang') === 'H_ G____' && Nm.letters('Đà Nẵng') === 'Đ_ N___', 'harf maskesi: ' + Nm.letters('Hà Giang') + '/' + Nm.letters('Đà Nẵng'));
 
-console.log(`${checks} denetim, ${fails} hata · güç dağılımı [yok, zayıf, iyi, güçlü] =`, JSON.stringify(Nm.counts()));
+console.log(`${checks} denetim, ${fails} hata`);
 process.exit(fails ? 1 : 0);

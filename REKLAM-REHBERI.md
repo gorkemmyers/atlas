@@ -27,7 +27,7 @@ Bu komut tek seferde şunları günceller:
 - `index.html` (`canonical`, `og:url`, `og:image`, JSON-LD)
 - `sitemap.xml` ve `robots.txt`
 - Tüm 15 statik HTML sayfası (`hakkimizda.html`, `gizlilik.html`, `kullanim-kosullari.html`, `iletisim.html`, `kaynaklar.html`, `rehber/*.html`)
-- `dist/vietnam-atlas.html`
+- css ve js dosyalarının sürüm damgaları (`?v=…`)
 
 > **İsteğe bağlı ama önerilen:** Google Search Console'a yeni alan adını ekleyip `https://alanadin.com/sitemap.xml` haritasını gönder; 15 statik sayfanın hızlı indekslenmesini sağlar.
 
@@ -79,4 +79,4 @@ git push
 ---
 
 ## İleride trafik artarsa (isteğe bağlı)
-- 232 Wikimedia Commons fotoğrafı şu an doğrudan Commons'tan yükleniyor. Trafik artıp hız sınırına takılırsa `python3 tools/fetch_photos.py` ile fotoğrafları kendi sunucuna (`assets/photos/`) indirebilirsin.
+- 218 Wikimedia Commons fotoğrafı şu an doğrudan Commons'tan yükleniyor. Trafik artıp hız sınırına takılırsa `python3 tools/fetch_photos.py` ile fotoğrafları kendi sunucuna (`assets/photos/`) indirebilirsin.

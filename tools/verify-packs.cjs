@@ -19,10 +19,12 @@ function run(rel) { vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'
 
 /* yalnızca index.html'in yüklediği geo ve paket dosyaları */
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script src="(js\/[^"?]+)[^"]*"><\/script>/g)].map((m) => m[1]);
 scripts.filter((s) => /^js\/geo-/.test(s)).forEach(run);
 run('js/photos.js');
-scripts.filter((s) => /^js\/(figures\.js|figs-[^/]+\.js)$/.test(s)).forEach(run);   /* özgün çizimler: js/figures.js + js/figs-<ülke>.js (photos.js'ten sonra) */
+scripts.filter((s) => /^js\/routes-/.test(s)).forEach(run);
+/* çizilmiş levhalar (js/plates.js): yalnız kimlik listesi gerekir */
+const plateIds = new Set([...fs.readFileSync(path.join(ROOT, 'js/plates.js'), 'utf8').matchAll(/'(jp-[a-z]+)'/g)].map((m) => m[1]));
 const packFiles = scripts.filter((s) => /^js\/packs\//.test(s));
 packFiles.forEach(run);
 
@@ -31,6 +33,8 @@ const err = (p, m) => { errors++; console.log('HATA  [' + p + '] ' + m); };
 const warn = (p, m) => { warns++; console.log('uyarı [' + p + '] ' + m); };
 
 const REQ = ['id', 'name', 'code', 'area', 'geoVar', 'themeId', 'srsPrefix', 'regions', 'units', 'topics', 'unitLabel', 'codeLabel', 'line', 'blurb'];
+/* ekranda görünen metinde ok, orta nokta ayracı ve uzun çizgi kullanılmaz (KURALLAR.md §4) */
+const BAD_STYLE = /→|\s·\s|\s—\s/;
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object |\bTODO\b|\bFIXME\b|lorem ipsum|\bnull\b/;
 
 captured.forEach((pk) => {
@@ -68,6 +72,7 @@ captured.forEach((pk) => {
         if (!v.length && k === 'ids') warn(P, trail + '.ids boş');
       } else if (typeof v === 'string') {
         if (BAD_TEXT.test(v)) err(P, trail + '.' + k + ' şüpheli metin: ' + v.slice(0, 60));
+        if (BAD_STYLE.test(v)) err(P, trail + '.' + k + ' üslup (→, · ya da —): ' + v.slice(0, 60));
         if (/\s{2,}/.test(v.replace(/\n/g, ' '))) warn(P, trail + '.' + k + ' çift boşluk');
       } else walk(v, trail + '.' + k);
     }
@@ -76,7 +81,10 @@ captured.forEach((pk) => {
 
   /* konular */
   const keys = new Set();
-  if ((pk.topics || []).length > (pk.id === 'turkiye' ? 4 : 3)) warn(P, 'en fazla 3 konu olmalı (KURALLAR.md §1 kural 1; Türkiye istisna: 4): ' + pk.topics.length + ' konu var');
+  if ((pk.topics || []).length > (pk.id === 'turkiye' ? 4 : 3)) err(P, 'en fazla 3 konu olmalı (KURALLAR.md §1 kural 1; Türkiye istisna: 4): ' + pk.topics.length + ' konu var');
+  /* alan kodu varsa tabela örneği (phone) her kod uzunluğu için biçim verir */
+  const lens = new Set((pk.units || []).reduce((a, u) => a.concat((u.codes || []).map((c) => c.length)), []));
+  if (lens.size) { if (!pk.phone || !pk.phone.names || pk.phone.names.length < 4) err(P, 'phone (tabela örneği) eksik'); else lens.forEach((n) => { if (!pk.phone.fmt[n] || pk.phone.fmt[n].indexOf('#') < 0) err(P, 'phone.fmt ' + n + ' haneli kod için biçim yok'); else if (!/#[^d]*1/.test(pk.phone.fmt[n])) err(P, 'phone.fmt ' + n + ': abone numarası 1 ile başlamalı (gerçek numara üretmesin)'); }); }
   (pk.topics || []).forEach((t) => {
     if (keys.has(t.key)) err(P, 'tekrarlı konu: ' + t.key);
     keys.add(t.key);
@@ -92,6 +100,9 @@ captured.forEach((pk) => {
         ek.add(e.key);
       });
     }
+    /* satırlar: levha çizimi ve yol çizgisi kimlikleri */
+    [].concat(t.bands || [], (t.lists || []).reduce((a, l) => a.concat(l.rows), []), (d && d.entries) || []).forEach((b) => { if (b.art && !plateIds.has(b.art)) err(P, 'konu ' + t.key + ': levha çizimi yok: ' + b.art); });
+    if (t.routesVar) { const RT = sandbox[t.routesVar]; if (!RT || !RT.r) err(P, 'yol çizgisi verisi yok: ' + t.routesVar); else Object.keys(RT.r).forEach((k) => { if (!(d.entries || []).some((e) => e.key === k)) err(P, 'çizgisi olup kaydı olmayan yol: ' + k); }); }
     (t.rules || []).forEach((r) => (r.traps || []).forEach((tr) => {
       if (!Array.isArray(tr) || tr.length !== 2 || !tr[0] || !tr[1]) err(P, 'konu ' + t.key + ': tuzak [sol,sağ] biçiminde değil');
     }));
@@ -102,31 +113,13 @@ captured.forEach((pk) => {
       set.forEach((k) => { if (!sandbox.PHOTOS[k]) err(P, 'küme ' + v.set + ': fotoğraf tanımsız: ' + k); });
       if (!v.ids || !v.ids.length) err(P, 'kart ' + v.id + ': ids boş (fotoğraf sorusunun cevabı)');
       if (!v.title) err(P, 'kart ' + v.id + ': title boş');
-      /* çizim kartları soru olmaz: cevabı olan bir fotoğraf değil, öğretici şemadır (KURALLAR.md §9b) */
-      if (set.every((k) => sandbox.PHOTOS[k] && sandbox.PHOTOS[k].svg) && v.quiz !== false) warn(P, 'kart ' + v.id + ': çizim kümesi; quiz:false yaz (KURALLAR.md §9b)');
     });
   });
 });
 
 /* fotoğraf defteri */
-/* özgün çizim (svg) girdisi: biçim, rozet–açıklama eşleşmesi */
-function checkFig(k, p) {
-  const svg = String(p.svg);
-  if (!/^<svg [^>]*viewBox="0 0 \d+ \d+"/.test(svg) || !/<\/svg>$/.test(svg)) err('photos', k + ': svg biçimi bozuk');
-  if (/undefined|NaN|\[object/.test(svg)) err('photos', k + ': svg içinde undefined/NaN/[object var');
-  if (!Array.isArray(p.d) || p.d.length !== 2 || !(p.d[0] > 0 && p.d[1] > 0)) err('photos', k + ': çizimde d=[genişlik,yükseklik] şart');
-  else if (!new RegExp('viewBox="0 0 ' + p.d[0] + ' ' + p.d[1] + '"').test(svg)) err('photos', k + ': d ile svg viewBox aynı değil');
-  if (!p.cap) err('photos', k + ': açıklama (cap) boş');
-  const nums = [...svg.matchAll(/font-size="15" font-weight="800" text-anchor="middle" fill="#111"[^>]*>(\d+)<\/text>/g)].map((m) => +m[1]);
-  const lg = p.legend || [];
-  if (nums.length !== lg.length) err('photos', k + ': ' + nums.length + ' rozet var, legend ' + lg.length + ' madde');
-  else if (nums.some((n, i) => n !== nums.slice().sort((a, b) => a - b)[i] || nums.indexOf(i + 1) < 0)) err('photos', k + ': rozet numaraları 1…n değil');
-  lg.forEach((t, i) => { if (typeof t !== 'string' || t.length < 12) err('photos', k + ': legend[' + i + '] çok kısa'); if (BAD_TEXT.test(t)) err('photos', k + ': legend[' + i + '] kötü metin'); });
-  if (!p.by || !p.lic) err('photos', k + ': çizimde by/lic boş');
-}
 Object.keys(sandbox.PHOTOS || {}).forEach((k) => {
   const p = sandbox.PHOTOS[k];
-  if (p.svg) { checkFig(k, p); return; }
   if (!p.f || !/\.(jpe?g|png|webp|gif|svg)$/i.test(p.f)) err('photos', k + ': dosya adı bozuk');
   if (!p.cap) err('photos', k + ': açıklama (cap) boş');
   if (!['goz', 'aciklama', 'bekliyor'].includes(p.v)) err('photos', k + ': v değeri geçersiz: ' + p.v);
@@ -138,7 +131,6 @@ const inSet = new Set();
 Object.keys(sandbox.PHOTO_SETS || {}).forEach((s) => (sandbox.PHOTO_SETS[s] || []).forEach((k) => inSet.add(k)));
 Object.keys(sandbox.PHOTOS || {}).forEach((k) => {
   const p = sandbox.PHOTOS[k];
-  if (p.svg) { if (!inSet.has(k)) warn('photos', k + ': hiçbir kümede yok'); return; }
   if (!p.by || p.by === 'Wikimedia Commons katkıcısı') warn('photos', k + ': yazar bilinmiyor (Commons dosya sayfasından okuyup yaz)');
   if (!p.lic || /^Serbest lisans/.test(p.lic)) warn('photos', k + ': lisans bilinmiyor (Commons dosya sayfasından okuyup yaz)');
   if (p.v !== 'goz') warn('photos', k + ': gözle doğrulanmadı (v=' + p.v + ')');

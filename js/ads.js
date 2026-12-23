@@ -88,18 +88,15 @@
     var UI = g.UI;
     if (!UI || !UI.modal) return;
     var a = adsCfg();
-    var isFile = !isLiveWeb() && g.location && g.location.protocol === 'file:';
     var body = h('div', { 'class': 'legal-modal' },
-      h('p', {}, 'Atlas, çalışma ilerlemeni ve tema/harita ayarlarını yalnızca kendi tarayıcında saklar (localStorage · anahtar: vietatlas.v1). Bu veriler herhangi bir sunucuya gönderilmez.'),
+      h('p', {}, 'Çalışma kayıtların ve ayarların yalnızca kendi tarayıcında durur, hiçbir sunucuya gönderilmez.'),
       h('p', {}, a.enabled
-        ? 'Bu sitede Google AdSense aracılığıyla reklam gösterilmektedir. Google ve iş ortakları, önceki ziyaretlerine göre reklam sunmak ve ölçüm yapmak için çerez kullanabilir.'
-        : 'Şu an sitede reklam çerezi etkin değildir. Google AdSense reklamları açıldığında, kişiselleştirilmiş reklam çerezleri yalnızca yasal onay kurallarına uygun olarak kullanılır.'),
-      h('ul', { 'class': 'legal-ul' },
-        h('li', {}, h('a', { href: 'https://adssettings.google.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Google Reklam Ayarları'), ' üzerinden kişiselleştirilmiş reklamları kapatabilirsin.'),
-        h('li', {}, h('a', { href: 'https://policies.google.com/technologies/partner-sites', target: '_blank', rel: 'noopener noreferrer' }, 'Google iş ortağı siteler politikasını'), ' inceleyebilirsin.'),
-        h('li', {}, 'Ayrıntılar için ', h('a', { href: isFile ? '#gizlilik' : 'gizlilik.html' }, 'Gizlilik ve Çerez Politikası'), ' sayfasına bak.')));
+        ? 'Sitede Google AdSense reklamları var. Google ve iş ortakları reklam göstermek ve ölçmek için çerez kullanabilir.'
+        : 'Şu anda sitede reklam da reklam çerezi de yok. Reklam açılırsa seçimin önce sorulur.'),
+      h('p', {}, h('a', { href: 'https://adssettings.google.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Google Reklam Ayarları'), '’ndan kişiselleştirilmiş reklamları kapatabilirsin. Ayrıntılar ',
+        h('a', { href: '#gizlilik' }, 'Gizlilik ve çerezler'), ' sayfasında.'));
     UI.modal({
-      title: 'Çerez ve gizlilik tercihleri',
+      title: 'Çerez tercihleri',
       body: body,
       actions: [{ label: 'Kapat', primary: true, value: true }]
     });

@@ -3,3 +3,5 @@ _to_delete/
 node_modules/
 *.zip
 .DS_Store
+# tek dosyalık sürüm: python3 tools/bundle.py üretir
+dist/

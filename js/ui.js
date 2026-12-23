@@ -48,7 +48,7 @@
   };
   function icon(name, size) {
     size = size || 18;
-    return s('svg', { 'class': 'ic', width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
+    return s('svg', { 'class': 'ic', width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' },
       s('path', { d: ICONS[name] || ICONS.info }));
   }
 
@@ -129,7 +129,7 @@
           if (set.has(o.v)) { if (set.size > (cfg.min || 0)) set.delete(o.v); } else set.add(o.v);
           paint(); onChange(Array.from(set));
         }
-      }, o.swatch != null ? h('i', { 'class': 'sw q' + o.swatch }) : null, o.label);
+      }, o.cls ? h('i', { 'class': 'sw ' + o.cls }) : null, o.label);
       el.appendChild(b); return b;
     });
     function paint() {
@@ -188,32 +188,22 @@
   }
   UI.fact = fact;
 
-  /* il kartı. o: {onSelect(id), onRule(ruleId)} */
+  /* il kartı. o: { onSelect(id), onRule(ruleId), compact: soru sonrası kısa kart, name: ad açıklaması da olsun } */
   UI.provCard = function (id, o) {
     o = o || {};
     var B = Bank(), p = D.pById[id];
-    var nb = (g.VN_GEO.p[id].nb || []).map(function (x) { return B.shortName(D.pById[x]); });
-    var el = h('article', { 'class': 'pcard' },
+    function chips(title, list) { return h('div', { 'class': 'chips-sec' }, h('h4', {}, title), h('div', { 'class': 'chips' }, list)); }
+    return h('article', { 'class': 'pcard' },
       h('header', { 'class': 'pc-head' },
-        h('div', { 'class': 'pc-title' },
-          h('h3', {}, p.vi),
-          h('div', { 'class': 'pc-sub' }, B.typeTR(p.type) + (p.en ? ', ' + p.en : ''))),
+        h('div', { 'class': 'pc-title' }, h('h3', {}, B.shortName(p)), p.type === 'city' ? h('div', { 'class': 'pc-sub' }, 'Merkeze bağlı şehir') : null),
         UI.regionChip(p.region)),
-      h('dl', { 'class': 'facts' },
-        fact('Alan kodu', UI.area(p.area)),
-        fact('Merkez', hasCapTxt(p))),
+      h('dl', { 'class': 'facts' }, fact('Alan kodu', UI.area(p.area)), fact('Merkez', hasCapTxt(p))),
       h('p', { 'class': 'cue' }, p.cue),
-      UI.nameBlock(id, { onRule: o.onRule }),
-      h('div', { 'class': 'chips-sec' },
-        h('h4', {}, 'Tanınan yerler'),
-        h('div', { 'class': 'chips' }, p.places.map(function (x) { return h('span', { 'class': 'chip chip-static' }, x); }))),
-      h('div', { 'class': 'chips-sec' },
-        h('h4', {}, 'Komşu iller'),
-        h('div', { 'class': 'chips' }, (g.VN_GEO.p[id].nb || []).map(function (x) {
-          return o.onSelect ? UI.navChip(B.shortName(D.pById[x]), function () { o.onSelect(x); }) : h('span', { 'class': 'chip chip-static' }, B.shortName(D.pById[x]));
-        }))));
-    el.setAttribute('data-nb', nb.length);
-    return el;
+      !o.compact || o.name ? UI.nameBlock(id, { onRule: o.onRule }) : null,
+      o.compact ? null : chips('Tabelada görebileceğin yerler', p.places.map(function (x) { return h('span', { 'class': 'chip chip-static' }, x); })),
+      o.compact ? null : chips('Komşu iller', (g.VN_GEO.p[id].nb || []).map(function (x) {
+        return o.onSelect ? UI.navChip(B.shortName(D.pById[x]), function () { o.onSelect(x); }, '0' + D.pById[x].area) : h('span', { 'class': 'chip chip-static' }, B.shortName(D.pById[x]));
+      })));
   };
   function hasCapTxt(p) { return /şehri/i.test(p.cap) ? p.vi.replace(/^TP\.\s*/, '') : p.cap; }
 
@@ -232,37 +222,19 @@
         }))));
   };
 
-  /* ---------- il adı mantığı ---------- */
-  /* güvenilirlik göstergesi: 0 Yok · 1 Zayıf · 2 İyi · 3 Güçlü */
-  UI.rel = function (st) {
-    var N = g.Names, l = N.stLabel(st);
-    return h('span', { 'class': 'rel', 'data-s': st, title: 'Adın konum verme gücü: ' + l.t + ' — ' + l.long },
-      h('span', { 'class': 'rel-dots', 'aria-hidden': 'true' }, [0, 1, 2].map(function (i) { return h('i', { 'class': i < st ? 'on' : '' }); })),
-      h('b', {}, l.t));
-  };
-  UI.famChip = function (fam) {
-    return h('span', { 'class': 'famchip' }, h('i', { 'class': 'sw ' + fam.cls }), fam.label);
-  };
+  /* ---------- il adı ---------- */
   function goRule(ruleId) {
     var a = g.VNApp;
-    if (!a) return;
-    a.launch = { rule: ruleId };
-    a.go('iladlari', 'vietnam');
+    if (a) { a.launch = { rule: ruleId }; a.go('iladlari', 'vietnam'); }
   }
-  UI.goRule = goRule;
-  /* il adı bloğu. pid: il kimliği. o: { onRule(ruleId) } */
+  /* il adının heceleri ve ne söylediği. o: { onRule(ruleId) } */
   UI.nameBlock = function (pid, o) {
-    o = o || {};
-    var N = g.Names, inf = N.info(pid);
+    var N = g.Names, inf = N.info(pid), fam = inf && N.famById[inf.fam];
     if (!inf) return null;
-    var fam = N.famById[inf.fam];
-    return h('section', { 'class': 'nameblk ' + fam.cls, 'data-fam': fam.id, 'aria-label': 'Adın mantığı' },
-      h('div', { 'class': 'nb-head' }, h('h4', {}, icon('tag', 14), 'Adın mantığı'), UI.rel(inf.s)),
-      h('div', { 'class': 'syls' }, inf.syl.map(function (x) { return h('span', { 'class': 'syl' }, h('b', {}, x[0]), h('i', {}, x[1])); })),
-      h('p', { 'class': 'nb-mean' }, inf.mean),
-      h('p', { 'class': 'nb-tell' }, inf.tell + (inf.dis ? ' (köken tartışmalı)' : '')),
-      h('div', { 'class': 'nb-foot' }, UI.famChip(fam),
-        h('button', { type: 'button', 'class': 'linkish', onclick: function () { (o.onRule || goRule)(fam.rule); } }, 'Kurala git')));
+    return h('section', { 'class': 'nameblk ' + fam.cls, 'data-fam': fam.id, 'aria-label': 'Adı ne söyler' },
+      h('div', { 'class': 'syls' }, inf.syl.map(function (x) { return h('span', { 'class': 'syl' }, h('b', {}, x[0]), h('i', {}, x[1].replace(/^←\s*/, ''))); })),
+      h('p', { 'class': 'nb-tell' }, inf.tell),
+      N.PATTERNS.some(function (r) { return r.id === fam.rule; }) ? h('button', { type: 'button', 'class': 'linkish', onclick: function () { ((o && o.onRule) || goRule)(fam.rule); } }, 'Aynı kalıptaki iller') : null);
   };
 
   /* ---------- İpucu kutusu ----------
@@ -277,18 +249,18 @@
     var cnt = h('span', { 'class': 'hint-cnt' });
     var btn = h('button', { type: 'button', 'class': 'hint-btn', id: o.id || 'q-hint', onclick: function () { api.press(); } },
       icon('bulb', 17), lbl, cnt);
-    var note = h('p', { 'class': 'micro hint-note' }, o.note || 'İpucu açılan soru ustalığa sayılmaz.');
+    var note = h('p', { 'class': 'micro hint-note' }, o.note || 'İpucu açtığın soru bilinmiş sayılmaz.');
     /* çubuk (düğme) ve kutu (not + adımlar) ayrı taşınabilir: ekran düzeni çubuğu alt şeride, adımları gövdeye koyar */
     var barEl = h('div', { 'class': 'hint-bar' }, btn, h('kbd', { 'class': 'hint-key', title: 'Klavye kısayolu', 'aria-hidden': 'true' }, 'H'));
-    var box = h('div', { 'class': 'hint-panel' }, note, list);
+    var box = h('div', { 'class': 'hint-panel' }, list, note);
     var el = h('div', { 'class': 'hintbox' + (steps.length ? '' : ' is-empty') }, barEl, box);
     function paintBtn() {
       var done = shown >= steps.length;
       btn.disabled = locked || done || !steps.length;
       btn.classList.toggle('used', shown > 0);
-      lbl.textContent = !steps.length ? 'Bu soruda ipucu yok' : locked && shown === 0 ? 'İpucu kapandı' : done && shown > 0 ? 'Tüm ipuçları açıldı' : shown ? 'Sonraki ipucu' : 'İpucu göster';
-      cnt.textContent = steps.length && shown ? shown + ' / ' + steps.length : '';
-      note.hidden = shown > 0 || locked;
+      lbl.textContent = !steps.length ? 'İpucu yok' : done ? 'İpucu bitti' : 'İpucu';
+      cnt.textContent = shown && !done ? (shown + 1) + ' / ' + steps.length : '';
+      note.hidden = !shown || locked;
     }
     function stepEl(st, i) {
       var has = !!(st.ids && st.ids.length);
@@ -343,7 +315,7 @@
     return s('svg', { 'class': 'ring', width: size, height: size, viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': label || '' },
       s('circle', { 'class': 'ring-bg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8 }),
       s('circle', { 'class': 'ring-fg', cx: size / 2, cy: size / 2, r: r, fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': (c * U.clamp(frac, 0, 1)).toFixed(1) + ' ' + c.toFixed(1), 'stroke-opacity': frac > 0.004 ? 1 : 0, transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')' }),
-      s('text', { 'class': 'ring-t', x: size / 2, y: size / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, Math.round(frac * 100) + '%'));
+      s('text', { 'class': 'ring-t', x: size / 2, y: size / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, U.fmtPct(frac)));
   };
 
   /* sayı sayacı (simülasyon puanı: 600–700 ms ease-out; hareketi azalt açıksa anında son değer) */
@@ -369,33 +341,13 @@
     g.requestAnimationFrame(step);
   };
 
-  /* ortak alt bilgi (tüm sayfalarda tek çatı: yasal bağlantılar, marka feragatnamesi, çerez tercihleri) */
+  /* ortak alt bilgi: site sayfaları, çerez tercihleri, bağımsızlık notu */
   UI.siteFooter = function (opts) {
     opts = opts || {};
-    var cfg = g.ATLAS_CONFIG || {};
-    var isFile = false;
-    try { isFile = g.location && g.location.protocol === 'file:'; } catch (e) { isFile = false; }
-    function hrefFor(slug, hash) { return isFile ? '#' + hash : slug; }
-    var links = [
-      { label: 'Hakkımızda', href: hrefFor('hakkimizda.html', 'hakkimizda') },
-      { label: 'Gizlilik ve Çerezler', href: hrefFor('gizlilik.html', 'gizlilik') },
-      { label: 'Kullanım Koşulları', href: hrefFor('kullanim-kosullari.html', 'kullanim-kosullari') },
-      { label: 'Kaynaklar ve Atıf', href: hrefFor('kaynaklar.html', 'kaynaklar') },
-      { label: 'İletişim', href: hrefFor('iletisim.html', 'iletisim') }
-    ];
-    var nav = h('nav', { 'class': 'sf-links', 'aria-label': 'Site bilgileri ve yasal sayfalar' },
-      links.map(function (it) { return h('a', { href: it.href }, it.label); }).concat([
-        h('button', {
-          type: 'button', 'class': 'sf-btn',
-          onclick: function () { if (g.Ads && g.Ads.openConsent) g.Ads.openConsent(); }
-        }, 'Çerez tercihleri')
-      ]));
     return h('footer', { 'class': 'site-foot' + (opts.compact ? ' site-foot-sm' : '') },
-      nav,
-      h('p', { 'class': 'sf-note' },
-        cfg.disclaimer || 'Atlas, GeoGuessr için hazırlanmış bağımsız ve resmî olmayan bir çalışma rehberidir; GeoGuessr AB ile bağlantısı yoktur.'),
-      h('p', { 'class': 'sf-meta' },
-        'Fotoğraflar Wikimedia Commons’tan serbest lisanslarıyla, yol çizgileri © OpenStreetMap katkıcılarından (ODbL) alınmıştır.'));
+      h('nav', { 'class': 'sf-links', 'aria-label': 'Site sayfaları' }, g.PAGES_ORDER.map(function (id) { return h('a', { href: '#' + id }, g.PAGES[id].nav); }),
+        h('button', { type: 'button', 'class': 'sf-btn', onclick: function () { if (g.Ads) g.Ads.openConsent(); } }, 'Çerez tercihleri')),
+      h('p', { 'class': 'sf-note' }, g.PAGES_NOTE));
   };
 
   g.UI = UI;

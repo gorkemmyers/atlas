@@ -1,0 +1,16 @@
+/* css/fonts.css: tools/build-script-fonts.py üretir, elle değiştirme. Noto yazı tipleri, SIL Open Font License 1.1 (assets/fonts/OFL-Noto.txt) */
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-deva.woff2) format("woff2"); unicode-range: U+0900-097F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-beng.woff2) format("woff2"); unicode-range: U+0980-09FF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-guru.woff2) format("woff2"); unicode-range: U+0A00-0A7F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-gujr.woff2) format("woff2"); unicode-range: U+0A80-0AFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-orya.woff2) format("woff2"); unicode-range: U+0B00-0B7F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-taml.woff2) format("woff2"); unicode-range: U+0B80-0BFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-telu.woff2) format("woff2"); unicode-range: U+0C00-0C7F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-knda.woff2) format("woff2"); unicode-range: U+0C80-0CFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-mlym.woff2) format("woff2"); unicode-range: U+0D00-0D7F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-sinh.woff2) format("woff2"); unicode-range: U+0D80-0DFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-tibt.woff2) format("woff2"); unicode-range: U+0F00-0FFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-mymr.woff2) format("woff2"); unicode-range: U+1000-109F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-olck.woff2) format("woff2"); unicode-range: U+1C50-1C7F; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-mtei.woff2) format("woff2"); unicode-range: U+ABC0-ABFF; }
+@font-face { font-family: "Atlas Noto"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/noto-arab.woff2) format("woff2"); unicode-range: U+0600-06FF; }
